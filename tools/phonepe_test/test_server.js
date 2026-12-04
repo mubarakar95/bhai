@@ -3,9 +3,14 @@ const crypto = require('crypto');
 const { exec } = require('child_process');
 
 const PORT = 3050;
-const MERCHANT_ID = 'PGTESTPAYUAT86';
-const SALT_KEY = '96434309-7796-489d-8924-ab56988a6076';
-const SALT_INDEX = '1';
+// Sandbox credentials come from the environment, never from source control.
+const MERCHANT_ID = process.env.PHONEPE_MERCHANT_ID;
+const SALT_KEY = process.env.PHONEPE_SALT_KEY;
+const SALT_INDEX = process.env.PHONEPE_SALT_INDEX || '1';
+if (!MERCHANT_ID || !SALT_KEY) {
+  console.error('Set PHONEPE_MERCHANT_ID and PHONEPE_SALT_KEY (PhonePe sandbox values) before running.');
+  process.exit(1);
+}
 const HOST_URL = 'https://api-preprod.phonepe.com/apis/pg-sandbox';
 
 let activeTransactionId = null;
