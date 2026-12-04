@@ -62,8 +62,10 @@ Use Cashfree **sandbox** keys while developing. Keys go in `.env` only and are g
 
 - Done and tested: order creation, signature verification, duplicate and tampered webhooks, amount checks,
   plan stacking, renewal and downgrade logic (20 automated tests, run in CI).
-- Not yet exercised end to end: the migration has been syntax-checked but not run against a live database,
-  and the Cashfree calls have not been run against the sandbox yet.
+- The migration was run on a local Postgres 17 against the existing migrations (with Supabase's auth schema
+  stubbed): 13 checks covering activation, duplicate payments, amount mismatch, renewal stacking and that
+  owners cannot grant themselves a plan or write orders. It has not been applied to a hosted Supabase project.
+- Not yet exercised end to end: the Cashfree calls have not been run against the sandbox.
 - Planned next: a small billing web page (Next.js), the Upgrade button in the app, invoices.
 
 ## Mobile app

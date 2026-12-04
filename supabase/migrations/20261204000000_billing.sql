@@ -106,8 +106,7 @@ begin
   update public.owners o
      set subscription_plan = v_order.plan_id,
          plan_expires_at = greatest(coalesce(o.plan_expires_at, now()), now())
-                           + make_interval(years => v_order.duration_years),
-         updated_at = now()
+                           + make_interval(years => v_order.duration_years)
    where o.id = v_order.owner_id
    returning o.plan_expires_at into v_expiry;
 
