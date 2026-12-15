@@ -12,7 +12,6 @@ import '../../../core/models/models.dart';
 import '../../../core/models/subscription_plan.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/utils/phone_helper.dart';
-import '../../../core/widgets/subscription_upgrade_dialog.dart';
 import '../../../core/providers/app_providers.dart';
 import 'about_us_screen.dart';
 import 'contact_us_screen.dart';
@@ -379,532 +378,273 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
-  Widget _buildPremiumPlanCard(BuildContext context, Owner owner) {
-    final isPaid = SubscriptionPlanConfig.isPaidPlan(owner.subscriptionPlan);
-    final isTrial = SubscriptionPlanConfig.isTrialActive(owner);
-    final trialDaysRemaining = SubscriptionPlanConfig.getTrialDaysRemaining(owner);
-    final currentPlanConfig = SubscriptionPlanConfig.getEffectivePlan(owner);
-    final isFree = !isPaid && !isTrial;
-    final isCloudSyncSupported = isPaid || isTrial;
-
-    final properties = ref.watch(propertiesProvider).value ?? [];
-    final stays = ref.watch(staysProvider).value ?? [];
-    final activeGuestsCount = stays.where((s) => s.status == 'active').length;
+  Widget _buildCloudSyncAndBackupCard(BuildContext context, Owner owner) {
+    final isCloudSyncSupported = !SubscriptionPlanConfig.isFreeTier(owner);
     final pendingCount = dbService.pendingSyncCount;
 
-    return Column(
-      children: [
-        // 1. Subscription & Plan Details Card
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: isFree
-                ? null
-                : const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFFEF3C7),
-                      Color(0xFFFDE68A),
-                    ],
-                  ),
-            color: isFree ? AppColors.glassCard : null,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-              color: isFree
-                  ? const Color(0xFF347AE2).withOpacity(0.3)
-                  : const Color(0xFFF59E0B).withOpacity(0.6),
-              width: 1.5,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0F000000),
-                blurRadius: 16,
-                offset: Offset(0, 4),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.glassCard,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppColors.glassBorder),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0F000000),
+            blurRadius: 16,
+            offset: Offset(0, 4),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: isFree
-                          ? const Color(0xFF347AE2)
-                          : (isTrial ? const Color(0xFFD97706) : const Color(0xFFB45309)),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Icon(
-                      isFree ? Icons.shield_outlined : Icons.workspace_premium_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                currentPlanConfig.displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: isFree ? AppColors.textMain : const Color(0xFF78350F),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: isTrial
-                                    ? const Color(0xFFD97706)
-                                    : (isPaid ? const Color(0xFFB45309) : AppColors.primaryPill),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                isTrial
-                                    ? '60D TRIAL'
-                                    : (isPaid ? 'ACTIVE PRO' : 'BASIC PLAN'),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isTrial
-                              ? '$trialDaysRemaining days left in trial • Converts to Basic after'
-                              : (isPaid
-                                  ? currentPlanConfig.priceDisplay
-                                  : '60-Day Trial Expired • Basic Plan active'),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isFree
-                                ? AppColors.alertRed
-                                : (isTrial ? const Color(0xFFB45309) : const Color(0xFF92400E)),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Divider(
-                color: isFree ? AppColors.glassBorder : const Color(0x33D97706),
-                height: 1,
-              ),
-              const SizedBox(height: 14),
-
-              // Quota / Usage status pills
-              Text(
-                'PLAN QUOTAS & CAPACITY',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.6,
-                  color: isFree ? AppColors.textSecondary : const Color(0xFF78350F),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: (isCloudSyncSupported
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFF64748B))
+                      .withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(
+                  isCloudSyncSupported
+                      ? Icons.cloud_done_rounded
+                      : Icons.cloud_off_rounded,
+                  color: isCloudSyncSupported
+                      ? const Color(0xFF059669)
+                      : const Color(0xFF64748B),
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildQuotaCard(
-                      'Properties',
-                      '${properties.length} / ${currentPlanConfig.maxPropertiesDisplay}',
-                      Icons.apartment_rounded,
-                      isFree,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildQuotaCard(
-                      'Max Rooms',
-                      currentPlanConfig.maxRoomsDisplay,
-                      Icons.meeting_room_rounded,
-                      isFree,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildQuotaCard(
-                      'Guests',
-                      '$activeGuestsCount / ${currentPlanConfig.maxGuestsDisplay}',
-                      Icons.people_rounded,
-                      isFree,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Plan features
-              ...currentPlanConfig.features.take(3).map(
-                    (f) => Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle_rounded,
-                            size: 16,
-                            color: isFree ? AppColors.primaryPill : const Color(0xFFD97706),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              f,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: isFree ? AppColors.textMain : const Color(0xFF78350F),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => SubscriptionUpgradeDialog.show(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isFree ? AppColors.primaryPill : const Color(0xFFB45309),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    elevation: 0,
-                  ),
-                  icon: const Icon(Icons.bolt_rounded, size: 18),
-                  label: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      isFree
-                          ? 'PURCHASE PRO PLAN'
-                          : (isTrial ? 'UPGRADE / EXTEND PRO PLAN' : 'CHANGE / UPGRADE PLAN'),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        // 2. Cloud Sync & Offline Backup / Restore Card
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.glassCard,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: AppColors.glassBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0F000000),
-                blurRadius: 16,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: (isCloudSyncSupported
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFF64748B))
-                          .withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Icon(
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
                       isCloudSyncSupported
-                          ? Icons.cloud_done_rounded
-                          : Icons.cloud_off_rounded,
-                      color: isCloudSyncSupported
-                          ? const Color(0xFF059669)
-                          : const Color(0xFF64748B),
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isCloudSyncSupported
-                              ? 'Cloud Sync Engine'
-                              : 'Offline Device Storage',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textMain,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          isCloudSyncSupported
-                              ? (pendingCount > 0
-                                  ? '$pendingCount changes queued for cloud sync'
-                                  : 'All data saved locally & synced to Cloud (Auto-syncs every 3 mins)')
-                              : 'Free Tier stores data securely on this device (No Cloud Sync)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isCloudSyncSupported && pendingCount > 0
-                                ? AppColors.alertRed
-                                : AppColors.textSecondary,
-                            fontWeight: isCloudSyncSupported && pendingCount > 0
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isCloudSyncSupported
-                          ? (pendingCount > 0
-                              ? const Color(0xFFFEE2E2)
-                              : const Color(0xFFD1FAE5))
-                          : const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      isCloudSyncSupported
-                          ? (pendingCount > 0 ? 'QUEUED' : 'ACTIVE')
-                          : 'OFFLINE',
-                      style: TextStyle(
-                        fontSize: 10,
+                          ? 'Cloud Sync Engine'
+                          : 'Offline Device Storage',
+                      style: const TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: isCloudSyncSupported
-                            ? (pendingCount > 0
-                                ? AppColors.alertRed
-                                : const Color(0xFF065F46))
-                            : const Color(0xFF475569),
+                        color: AppColors.textMain,
                       ),
                     ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isCloudSyncSupported
+                          ? (pendingCount > 0
+                              ? '$pendingCount changes queued for cloud sync'
+                              : 'All data saved locally & synced to Cloud (Auto-syncs every 3 mins)')
+                          : 'Free Tier stores data securely on this device (No Cloud Sync)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isCloudSyncSupported && pendingCount > 0
+                            ? AppColors.alertRed
+                            : AppColors.textSecondary,
+                        fontWeight: isCloudSyncSupported && pendingCount > 0
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isCloudSyncSupported
+                      ? (pendingCount > 0
+                          ? const Color(0xFFFEE2E2)
+                          : const Color(0xFFD1FAE5))
+                      : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  isCloudSyncSupported
+                      ? (pendingCount > 0 ? 'QUEUED' : 'ACTIVE')
+                      : 'OFFLINE',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: isCloudSyncSupported
+                        ? (pendingCount > 0
+                            ? AppColors.alertRed
+                            : const Color(0xFF065F46))
+                        : const Color(0xFF475569),
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                isCloudSyncSupported
-                    ? 'Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.'
-                    : 'Your entries are saved on this phone. Automatic cloud synchronization is disabled on the Free tier. You can use the Export & Import options below to manually backup or restore your data anytime, or upgrade to Pro to enable instant cloud syncing.',
-                style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
-              ),
-              const SizedBox(height: 14),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            isCloudSyncSupported
+                ? 'Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.'
+                : 'Your entries are saved on this device. Automatic cloud synchronization is only available on paid Pro plans. Use the Export & Import options below to manually backup or restore your data anytime.',
+            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+          ),
+          const SizedBox(height: 14),
 
-              if (isCloudSyncSupported)
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Syncing local data with Cloud...'),
-                          duration: Duration(seconds: 1),
+          if (isCloudSyncSupported)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Syncing local data with Cloud...'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                  final synced = await dbService.syncPendingData();
+                  if (context.mounted) {
+                    setState(() {});
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          synced > 0
+                              ? 'Successfully synced $synced pending items to Cloud!'
+                              : 'All data is already up-to-date with Cloud.',
                         ),
+                        backgroundColor: AppColors.verifiedGreen,
+                      ),
+                    );
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: AppColors.primaryPill),
+                  foregroundColor: AppColors.primaryPill,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                icon: const Icon(Icons.sync_rounded, size: 18),
+                label: const Text(
+                  'SYNC NOW WITH CLOUD',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ),
+            ),
+
+          if (isCloudSyncSupported) const SizedBox(height: 10),
+
+          // Export & Import Offline Backup Buttons
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    try {
+                      final jsonStr = await dbService.exportOfflineData();
+                      final tempDir = await getTemporaryDirectory();
+                      final file = File(
+                          '${tempDir.path}/bhai_app_backup_${DateTime.now().millisecondsSinceEpoch}.json');
+                      await file.writeAsString(jsonStr);
+
+                      await Share.shareXFiles(
+                        [XFile(file.path)],
+                        subject: 'Bhai App Offline Data Backup',
+                        text: 'Bhai App Offline Data Backup (${DateFormat('dd-MMM-yyyy').format(DateTime.now())})',
                       );
-                      final synced = await dbService.syncPendingData();
+                    } catch (e) {
                       if (context.mounted) {
-                        setState(() {});
-                        messenger.showSnackBar(
+                        ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
-                              synced > 0
-                                  ? 'Successfully synced $synced pending items to Cloud!'
-                                  : 'All data is already up-to-date with Cloud.',
-                            ),
-                            backgroundColor: AppColors.verifiedGreen,
+                            content: Text('Failed to export backup: $e'),
+                            backgroundColor: AppColors.alertRed,
                           ),
                         );
                       }
-                    },
-                    style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: AppColors.primaryPill),
-                      foregroundColor: AppColors.primaryPill,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    }
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: isCloudSyncSupported
+                          ? const Color(0xFFCBD5E1)
+                          : AppColors.primaryPill,
                     ),
-                    icon: const Icon(Icons.sync_rounded, size: 18),
-                    label: const Text(
-                      'SYNC NOW WITH CLOUD',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                    ),
+                    foregroundColor: isCloudSyncSupported
+                        ? AppColors.textMain
+                        : AppColors.primaryPill,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
+                  ),
+                  icon: const Icon(Icons.file_upload_outlined, size: 18),
+                  label: const Text(
+                    'EXPORT BACKUP',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                   ),
                 ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    try {
+                      final pickedFiles = await FilePicker.pickFiles(
+                        type: FileType.custom,
+                        allowedExtensions: ['json'],
+                      );
+                      if (pickedFiles.isNotEmpty && pickedFiles.first.path != null) {
+                        final file = File(pickedFiles.first.path!);
+                        final content = await file.readAsString();
+                        final stats = await dbService.importOfflineData(content);
 
-              if (isCloudSyncSupported) const SizedBox(height: 10),
+                        // Refresh providers
+                        ref.invalidate(propertiesProvider);
+                        ref.invalidate(staysProvider);
 
-              // Export & Import Offline Backup Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        try {
-                          final jsonStr = await dbService.exportOfflineData();
-                          final tempDir = await getTemporaryDirectory();
-                          final file = File(
-                              '${tempDir.path}/bhai_app_backup_${DateTime.now().millisecondsSinceEpoch}.json');
-                          await file.writeAsString(jsonStr);
-
-                          await Share.shareXFiles(
-                            [XFile(file.path)],
-                            subject: 'Bhai App Offline Data Backup',
-                            text: 'Bhai App Offline Data Backup (${DateFormat('dd-MMM-yyyy').format(DateTime.now())})',
-                          );
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to export backup: $e'),
-                                backgroundColor: AppColors.alertRed,
+                        if (context.mounted) {
+                          setState(() {});
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Imported successfully! Restored ${stats.properties} properties, ${stats.rooms} rooms, and ${stats.guests} guests.',
                               ),
-                            );
-                          }
-                        }
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: isCloudSyncSupported
-                              ? const Color(0xFFCBD5E1)
-                              : AppColors.primaryPill,
-                        ),
-                        foregroundColor: isCloudSyncSupported
-                            ? AppColors.textMain
-                            : AppColors.primaryPill,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                      ),
-                      icon: const Icon(Icons.file_upload_outlined, size: 18),
-                      label: const Text(
-                        'EXPORT BACKUP',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        try {
-                          final pickedFiles = await FilePicker.pickFiles(
-                            type: FileType.custom,
-                            allowedExtensions: ['json'],
+                              backgroundColor: AppColors.verifiedGreen,
+                            ),
                           );
-                          if (pickedFiles.isNotEmpty && pickedFiles.first.path != null) {
-                            final file = File(pickedFiles.first.path!);
-                            final content = await file.readAsString();
-                            final stats = await dbService.importOfflineData(content);
-
-                            // Refresh providers
-                            ref.invalidate(propertiesProvider);
-                            ref.invalidate(staysProvider);
-
-                            if (context.mounted) {
-                              setState(() {});
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Imported successfully! Restored ${stats.properties} properties, ${stats.rooms} rooms, and ${stats.guests} guests.',
-                                  ),
-                                  backgroundColor: AppColors.verifiedGreen,
-                                ),
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to import backup: $e'),
-                                backgroundColor: AppColors.alertRed,
-                              ),
-                            );
-                          }
                         }
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: isCloudSyncSupported
-                              ? const Color(0xFFCBD5E1)
-                              : AppColors.primaryPill,
-                        ),
-                        foregroundColor: isCloudSyncSupported
-                            ? AppColors.textMain
-                            : AppColors.primaryPill,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
-                      ),
-                      icon: const Icon(Icons.file_download_outlined, size: 18),
-                      label: const Text(
-                        'IMPORT BACKUP',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-                      ),
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to import backup: $e'),
+                            backgroundColor: AppColors.alertRed,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: isCloudSyncSupported
+                          ? const Color(0xFFCBD5E1)
+                          : AppColors.primaryPill,
                     ),
+                    foregroundColor: isCloudSyncSupported
+                        ? AppColors.textMain
+                        : AppColors.primaryPill,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                   ),
-                ],
+                  icon: const Icon(Icons.file_download_outlined, size: 18),
+                  label: const Text(
+                    'IMPORT BACKUP',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
+                ),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildQuotaCard(String title, String value, IconData icon, bool isFree) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-      decoration: BoxDecoration(
-        color: isFree ? Colors.white.withOpacity(0.7) : Colors.white.withOpacity(0.5),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.black.withOpacity(0.06)),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 18, color: isFree ? AppColors.primaryPill : const Color(0xFFB45309)),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 10, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textMain),
           ),
         ],
       ),
@@ -929,10 +669,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ownerState.when(
                 data: (owner) {
                   if (owner == null) return const SizedBox();
-                  final isPaid = SubscriptionPlanConfig.isPaidPlan(owner.subscriptionPlan);
-                  final isTrial = SubscriptionPlanConfig.isTrialActive(owner);
-                  final trialDaysLeft = SubscriptionPlanConfig.getTrialDaysRemaining(owner);
-                  final isOwnerPremium = isPaid || isTrial;
+                  final isPaid = SubscriptionPlanConfig.isPaidPlanActive(owner);
+                  final isOwnerPremium = !SubscriptionPlanConfig.isFreeTier(owner);
+                  final planBadgeLabel = isPaid
+                      ? (owner.planExpiresAt != null
+                          ? 'PRO PLAN • Till ${DateFormat('dd MMM yyyy').format(owner.planExpiresAt!.toLocal())}'
+                          : 'PRO PLAN')
+                      : 'FREE PLAN';
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1051,15 +794,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                               const Icon(Icons.workspace_premium_rounded, size: 12, color: Color(0xFFB45309)),
                                               const SizedBox(width: 4),
                                             ],
-                                            Text(
-                                              isTrial
-                                                  ? 'PRO TRIAL (${trialDaysLeft}d)'
-                                                  : (isPaid ? 'PRO PLAN' : 'BASIC PLAN'),
-                                              style: TextStyle(
-                                                color: isOwnerPremium ? const Color(0xFFB45309) : AppColors.verifiedGreen,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: 0.3,
+                                            Flexible(
+                                              child: Text(
+                                                planBadgeLabel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: isOwnerPremium ? const Color(0xFFB45309) : AppColors.verifiedGreen,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: 0.3,
+                                                ),
                                               ),
                                             ),
                                           ],
@@ -1150,7 +895,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      _buildPremiumPlanCard(context, owner),
+                      _buildCloudSyncAndBackupCard(context, owner),
                     ],
                   );
                 },
@@ -1255,8 +1000,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(28),
-                  child: Column(
-                    children: [
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      children: [
                       ListTile(
                         leading: Container(
                           padding: const EdgeInsets.all(8),
@@ -1311,7 +1058,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showPrivacyPolicyDialog(context),
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

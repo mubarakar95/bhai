@@ -52,7 +52,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
   @override
   Widget build(BuildContext context) {
     final owner = ref.watch(authProvider).value;
-    final currentPlanConfig = SubscriptionPlanConfig.getPlan(owner?.subscriptionPlan);
+    final currentPlanConfig = SubscriptionPlanConfig.getEffectivePlan(owner);
 
     return Container(
       constraints: BoxConstraints(

@@ -145,8 +145,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
       }
 
       final owner = ref.read(authProvider).value;
-      final isFree = !SubscriptionPlanConfig.isPaidPlan(owner?.subscriptionPlan) &&
-          !SubscriptionPlanConfig.isTrialActive(owner);
+      final isFree = SubscriptionPlanConfig.isFreeTier(owner);
 
       final pdfBytes = await PdfService.instance.generatePoliceReport(
         propertyName: propertyName,

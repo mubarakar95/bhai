@@ -198,28 +198,43 @@ class SubscriptionPlanConfig {
         normalized == 'pro';
   }
 
-  static int getTrialDaysRemaining(Owner? owner) {
-    if (owner == null) return 0;
-    final diff = DateTime.now().difference(owner.createdAt).inDays;
-    final remaining = trialDurationDays - diff;
-    return remaining > 0 ? remaining : 0;
-  }
+  static int getTrialDaysRemaining(Owner? owner) => 0;
 
-  static bool isTrialActive(Owner? owner) {
+  static bool isTrialActive(Owner? owner, {DateTime? now}) {
     if (owner == null) return false;
-    if (isPaidPlan(owner.subscriptionPlan)) return false;
-    return getTrialDaysRemaining(owner) > 0;
+    final normalized = owner.subscriptionPlan.toLowerCase().trim();
+    if (normalized != 'trial' && normalized != 'trial_60') {
+      return false;
+    }
+    if (owner.planExpiresAt != null) {
+      return !(now ?? DateTime.now()).isAfter(owner.planExpiresAt!);
+    }
+    return false;
   }
 
-  static SubscriptionPlanConfig getEffectivePlan(Owner? owner) {
+  /// Returns true when the owner has an active paid plan (not expired).
+  static bool isPaidPlanActive(Owner? owner, {DateTime? now}) {
+    if (owner == null) return false;
+    if (!isPaidPlan(owner.subscriptionPlan)) return false;
+    if (owner.planExpiresAt != null) {
+      return !(now ?? DateTime.now()).isAfter(owner.planExpiresAt!);
+    }
+    return true;
+  }
+
+  static bool isFreeTier(Owner? owner, {DateTime? now}) {
+    return !isPaidPlanActive(owner, now: now) && !isTrialActive(owner, now: now);
+  }
+
+  static SubscriptionPlanConfig getEffectivePlan(Owner? owner, {DateTime? now}) {
     if (owner == null) return freePlan;
-    if (isPaidPlan(owner.subscriptionPlan)) {
+    if (isPaidPlanActive(owner, now: now)) {
       return getPlan(owner.subscriptionPlan);
     }
-    if (isTrialActive(owner)) {
+    if (isTrialActive(owner, now: now)) {
       return trialPlan;
     }
-    // 60-day trial ended: automatically converts to Basic / Free tier
+    // New users and expired paid users use the Free tier
     return freePlan;
   }
 

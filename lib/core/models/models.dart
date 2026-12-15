@@ -13,6 +13,7 @@ class Owner {
   final String mobileNo;
   final String email;
   final String subscriptionPlan;
+  final DateTime? planExpiresAt;
   final String? avatarUrl;
   final DateTime createdAt;
 
@@ -24,6 +25,7 @@ class Owner {
     required this.mobileNo,
     required this.email,
     required this.subscriptionPlan,
+    this.planExpiresAt,
     this.avatarUrl,
     required this.createdAt,
   });
@@ -37,6 +39,9 @@ class Owner {
       mobileNo: json['mobile_no'] as String? ?? '',
       email: json['email'] as String? ?? '',
       subscriptionPlan: json['subscription_plan'] as String? ?? 'free',
+      planExpiresAt: json['plan_expires_at'] != null
+          ? DateTime.tryParse(json['plan_expires_at'].toString())
+          : null,
       avatarUrl: json['avatar_url'] as String?,
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : DateTime.now(),
     );
@@ -50,7 +55,9 @@ class Owner {
         'mobile_no': mobileNo,
         'email': email,
         'subscription_plan': subscriptionPlan,
+        'plan_expires_at': planExpiresAt?.toIso8601String(),
         'avatar_url': avatarUrl,
+        'created_at': createdAt.toIso8601String(),
       };
 
   Owner copyWith({
@@ -61,6 +68,8 @@ class Owner {
     String? mobileNo,
     String? email,
     String? subscriptionPlan,
+    DateTime? planExpiresAt,
+    bool clearPlanExpiresAt = false,
     String? avatarUrl,
     DateTime? createdAt,
   }) {
@@ -72,6 +81,7 @@ class Owner {
       mobileNo: mobileNo ?? this.mobileNo,
       email: email ?? this.email,
       subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,
+      planExpiresAt: clearPlanExpiresAt ? null : (planExpiresAt ?? this.planExpiresAt),
       avatarUrl: avatarUrl ?? this.avatarUrl,
       createdAt: createdAt ?? this.createdAt,
     );
