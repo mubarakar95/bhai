@@ -201,14 +201,14 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFD97706)),
+                            const Icon(Icons.info_outline_rounded, size: 19, color: Color(0xFFD97706)),
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
                                 'Temporary placeholder: $currentPlaceholder',
                                 style: const TextStyle(
                                   color: Color(0xFF92400E),
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 maxLines: 1,
@@ -257,7 +257,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                         LengthLimitingTextInputFormatter(10),
                       ],
                       decoration: InputDecoration(
-                        labelText: 'Your 10-Digit Mobile Number',
+                        labelText: 'Your mobile number',
                         hintText: '9876543210',
                         prefixIcon: Padding(
                           padding: const EdgeInsets.only(left: 14, right: 8),
@@ -271,7 +271,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.textMain,
-                                  fontSize: 15,
+                                  fontSize: 17,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -302,7 +302,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
 
                     // Primary Submit Button
                     SizedBox(
-                      height: 50,
+                      height: 56,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : () => _submit(fullName),
                         style: ElevatedButton.styleFrom(
@@ -322,7 +322,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                             : const Text(
                                 'Save & Continue',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -338,7 +338,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                           'Signed in as $email',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: AppColors.textMuted,
-                                fontSize: 12,
+                                fontSize: 14,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

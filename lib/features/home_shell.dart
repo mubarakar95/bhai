@@ -97,7 +97,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               ),
               child: Row(
                 children: [
-                  _buildNavItem(0, Icons.grid_view_rounded, 'Dashboard', currentIndex),
+                  _buildNavItem(0, Icons.home_rounded, 'Home', currentIndex),
                   _buildNavItem(1, Icons.people_alt_rounded, 'Guests', currentIndex),
                   _buildNavItem(2, Icons.business_rounded, 'Properties', currentIndex),
                   _buildNavItem(3, Icons.tune_rounded, 'Settings', currentIndex),
@@ -131,21 +131,22 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 ),
                 child: Icon(
                   icon,
-                  size: 24,
-                  color: isSelected ? AppColors.primaryPill : const Color(0xFF64748B),
+                  size: 28,
+                  color: isSelected ? AppColors.primaryPill : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
                 label,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: isSelected ? AppColors.primaryPill : const Color(0xFF64748B),
+                  color: isSelected ? AppColors.primaryPill : AppColors.textSecondary,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                  fontSize: 12.5,
-                  letterSpacing: isSelected ? 0.2 : 0,
+                  fontSize: 15,
                 ),
+              ),
               ),
             ],
           ),

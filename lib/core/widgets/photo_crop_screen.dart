@@ -116,7 +116,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
         ),
         title: Text(
           widget.title,
-          style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -146,11 +146,11 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.pinch_rounded, color: Colors.white70, size: 16),
+                  Icon(Icons.pinch_rounded, color: Colors.white70, size: 19),
                   SizedBox(width: 8),
                   Text(
                     'Pinch to zoom • Drag to adjust position',
-                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -217,7 +217,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => Navigator.pop(context, null),
-                    child: const Text('CANCEL', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -239,7 +239,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                           )
                         : const Icon(Icons.crop_rounded, size: 20),
                     label: Text(
-                      _isProcessing ? 'CROPPING...' : 'DONE & USE PHOTO',
+                      _isProcessing ? 'Cropping...' : 'Use this photo',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

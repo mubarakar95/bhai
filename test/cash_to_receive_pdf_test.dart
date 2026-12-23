@@ -138,13 +138,13 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: DashboardScreen())));
     await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('TO RECEIVE'));
-    await tester.tap(find.text('TO RECEIVE'));
+    await tester.ensureVisible(find.text('Guests have to pay you'));
+    await tester.tap(find.text('Guests have to pay you'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.textContaining('PDF also lists 1 checked-out guest'), findsOneWidget);
     await tester.runAsync(() async {
-      await tester.tap(find.text('CASH TO RECEIVE PDF'));
+      await tester.tap(find.text('Make PDF list'));
       await Future.delayed(const Duration(seconds: 1));
     });
     await tester.pump();

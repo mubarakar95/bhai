@@ -42,7 +42,7 @@ class AboutUsScreen extends StatelessWidget {
                           'assets/logo.png',
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Container(
-                            color: AppColors.brandBlue,
+                            color: AppColors.primary,
                             child: const Icon(Icons.shield_rounded, size: 28, color: Colors.white),
                           ),
                         ),
@@ -62,7 +62,7 @@ class AboutUsScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           const Text(
                             'Smart Guest Worker & Rental Management',
-                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -78,7 +78,7 @@ class AboutUsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Our application is designed specifically for Paying Guest (PG) accommodations, hostellers, and room rental owners across India. It simplifies daily tenant management, rent billing settlements, room occupancy tracking, and official guest identity logging.',
-                style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textMain),
+                style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
               const SizedBox(height: 20),
               Text(
@@ -88,7 +88,7 @@ class AboutUsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               const Text(
                 'Safety and compliance are at the heart of our platform. We provide seamless Aadhaar identity validation, platform-wide guest blacklist checks, and 1-click Official Guest Registration PDF export formatted to verified tenant and resident registry standards.',
-                style: TextStyle(fontSize: 15, height: 1.5, color: AppColors.textMain),
+                style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
               const SizedBox(height: 24),
 
@@ -132,7 +132,7 @@ class AboutUsScreen extends StatelessWidget {
                       child: Text(
                         'Version 1.2.0 • Built by Mubarak Technologies',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: AppColors.verifiedGreen,
                         ),

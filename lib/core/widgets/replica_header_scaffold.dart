@@ -104,12 +104,12 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                 const Icon(Icons.notifications_active_rounded, color: AppColors.primaryPill),
                 const SizedBox(width: 8),
                 Text(
-                  'Pending Alerts & Active Stays',
+                  'Guests staying now',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Text(
-                  '${activeStays.length} Active',
+                  '${activeStays.length}',
                   style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill),
                 ),
               ],
@@ -118,7 +118,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
             if (activeStays.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('No active guest stays or pending payment alerts.', textAlign: TextAlign.center),
+                child: Text('No guests are staying now.', textAlign: TextAlign.center),
               )
             else
               ConstrainedBox(
@@ -145,7 +145,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                           color: AppColors.verifiedBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text('ACTIVE', style: TextStyle(color: AppColors.verifiedGreen, fontSize: 10, fontWeight: FontWeight.bold)),
+                        child: const Text('Staying', style: TextStyle(color: AppColors.verifiedGreen, fontSize: 13, fontWeight: FontWeight.bold)),
                       ),
                     );
                   },
@@ -265,10 +265,9 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 17,
+                                          fontSize: 19,
                                           fontWeight: FontWeight.bold,
-                                          letterSpacing: 0.3,
-                                        ),
+                                          ),
                                       ),
                                     ),
                                   ],
@@ -313,7 +312,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                                 '$alertCount',
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 9,
+                                                  fontSize: 12.5,
                                                   fontWeight: FontWeight.bold,
                                                   height: 1,
                                                 ),
@@ -395,10 +394,18 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                           onTap: widget.onBackPressed ?? () => Navigator.pop(context),
                                           behavior: HitTestBehavior.opaque,
                                           child: Container(
-                                            padding: const EdgeInsets.all(4),
+                                            width: 48,
+                                            height: 48,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(color: AppColors.glassBorder),
+                                            ),
                                             child: const Icon(
-                                              Icons.arrow_back_ios_new_rounded,
-                                              size: 18,
+                                              Icons.arrow_back_rounded,
+                                              semanticLabel: 'Back',
+                                              size: 26,
                                               color: AppColors.textMain,
                                             ),
                                           ),
@@ -412,7 +419,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                                 widget.title,
                                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                                       fontWeight: FontWeight.bold,
-                                                      fontSize: 18,
+                                                      fontSize: 20,
                                                       color: AppColors.textMain,
                                                     ),
                                               ),
@@ -432,14 +439,14 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                   : Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Column(
+                                        Expanded(child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               widget.title,
                                               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                                     fontWeight: FontWeight.w800,
-                                                    fontSize: 24,
+                                                    fontSize: 28,
                                                     color: AppColors.textMain,
                                                   ),
                                             ),
@@ -451,7 +458,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                               ),
                                             ],
                                           ],
-                                        ),
+                                        )),
                                         if (widget.actions != null) Row(children: widget.actions!),
                                       ],
                                     ),

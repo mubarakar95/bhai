@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/widgets/status_badge.dart';
 import '../../../core/models/models.dart';
 import '../../../core/models/cash_to_receive.dart';
 import '../../../core/models/subscription_plan.dart';
@@ -28,9 +27,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final propertiesState = ref.watch(propertiesProvider);
     final staysState = ref.watch(staysProvider);
+    final firstName = (ref.watch(authProvider).value?.fullName ?? '').trim().split(' ').first;
 
     return ReplicaHeaderScaffold(
-      title: 'Dashboard',
+      title: firstName.isEmpty ? 'Home' : 'Hello, $firstName',
       body: RefreshIndicator(
         onRefresh: () async {
           ref.read(propertiesProvider.notifier).loadProperties();
@@ -79,282 +79,86 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         }
                       }
 
-                      final occupancyRatio = totalCapacity > 0
-                          ? (currentOccupancy / totalCapacity).clamp(0.0, 1.0)
-                          : 0.0;
-
                       return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Occupancy Ring Header Card
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: AppColors.glassCard,
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(color: AppColors.glassBorder),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x0F000000),
-                                  blurRadius: 20,
-                                  offset: Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: 72,
-                                  height: 72,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      SizedBox.expand(
-                                        child: CircularProgressIndicator(
-                                          value: occupancyRatio,
-                                          strokeWidth: 7,
-                                          backgroundColor: AppColors.brandBlue.withOpacity(0.15),
-                                          color: AppColors.brandBlue,
-                                          strokeCap: StrokeCap.round,
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: FittedBox(
-                                          fit: BoxFit.scaleDown,
-                                          child: Text(
-                                            '${(occupancyRatio * 100).toInt()}%',
-                                            style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w800,
-                                              color: AppColors.textMain,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 16),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Overall Occupancy',
-                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        '$currentOccupancy of $totalCapacity beds occupied',
-                                        style: Theme.of(context).textTheme.bodySmall,
-                                      ),
-                                      const SizedBox(height: 8),
-                                      StatusBadge.verified(label: 'VERIFIED SECURE'),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                          _buildMoneyCard(
+                            label: 'Guests have to pay you',
+                            amount: totalToReceive,
+                            detail: toReceiveItems.isEmpty
+                                ? 'Nobody has to pay now'
+                                : '${_guestCount(toReceiveItems.length)}. Tap to see who',
+                            icon: Icons.south_west_rounded,
+                            color: AppColors.verifiedGreen,
+                            onTap: () => _showBalanceGuestSheet(
+                              context,
+                              'Guests have to pay you',
+                              toReceiveItems,
+                              isReceive: true,
+                              pdfEntries: _cashToReceiveEntries(stays),
                             ),
                           ),
                           const SizedBox(height: 12),
-
-                          // Stat Cards Grid (Properties & Guests)
+                          _buildMoneyCard(
+                            label: 'You have to return',
+                            amount: totalToGive,
+                            detail: toGiveItems.isEmpty
+                                ? 'Nothing to return now'
+                                : '${_guestCount(toGiveItems.length)}. Tap to see who',
+                            icon: Icons.north_east_rounded,
+                            color: AppColors.alertRed,
+                            onTap: () => _showBalanceGuestSheet(
+                              context,
+                              'You have to return',
+                              toGiveItems,
+                              isReceive: false,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          _buildActionButton(
+                            label: 'Add new guest',
+                            icon: Icons.person_add_rounded,
+                            isPrimary: true,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const AddGuestFlow()),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildActionButton(
+                            label: 'Make a report',
+                            icon: Icons.picture_as_pdf_rounded,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const GenerateReportsScreen()),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildBedsCard(currentOccupancy, totalCapacity),
+                          const SizedBox(height: 12),
                           Row(
                             children: [
                               Expanded(
-                                child: _buildGlassStatCard(
-                                  context,
-                                  'PROPERTIES',
-                                  totalProperties.toString(),
-                                  Icons.business_rounded,
-                                  AppColors.primaryPill,
+                                child: _buildCountCard(
+                                  label: 'Guests now',
+                                  count: totalGuests,
+                                  icon: Icons.people_alt_rounded,
+                                  tabIndex: 1,
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: _buildGlassStatCard(
-                                  context,
-                                  'GUESTS',
-                                  totalGuests.toString(),
-                                  Icons.people_alt_rounded,
-                                  AppColors.verifiedGreen,
+                                child: _buildCountCard(
+                                  label: 'Properties',
+                                  count: totalProperties,
+                                  icon: Icons.business_rounded,
+                                  tabIndex: 2,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 12),
-
-                          // Split Pending Balance Cards: To Receive & To Give
-                          Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _showBalanceGuestSheet(
-                                    context,
-                                    'Amount to Receive (Guest Dues)',
-                                    toReceiveItems,
-                                    isReceive: true,
-                                    pdfEntries: _cashToReceiveEntries(stays),
-                                  ),
-                                  child: _buildGlassStatCard(
-                                    context,
-                                    'TO RECEIVE',
-                                    '₹${totalToReceive.toStringAsFixed(2)}',
-                                    Icons.south_west_rounded,
-                                    AppColors.verifiedGreen,
-                                    subtitle: '${toReceiveItems.length} guests owe',
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _showBalanceGuestSheet(
-                                    context,
-                                    'Amount to Give (Refunds Due)',
-                                    toGiveItems,
-                                    isReceive: false,
-                                  ),
-                                  child: _buildGlassStatCard(
-                                    context,
-                                    'TO GIVE',
-                                    '₹${totalToGive.toStringAsFixed(2)}',
-                                    Icons.north_east_rounded,
-                                    AppColors.alertRed,
-                                    subtitle: '${toGiveItems.length} guests due',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Redesigned Square Card Action Buttons
-                          Row(
-                            children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (context) => const AddGuestFlow()),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(16),
-                                    constraints: const BoxConstraints(minHeight: 115),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primaryPill.withOpacity(0.08),
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(color: AppColors.primaryPill.withOpacity(0.4), width: 1.5),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x0C000000),
-                                          blurRadius: 16,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(9),
-                                          decoration: const BoxDecoration(
-                                            color: AppColors.primaryPill,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(Icons.person_add_rounded, color: Colors.white, size: 20),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          'Allocate Guest',
-                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 15,
-                                              ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Check-in new guest',
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (context) => const GenerateReportsScreen()),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(16),
-                                    constraints: const BoxConstraints(minHeight: 115),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.glassCard,
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(color: AppColors.glassBorder, width: 1.5),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x0C000000),
-                                          blurRadius: 16,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(9),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.primaryPill.withOpacity(0.12),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: const Icon(Icons.picture_as_pdf_rounded, color: AppColors.primaryPill, size: 20),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          'Generate Report',
-                                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 15,
-                                              ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          'Official Guest Ledger',
-                                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // Monthly Activity Card at the bottom most
-                          _buildMonthlyAnalyticsWidget(context, stays),
+                          _buildThisMonthCard(stays),
                           const SizedBox(height: 24),
                         ],
                       );
@@ -373,216 +177,203 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildGlassStatCard(
-    BuildContext context,
-    String label,
-    String value,
-    IconData icon,
-    Color iconColor, {
-    String? subtitle,
+  String _guestCount(int n) => '$n ${n == 1 ? 'guest' : 'guests'}';
+
+  /// White rounded card used by every block on this screen. Tappable when [onTap] is set.
+  Widget _buildCard({
+    required Widget child,
+    VoidCallback? onTap,
+    Color color = Colors.white,
+    Color borderColor = AppColors.glassBorder,
+    EdgeInsets padding = const EdgeInsets.all(18),
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.glassCard,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.glassBorder),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+    return Material(
+      color: color,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: borderColor),
+        borderRadius: BorderRadius.circular(20),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+  }
+
+  Widget _buildMoneyCard({
+    required String label,
+    required double amount,
+    required String detail,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    // With nothing owed the card stays neutral, so colour always means "money is waiting".
+    final accent = amount > 0 ? color : AppColors.textSecondary;
+    return _buildCard(
+      onTap: onTap,
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: accent.withOpacity(0.12), shape: BoxShape.circle),
+            child: Icon(icon, color: accent, size: 28),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
               children: [
+                Text(label, style: textTheme.titleMedium),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontSize: 11,
-                          letterSpacing: 0.5,
-                        ),
-                  ),
-                ),
-                const SizedBox(height: 3),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: iconColor,
-                      ),
+                    _money(amount),
+                    style: textTheme.displayLarge?.copyWith(
+                      color: accent,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ],
+                ),
+                Text(detail, style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary)),
               ],
             ),
           ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 30),
         ],
       ),
     );
   }
 
-  Widget _buildMonthlyAnalyticsWidget(BuildContext context, List<Stay> stays) {
-    final now = DateTime.now();
-    int checkInsThisMonth = 0;
-    int checkOutsThisMonth = 0;
-
-    for (var stay in stays) {
-      if (stay.checkInDate.year == now.year && stay.checkInDate.month == now.month) {
-        checkInsThisMonth++;
-      }
-      if (stay.checkOutDate != null &&
-          stay.checkOutDate!.year == now.year &&
-          stay.checkOutDate!.month == now.month) {
-        checkOutsThisMonth++;
-      }
-    }
-
-    final maxVal = (checkInsThisMonth + checkOutsThisMonth) > 0
-        ? (checkInsThisMonth + checkOutsThisMonth)
-        : 1;
-
-    const monthNames = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    final monthName = '${monthNames[now.month - 1]} ${now.year}';
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.glassCard,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.glassBorder),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 16,
-            offset: Offset(0, 4),
+  Widget _buildActionButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback onTap,
+    bool isPrimary = false,
+  }) {
+    final foreground = isPrimary ? Colors.white : AppColors.primary;
+    return _buildCard(
+      onTap: onTap,
+      color: isPrimary ? AppColors.primary : Colors.white,
+      borderColor: AppColors.primary,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      child: Row(
+        children: [
+          Icon(icon, color: foreground, size: 28),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: foreground),
+            ),
           ),
+          Icon(Icons.chevron_right_rounded, color: foreground, size: 30),
         ],
       ),
+    );
+  }
+
+  Widget _buildBedsCard(int occupied, int capacity) {
+    final textTheme = Theme.of(context).textTheme;
+    final empty = capacity > occupied ? capacity - occupied : 0;
+    return _buildCard(
+      onTap: () => ref.read(homeNavIndexProvider.notifier).state = 2,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: AppColors.brandBlue.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(Icons.bar_chart_rounded, size: 18, color: AppColors.brandBlue),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Monthly Activity',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                  ),
-                ],
-              ),
-              Text(
-                monthName,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textSecondary,
+              const Icon(Icons.bed_rounded, color: AppColors.primary, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  capacity == 0
+                      ? 'No beds added yet'
+                      : empty == 0
+                          ? 'All beds are full'
+                          : '$empty ${empty == 1 ? 'bed is' : 'beds are'} empty',
+                  style: textTheme.titleLarge,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          if (capacity > 0) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: (occupied / capacity).clamp(0.0, 1.0),
+                minHeight: 14,
+                backgroundColor: AppColors.primary.withOpacity(0.15),
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '$occupied of $capacity beds filled',
+              style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
-          // Check-Ins Bar
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildCountCard({
+    required String label,
+    required int count,
+    required IconData icon,
+    required int tabIndex,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
+    return _buildCard(
+      onTap: () => ref.read(homeNavIndexProvider.notifier).state = tabIndex,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Check-ins', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  Text('$checkInsThisMonth', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.verifiedGreen)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: checkInsThisMonth / maxVal,
-                  minHeight: 8,
-                  backgroundColor: AppColors.verifiedGreen.withOpacity(0.12),
-                  color: AppColors.verifiedGreen,
-                ),
-              ),
+              Icon(icon, color: AppColors.primary, size: 28),
+              const SizedBox(width: 12),
+              Expanded(child: Text('$count', style: textTheme.displayMedium)),
             ],
           ),
+          const SizedBox(height: 4),
+          Text(label, style: textTheme.titleMedium),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildThisMonthCard(List<Stay> stays) {
+    final now = DateTime.now();
+    bool isThisMonth(DateTime? d) => d != null && d.year == now.year && d.month == now.month;
+    final cameIn = stays.where((s) => isThisMonth(s.checkInDate)).length;
+    final left = stays.where((s) => isThisMonth(s.checkOutDate)).length;
+    final textTheme = Theme.of(context).textTheme;
+
+    Widget line(IconData icon, String label, int count) => Row(
+          children: [
+            Icon(icon, color: AppColors.textSecondary, size: 24),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, style: textTheme.bodyLarge)),
+            Text('$count', style: textTheme.titleLarge),
+          ],
+        );
+
+    return _buildCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('This month (${DateFormat('MMMM').format(now)})', style: textTheme.titleMedium),
           const SizedBox(height: 12),
-
-          // Check-Outs Bar
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Check-outs', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  Text('$checkOutsThisMonth', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPill)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: checkOutsThisMonth / maxVal,
-                  minHeight: 8,
-                  backgroundColor: AppColors.primaryPill.withOpacity(0.12),
-                  color: AppColors.primaryPill,
-                ),
-              ),
-            ],
-          ),
+          line(Icons.login_rounded, 'Guests who came', cameIn),
+          const Divider(height: 24),
+          line(Icons.logout_rounded, 'Guests who left', left),
         ],
       ),
     );
@@ -692,7 +483,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.65,
+        height: MediaQuery.of(context).size.height * 0.8,
         decoration: const BoxDecoration(
           color: AppColors.background,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
@@ -712,23 +503,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  if (isReceive && items.isNotEmpty) ...[
-                    // Top-left: share a ready-to-send collection list (e.g. to WhatsApp)
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.verifiedGreen,
-                        backgroundColor: AppColors.verifiedGreen.withOpacity(0.12),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: const StadiumBorder(),
-                      ),
-                      onPressed: () => _shareCollectionDetails(items),
-                      icon: const Icon(Icons.share_rounded, size: 16),
-                      label: const Text('Share', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
                   Icon(
                     isReceive ? Icons.south_west_rounded : Icons.north_east_rounded,
                     color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
@@ -738,7 +512,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                   ),
                   Container(
@@ -748,9 +522,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${items.length} Guests',
+                      _guestCount(items.length),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
                       ),
@@ -766,8 +540,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          isReceive ? 'No pending dues to receive!' : 'No pending refunds to give!',
-                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 15),
+                          isReceive ? 'Nobody has to pay now' : 'Nothing to return now',
+                          style: const TextStyle(color: AppColors.textSecondary, fontSize: 17),
                         ),
                       ),
                     )
@@ -794,43 +568,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ],
                           ),
+                          clipBehavior: Clip.antiAlias,
                           child: Material(
                             type: MaterialType.transparency,
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                              leading: CircleAvatar(
-                                backgroundImage: AppImageHelper.getImageProvider(person?.personPhoto),
-                                radius: 22,
-                                child: person?.personPhoto == null || person!.personPhoto.isEmpty
-                                    ? const Icon(Icons.person, color: Colors.white)
-                                    : null,
-                              ),
-                              title: Text(
-                                person?.name ?? 'Unknown Guest',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                              ),
-                              subtitle: Text(
-                                'Mobile: ${person?.mobileNo ?? 'N/A'}\nRate: ₹${stay.agreedRate}/${stay.rentalTypeUsed.toString().split('.').last}',
-                                style: const TextStyle(fontSize: 12, height: 1.3),
-                              ),
-                              trailing: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    '₹${amount.toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w800,
-                                      color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
-                                    ),
-                                  ),
-                                  Text(
-                                    isReceive ? 'To Receive' : 'To Give',
-                                    style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
-                                  ),
-                                ],
-                              ),
+                            child: InkWell(
                               onTap: () {
                                 Navigator.pop(context);
                                 Navigator.push(
@@ -840,6 +581,45 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   ),
                                 );
                               },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundImage: AppImageHelper.getImageProvider(person?.personPhoto),
+                                      radius: 26,
+                                      child: person?.personPhoto == null || person!.personPhoto.isEmpty
+                                          ? const Icon(Icons.person, color: Colors.white)
+                                          : null,
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            person?.name ?? 'Unknown Guest',
+                                            style: Theme.of(context).textTheme.titleMedium,
+                                          ),
+                                          Text(
+                                            _money(amount),
+                                            style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                                  color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
+                                                ),
+                                          ),
+                                          Text(
+                                            person?.mobileNo ?? 'No mobile number',
+                                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                  color: AppColors.textSecondary,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 30),
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         );
@@ -858,7 +638,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         Text(
                           'PDF also lists ${checkedOutUnpaid.length} checked-out guest${checkedOutUnpaid.length == 1 ? '' : 's'} who still owe${checkedOutUnpaid.length == 1 ? 's' : ''} ${_money(checkedOutTotal)}',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 15, color: AppColors.textMain),
+                          style: const TextStyle(fontSize: 17, color: AppColors.textMain),
                         ),
                         const SizedBox(height: 10),
                       ],
@@ -875,10 +655,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         },
                         icon: const Icon(Icons.picture_as_pdf_rounded, size: 24),
                         label: const Text(
-                          'CASH TO RECEIVE PDF',
+                          'Make PDF list',
                           style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                         ),
                       ),
+                      if (items.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        // Ready-to-send collection list, e.g. to WhatsApp
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: () => _shareCollectionDetails(items),
+                          icon: const Icon(Icons.share_rounded, size: 24),
+                          label: const Text(
+                            'Send this list',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

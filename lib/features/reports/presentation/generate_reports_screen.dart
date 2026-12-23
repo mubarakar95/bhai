@@ -192,11 +192,12 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
     final filteredStays = _getFilteredStays(rawStays);
 
     return ReplicaHeaderScaffold(
-      title: 'Official Guest Registration Reports',
+      title: 'Make a report',
       showBackButton: true,
       body: Container(
         decoration: AppColors.backgroundGradient,
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: SingleChildScrollView(
@@ -238,16 +239,16 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Reports Control Desk',
+                                'Choose what to include',
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 17,
+                                      fontSize: 19,
                                     ),
                               ),
                               const SizedBox(height: 2),
                               const Text(
-                                'Configure filters to generate official police-compliant records.',
-                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                'The report can be given to the police.',
+                                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                               ),
                             ],
                           ),
@@ -263,7 +264,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                       items: [
                         const DropdownMenuItem(
                           value: 'ALL',
-                          child: Text('All Properties (Consolidated Ledger)', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: Text('All properties', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
                         ...properties.map(
                           (p) => DropdownMenuItem(
@@ -276,7 +277,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                         if (val != null) setState(() => _selectedPropertyId = val);
                       },
                       decoration: const InputDecoration(
-                        labelText: 'Target Property',
+                        labelText: 'Property',
                         prefixIcon: Icon(Icons.business_rounded),
                       ),
                     ),
@@ -289,22 +290,22 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                       items: const [
                         DropdownMenuItem(
                           value: 'all',
-                          child: Text('All Guests (Active & Checked-Out)'),
+                          child: Text('All guests'),
                         ),
                         DropdownMenuItem(
                           value: 'active',
-                          child: Text('Active Guests Only (Currently Checked-In)'),
+                          child: Text('Only guests staying now'),
                         ),
                         DropdownMenuItem(
                           value: 'checked_out',
-                          child: Text('Checked-Out Guests Only (Past Stays)'),
+                          child: Text('Only guests who left'),
                         ),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedStatus = val);
                       },
                       decoration: const InputDecoration(
-                        labelText: 'Guest Residency Status',
+                        labelText: 'Which guests',
                         prefixIcon: Icon(Icons.people_outline_rounded),
                       ),
                     ),
@@ -334,7 +335,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                           Expanded(
                             child: Text(
                               _checkInDateRange == null
-                                  ? 'Filter by Check-in Date Range'
+                                  ? 'Check-in dates'
                                   : 'Check-in: ${_formatDate(_checkInDateRange!.start)} - ${_formatDate(_checkInDateRange!.end)}',
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -376,7 +377,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                           Expanded(
                             child: Text(
                               _checkOutDateRange == null
-                                  ? 'Filter by Check-out Date Range'
+                                  ? 'Check-out dates'
                                   : 'Check-out: ${_formatDate(_checkOutDateRange!.start)} - ${_formatDate(_checkOutDateRange!.end)}',
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -410,12 +411,12 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                       child: CheckboxListTile(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                         title: const Text(
-                          'Blacklisted / Flagged Guests Only',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                          'Only blacklisted guests',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                         subtitle: const Text(
-                          'Restrict report strictly to guests flagged with platform warnings',
-                          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                          'Leave this off to include everyone',
+                          style: TextStyle(fontSize: 13.5, color: AppColors.textSecondary),
                         ),
                         activeColor: AppColors.alertRed,
                         value: _filterBlacklistedOnly,
@@ -455,10 +456,10 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                           Expanded(
                             child: Text(
                               filteredStays.isNotEmpty
-                                  ? '${filteredStays.length} guest${filteredStays.length == 1 ? '' : 's'} match this report configuration'
+                                  ? '${filteredStays.length} guest${filteredStays.length == 1 ? '' : 's'} in this report'
                                   : 'No guests match the selected filter combination',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w600,
                                 color: filteredStays.isNotEmpty
                                     ? AppColors.verifiedGreen
@@ -473,7 +474,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
 
                     // Generate Button
                     SizedBox(
-                      height: 52,
+                      height: 56,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
@@ -495,9 +496,9 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                             : const Icon(Icons.picture_as_pdf_rounded),
                         label: Text(
                           _isGenerating
-                              ? 'GENERATING SECURE REPORT...'
-                              : 'GENERATE & PREVIEW REPORT',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ? 'Making report...'
+                              : 'Make report',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                         ),
                       ),
                     ),

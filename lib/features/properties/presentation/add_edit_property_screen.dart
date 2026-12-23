@@ -155,12 +155,12 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             children: const [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
-              Text('Cannot Delete Property', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(child: Text('Cannot Delete Property', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Text(
             'Cannot delete "${prop.name}" because it currently has ${activeStays.length} active checked-in guest(s).\n\nPlease check out or reassign all guests before deleting this property.',
-            style: const TextStyle(fontSize: 14),
+            style: const TextStyle(fontSize: 16),
           ),
           actions: [
             ElevatedButton(
@@ -185,17 +185,17 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           children: const [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Property?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text('Delete Property?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
           'Are you sure you want to delete "${prop.name}"?\n\nThis will remove all associated rooms and past check-in records under this property. This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -223,7 +223,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 }
               }
             },
-            child: const Text('DELETE PROPERTY', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Delete property', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -270,15 +270,15 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isEditing ? 'UPDATE LISTING DETAILS' : 'REGISTER NEW PROPERTY',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              isEditing ? 'Change property details' : 'Add a new property',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               isEditing
                                   ? 'Modify property name, address, and owner contact details.'
                                   : 'Fill in listing address and contact details to manage rooms.',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -300,10 +300,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PROPERTY SPECIFICATIONS',
+                        'Property details',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                              fontSize: 13.5,
                               color: AppColors.primaryPill,
                             ),
                       ),
@@ -320,6 +320,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                       const SizedBox(height: 12),
 
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         value: _selectedType,
                         items: ['PG', 'hostel', 'guest_house', 'camp']
                             .map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
@@ -402,7 +403,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
                 // Action Button
                 SizedBox(
-                  height: 52,
+                  height: 56,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
@@ -413,15 +414,15 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.save_rounded, size: 20),
                     label: Text(
-                      _isSaving ? 'SAVING...' : (isEditing ? 'UPDATE PROPERTY DETAILS' : 'SAVE NEW PROPERTY'),
-                      style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                      _isSaving ? 'Saving...' : (isEditing ? 'Save changes' : 'Save property'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, ),
                     ),
                   ),
                 ),
                 if (isEditing) ...[
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 48,
+                    height: 56,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.alertRed,
@@ -431,8 +432,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                       onPressed: _isSaving ? null : _confirmDeleteProperty,
                       icon: const Icon(Icons.delete_outline_rounded, size: 20),
                       label: const Text(
-                        'DELETE PROPERTY',
-                        style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                        'Delete property',
+                        style: TextStyle(fontWeight: FontWeight.bold, ),
                       ),
                     ),
                   ),

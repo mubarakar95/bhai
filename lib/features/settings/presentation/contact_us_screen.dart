@@ -133,11 +133,11 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'DEVELOPED BY',
+                    'Developed by',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: AppColors.textSecondary,
                           letterSpacing: 1,
-                          fontSize: 11,
+                          fontSize: 13.5,
                         ),
                   ),
                   const SizedBox(height: 10),
@@ -154,7 +154,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                       SizedBox(width: 6),
                       Text(
                         'Kollam, Kerala, India',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textMain),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textMain),
                       ),
                     ],
                   ),
@@ -191,20 +191,20 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                         children: [
                           Text(
                             'Official Website',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12, color: AppColors.textSecondary),
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14, color: AppColors.textSecondary),
                           ),
                           const Text(
                             'mubaraktech.com',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.brandBlue,
+                              color: AppColors.primary,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.open_in_new_rounded, color: AppColors.brandBlue, size: 20),
+                    const Icon(Icons.open_in_new_rounded, color: AppColors.primary, size: 20),
                   ],
                 ),
               ),
@@ -232,10 +232,10 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'SEND US A MESSAGE',
+                      'Send us a message',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.bold,
-                            fontSize: 11,
+                            fontSize: 13.5,
                             color: AppColors.primaryPill,
                           ),
                     ),
@@ -315,7 +315,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                               )
                             : const Icon(Icons.send_rounded, size: 18),
                         label: Text(
-                          _isSending ? 'SENDING...' : 'SUBMIT MESSAGE',
+                          _isSending ? 'Sending...' : 'Send message',
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),

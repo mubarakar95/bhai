@@ -3,16 +3,17 @@
 ---
 name: Soft Pastel Glass
 colors:
-  brand-blue: '#347AE2'
+  brand-blue: '#347AE2' # logo only
+  primary: '#1D5FC4'
   background-start: '#E2EDFC'
   background-end: '#EDF4FE'
   surface-glass: '#FFFFFF'
-  surface-glass-opacity: '0.90'
+  surface-glass-opacity: '1.0'
   surface-card: '#FFFFFF'
-  text-primary: '#111111'
-  text-secondary: '#55555C'
-  text-muted: '#8E8E93'
-  primary-pill: '#111111'
+  text-primary: '#14181F'
+  text-secondary: '#414B5A'
+  text-muted: '#5B6676'
+  primary-pill: '#1D5FC4'
   on-primary-pill: '#FFFFFF'
   accent-green: '#22C55E'
   verified-bg: '#DCFCE7'
@@ -22,13 +23,14 @@ colors:
   alert-text: '#B91C1C'
   neutral-pill: '#F1F5F9'
   neutral-pill-text: '#334155'
-  border-soft: '#E2E8F0'
+  border-soft: '#D9E1EC'
+  input-border: '#8A97A8'
   divider: '#CBD5E1'
 
 typography:
   font-family: Nunito
   display-lg:
-    fontSize: 32px
+    fontSize: 34px
     fontWeight: '800'
     lineHeight: '1.2'
   headline-md:
@@ -36,15 +38,15 @@ typography:
     fontWeight: '700'
     lineHeight: '1.3'
   title-sm:
-    fontSize: 16px
+    fontSize: 18px
     fontWeight: '700'
     lineHeight: '1.4'
   body-md:
-    fontSize: 14px
+    fontSize: 16px
     fontWeight: '500'
     lineHeight: '1.5'
   label-sm:
-    fontSize: 12px
+    fontSize: 14px
     fontWeight: '600'
     lineHeight: '1.2'
 
@@ -68,10 +70,19 @@ shadows:
 ## 1. Overview & Aesthetics
 
 The design system shifts the Room Rental Application from a cold administrative ledger aesthetic into a warm, soft, glassmorphic experience. It features:
-- **Soft Pastel Canvas**: A gentle diagonal gradient from blush pink (`#FBE4EA`) to light lavender (`#E7E2F8`).
-- **Frosted Glass Cards**: High opacity white surfaces (90–95%) with soft 24–28px rounded corners and wide, subtle drop shadows.
-- **Solid Black Active Pills**: High-contrast `#111111` pill buttons and active tab/filter chips with crisp white text.
+- **Soft Pastel Canvas**: A gentle diagonal gradient from sky blue (`#E2EDFC`) to ice blue (`#EDF4FE`).
+- **Frosted Glass Cards**: Solid white surfaces with soft 24–28px rounded corners and wide, subtle drop shadows.
+- **Solid Blue Active Pills**: High-contrast `#1D5FC4` pill buttons and active tab/filter chips with crisp white text.
 - **Rounded Sans Typography**: Warm, readable Nunito font for friendly headers, titles, and body text, with tabular figures applied for financial metrics.
+
+### Design for elderly users (applies to every screen)
+
+Most people who use this app are elderly. Every new or changed screen must follow these rules:
+- **Text**: body text is 16px or larger, supporting text about 14px, and nothing on screen goes below 12px. Check every screen on a 360px wide phone at the "Extra large" text size (1.3).
+- **Contrast**: text is at least 4.5:1 against its background. Use `primary` for blue text and buttons, never the lighter logo blue.
+- **Touch**: buttons and icons are at least 44px, main buttons 56px. Keep one clear main action per screen.
+- **Words**: use short everyday words in sentence case ("Guests have to pay you", "Add new guest"), not terms like ledger, tariff, allocate or occupancy.
+- **Home screen**: money first, then the main actions, then beds and counts. Each block says one thing.
 
 ## 2. Police & Aadhaar Verification Adaptation Guidelines
 
@@ -83,9 +94,9 @@ Because this app handles official guest records, identity verification details, 
 ## 3. UI Component Tokens
 
 ### Buttons & Selection
-- **Active / Primary Button**: Solid black pill (`#111111`) with white text, full radius (`9999px`).
+- **Active / Primary Button**: Solid blue pill (`#1D5FC4`) with white text, full radius (`9999px`).
 - **Secondary / Action Chip**: Soft gray pill (`#F1F5F9`) with dark slate text (`#334155`).
-- **Filter Chips**: Inactive chips use neutral light-gray background; selected chip transforms into solid black pill with white text.
+- **Filter Chips**: Inactive chips use neutral light-gray background; selected chip transforms into solid blue pill with white text.
 
 ### Stat Cards & Indicators
 - **Occupancy Ring**: Dual-tone ring with soft pastel green track and active green fill.

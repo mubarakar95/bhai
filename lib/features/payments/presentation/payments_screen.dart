@@ -15,13 +15,13 @@ class PaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ReplicaHeaderScaffold(
-      title: '${stay.person?.name ?? "Guest"} Ledger',
+      title: '${stay.person?.name ?? "Guest"}',
       showBackButton: true,
       actions: [
         // Also allowed after checkout, so late-collected dues / deferred refunds can be recorded.
         IconButton(
             icon: const Icon(Icons.add_card_rounded, color: AppColors.primaryPill),
-            tooltip: 'Record Payment',
+            tooltip: 'Add payment',
             onPressed: () {
               showDialog(
                 context: context,
@@ -57,24 +57,26 @@ class PaymentsScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          runSpacing: 12,
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'CURRENT PENDING BALANCE',
+                                  isPending ? 'Guest has to pay' : billing.pendingAmount < 0 ? 'You have to return' : 'All paid',
                                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 11,
-                                        letterSpacing: 0.5,
-                                      ),
+                                        fontSize: 13.5,
+                                        ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '₹${billing.pendingAmount.toStringAsFixed(2)}',
+                                  '₹${billing.pendingAmount.abs().toStringAsFixed(2)}',
                                   style: TextStyle(
                                     fontSize: 32,
                                     fontWeight: FontWeight.w800,
@@ -84,11 +86,11 @@ class PaymentsScreen extends ConsumerWidget {
                               ],
                             ),
                             Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Total Due: ₹${billing.totalAmountDue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                                Text('Total rent: ₹${billing.totalAmountDue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 2),
-                                Text('Total Paid: ₹${billing.totalPaid.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                                Text('Total paid: ₹${billing.totalPaid.toStringAsFixed(2)}', style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                               ],
                             ),
                           ],
@@ -106,12 +108,11 @@ class PaymentsScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'TRANSACTIONS REGISTER',
+                      'Payments',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppColors.primaryPill,
-                            letterSpacing: 0.5,
-                          ),
+                            ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -129,7 +130,7 @@ class PaymentsScreen extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('RECORD PAYMENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: const Text('Add payment', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                     ),
                 ],
               ),
@@ -205,36 +206,28 @@ class PaymentsListWidget extends ConsumerWidget {
               title: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${payment.paymentType.toString().split('.').last.toUpperCase()} (${payment.paymentMode.toUpperCase()})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  Expanded(
+                    child: Text(
+                      toBeginningOfSentenceCase(payment.paymentType.toString().split('.').last),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                    ),
                   ),
                   Text(
                     '${isRefund ? "-" : "+"} ₹${payment.amount.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 16,
+                      fontSize: 18,
                       color: isRefund ? AppColors.alertRed : AppColors.verifiedGreen,
                     ),
                   ),
                 ],
               ),
-              subtitle: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      payment.notes ?? 'No notes provided',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                  ),
-                  Text(
-                    DateFormat('dd-MMM-yyyy hh:mm a').format(payment.paidAt),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                  ),
-                ],
+              subtitle: Text(
+                [
+                  '${DateFormat('d MMM yyyy, h:mm a').format(payment.paidAt)} • ${payment.paymentMode.toUpperCase().replaceAll('_', ' ')}',
+                  if (payment.notes != null && payment.notes!.isNotEmpty) payment.notes!,
+                ].join('\n'),
+                style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
               ),
             );
           },
@@ -310,7 +303,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
         children: const [
           Icon(Icons.payments_rounded, color: AppColors.primaryPill),
           SizedBox(width: 10),
-          Text('RECORD TRANSACTION', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          Expanded(child: Text('Add payment', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
         ],
       ),
       content: Form(
@@ -321,6 +314,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<PaymentCategory>(
+                isExpanded: true,
                 value: _selectedType,
                 items: PaymentCategory.values
                     .map((type) => DropdownMenuItem(
@@ -339,7 +333,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
               TextFormField(
                 controller: _amountController,
                 decoration: const InputDecoration(
-                  labelText: 'Transaction Amount (₹) *',
+                  labelText: 'Amount (₹) *',
                   prefixIcon: Icon(Icons.currency_rupee_rounded),
                   hintText: 'e.g. 5000',
                 ),
@@ -353,6 +347,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 value: _selectedMode,
                 items: _modes
                     .map((mode) => DropdownMenuItem(
@@ -383,7 +378,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('CANCEL'),
+          child: const Text('Cancel'),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -391,7 +386,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
             shape: const StadiumBorder(),
           ),
           onPressed: _submit,
-          child: const Text('SAVE RECORD'),
+          child: const Text('Save payment'),
         ),
       ],
     );

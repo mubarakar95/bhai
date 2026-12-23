@@ -192,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const Text(
                           'Edit Owner Profile',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textMain,
                           ),
@@ -221,7 +221,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const Text(
                           'Business / Official Address',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
                           ),
@@ -231,7 +231,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         IconButton(
                           icon: const Icon(Icons.arrow_left_rounded, size: 26, color: AppColors.primary),
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                           tooltip: 'Move cursor left',
                           onPressed: () {
                             final sel = addressCtrl.selection;
@@ -247,7 +247,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         IconButton(
                           icon: const Icon(Icons.arrow_right_rounded, size: 26, color: AppColors.primary),
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                           tooltip: 'Move cursor right',
                           onPressed: () {
                             final sel = addressCtrl.selection;
@@ -263,7 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           IconButton(
                             icon: const Icon(Icons.clear_rounded, size: 18, color: AppColors.textSecondary),
                             padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                             tooltip: 'Clear address',
                             onPressed: () {
                               addressCtrl.clear();
@@ -279,11 +279,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       maxLines: 5,
                       keyboardType: TextInputType.multiline,
                       textInputAction: TextInputAction.newline,
-                      style: const TextStyle(fontSize: 15, height: 1.45),
+                      style: const TextStyle(fontSize: 17, height: 1.45),
                       onChanged: (_) => setSheetState(() {}),
                       decoration: InputDecoration(
                         hintText: 'Building/House, Street, Locality\nDistrict, State & PIN Code',
-                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 15),
                         alignLabelWithHint: true,
                         contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                         border: OutlineInputBorder(
@@ -299,7 +299,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
                         ),
                         helperText: 'Appears in PDF police reports and receipts',
-                        helperStyle: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                        helperStyle: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -328,7 +328,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             style: TextButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                            child: const Text('CANCEL'),
+                            child: const Text('Cancel'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -362,7 +362,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
-                            child: const Text('SAVE'),
+                            child: const Text('Save'),
                           ),
                         ),
                       ],
@@ -430,7 +430,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ? 'Cloud Sync Engine'
                           : 'Offline Device Storage',
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMain,
                       ),
@@ -441,9 +441,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ? (pendingCount > 0
                               ? '$pendingCount changes queued for cloud sync'
                               : 'All data saved locally & synced to Cloud (Auto-syncs every 3 mins)')
-                          : 'Free Tier stores data securely on this device (No Cloud Sync)',
+                          : 'Saved only on this phone',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         color: isCloudSyncSupported && pendingCount > 0
                             ? AppColors.alertRed
                             : AppColors.textSecondary,
@@ -470,7 +470,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ? (pendingCount > 0 ? 'QUEUED' : 'ACTIVE')
                       : 'OFFLINE',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: isCloudSyncSupported
                         ? (pendingCount > 0
@@ -486,8 +486,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Text(
             isCloudSyncSupported
                 ? 'Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.'
-                : 'Your entries are saved on this device. Automatic cloud synchronization is only available on paid Pro plans. Use the Export & Import options below to manually backup or restore your data anytime.',
-            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.4),
+                : 'Your records are only on this phone. Use "Save backup" to keep a copy, and "Load backup" to bring it back. Automatic cloud saving comes with the Pro plan.',
+            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 14),
 
@@ -526,8 +526,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 icon: const Icon(Icons.sync_rounded, size: 18),
                 label: const Text(
-                  'SYNC NOW WITH CLOUD',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  'Sync now with cloud',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
               ),
             ),
@@ -578,8 +578,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   icon: const Icon(Icons.file_upload_outlined, size: 18),
                   label: const Text(
-                    'EXPORT BACKUP',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    'Save backup',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ),
@@ -639,8 +639,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   icon: const Icon(Icons.file_download_outlined, size: 18),
                   label: const Text(
-                    'IMPORT BACKUP',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                    'Load backup',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
                 ),
               ),
@@ -733,7 +733,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           ),
                                           child: const Icon(
                                             Icons.camera_alt_rounded,
-                                            size: 14,
+                                            size: 17,
                                             color: Colors.white,
                                           ),
                                         ),
@@ -750,7 +750,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         owner.fullName,
                                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                               fontWeight: FontWeight.bold,
-                                              fontSize: 17,
+                                              fontSize: 19,
                                             ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -770,7 +770,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           owner.businessAddress!,
                                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                                 color: AppColors.textMuted,
-                                                fontSize: 11,
+                                                fontSize: 13.5,
                                               ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -791,7 +791,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             if (isOwnerPremium) ...[
-                                              const Icon(Icons.workspace_premium_rounded, size: 12, color: Color(0xFFB45309)),
+                                              const Icon(Icons.workspace_premium_rounded, size: 15, color: Color(0xFFB45309)),
                                               const SizedBox(width: 4),
                                             ],
                                             Flexible(
@@ -801,10 +801,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
                                                   color: isOwnerPremium ? const Color(0xFFB45309) : AppColors.verifiedGreen,
-                                                  fontSize: 10,
+                                                  fontSize: 13,
                                                   fontWeight: FontWeight.w800,
-                                                  letterSpacing: 0.3,
-                                                ),
+                                                  ),
                                               ),
                                             ),
                                           ],
@@ -831,7 +830,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       children: [
                                         Icon(
                                           isPlaceholder ? Icons.warning_amber_rounded : Icons.phone_rounded,
-                                          size: 15,
+                                          size: 18,
                                           color: isPlaceholder ? const Color(0xFFD97706) : AppColors.primaryPill,
                                         ),
                                         const SizedBox(width: 8),
@@ -862,7 +861,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                                 'Update',
                                                 style: TextStyle(
                                                   color: Color(0xFF92400E),
-                                                  fontSize: 11,
+                                                  fontSize: 13.5,
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
@@ -875,7 +874,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    const Icon(Icons.email_rounded, size: 15, color: AppColors.primaryPill),
+                                    const Icon(Icons.email_rounded, size: 18, color: AppColors.primaryPill),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -916,13 +915,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'App Text Display Size',
+                      'Text size',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Scale text font size app-wide for optimal readability.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      'Choose the size that is easy for you to read.',
+                      style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),
                     Consumer(
@@ -932,6 +931,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           {'label': 'Small', 'value': 0.85},
                           {'label': 'Medium', 'value': 1.0},
                           {'label': 'Large', 'value': 1.15},
+                          {'label': 'Extra large', 'value': 1.3},
                         ];
 
                         return Container(
@@ -960,16 +960,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Center(
-                                      child: FittedBox(
+                                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: FittedBox(
                                         fit: BoxFit.scaleDown,
                                         child: Text(
                                           label,
                                           maxLines: 1,
                                           style: TextStyle(
-                                            fontSize: 14,
+                                            fontSize: 16,
                                             fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                                             color: isSelected ? Colors.white : AppColors.textMain,
-                                          ),
+                                          )),
                                         ),
                                       ),
                                     ),
@@ -988,7 +988,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               // Info & Navigation Cards
               Text(
-                'Information & Support',
+                'Help and information',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
@@ -1014,7 +1014,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: const Icon(Icons.info_outline_rounded, color: AppColors.textMain),
                         ),
                         title: const Text('About Us', style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Purpose, security compliance & app architecture'),
+                        subtitle: const Text('What this app does'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {
                           Navigator.push(
@@ -1054,7 +1054,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: const Icon(Icons.privacy_tip_outlined, color: AppColors.textMain),
                         ),
                         title: const Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Data protection, Aadhaar compliance & rights'),
+                        subtitle: const Text('How your data is kept safe'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showPrivacyPolicyDialog(context),
                       ),
@@ -1088,7 +1088,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                       icon: const Icon(Icons.logout_rounded),
-                      label: const Text('DISCONNECT LEDGER (LOGOUT)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text('Log out', style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 8),
                     TextButton.icon(
@@ -1098,7 +1098,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       onPressed: () => _showDeleteAccountDialog(context),
                       icon: const Icon(Icons.delete_forever_rounded, size: 20),
-                      label: const Text('Delete Account & All Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      label: const Text('Delete Account & All Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                     ),
                   ],
                 ),
@@ -1118,9 +1118,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: const [
-            Icon(Icons.shield_rounded, color: AppColors.brandBlue, size: 28),
+            Icon(Icons.shield_rounded, color: AppColors.primary, size: 28),
             SizedBox(width: 10),
-            Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: SizedBox(
@@ -1132,44 +1132,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: const [
                 Text(
                   'Bhai App Privacy & Data Protection Policy',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                 ),
                 SizedBox(height: 8),
                 Text(
                   'Last Updated: October 2026\nOperated by Mubarak Technologies (Kollam, Kerala, India).\n',
-                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
                 Text(
                   '1. Information We Collect\n'
                   '• Account Info: Name, mobile number, business/camp name, and email address.\n'
                   '• Property & Rental Records: Room identifiers, tariffs, and check-in/out records.\n'
                   '• Tenant Identity Data: Tenant names, contact numbers, Aadhaar details, emergency contacts, and photos collected strictly for mandatory local police reporting and tenant verification.\n',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
                   '2. Camera & Photo Permissions\n'
                   'Camera and Photo Library permissions are used exclusively to allow property managers to photograph tenant physical ID proofs, capture facial identity photos for police verification reports, and upload property images.\n',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
                   '3. Data Protection & Security\n'
                   'All data in transit is encrypted using industry-standard TLS 1.3 / HTTPS. Cloud databases enforce strict Row Level Security (RLS) ensuring property owners can only access records they have created.\n',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
                   '4. Tenant & Owner Rights\n'
                   'Camp owners have full authority to modify, export (as official PDF), or delete any guest profile, stay record, or ledger entry at any time.\n',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
                   '5. Account & Data Deletion\n'
                   'You may delete your account and all associated data at any time via the "Delete Account & All Data" button in Settings. Upon confirmation, all properties, rooms, tenant logs, and payment records are immediately and permanently wiped.\n',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
                   '6. Contact Information\n'
                   'For privacy inquiries or compliance questions, contact us via the Contact Us screen or at privacy@mubaraktech.com.',
-                  style: TextStyle(fontSize: 13, height: 1.4),
+                  style: TextStyle(fontSize: 15, height: 1.4),
                 ),
               ],
             ),
@@ -1182,7 +1182,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               shape: const StadiumBorder(),
             ),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('I UNDERSTAND'),
+            child: const Text('I understand'),
           ),
         ],
       ),
@@ -1198,19 +1198,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: const [
             Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Account?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text('Delete Account?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: const Text(
           'Are you sure you want to delete your account?\n\n'
           '⚠️ This action is irreversible. All your registered properties, rooms, tenant check-in records, payment ledgers, and identity proofs will be permanently erased from both our Cloud database and this device.\n\n'
           'Complies with Google Play & Apple App Store account deletion requirements.',
-          style: TextStyle(fontSize: 14, height: 1.4),
+          style: TextStyle(fontSize: 16, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1235,7 +1235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }
               }
             },
-            child: const Text('PERMANENTLY DELETE', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Delete forever', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

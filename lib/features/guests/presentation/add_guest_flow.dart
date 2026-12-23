@@ -270,12 +270,12 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.primaryPill),
+        Icon(icon, size: 19, color: AppColors.primaryPill),
         const SizedBox(width: 8),
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textMain),
+              style: const TextStyle(fontSize: 14.5, color: AppColors.textMain),
               children: [
                 TextSpan(
                   text: '$label: ',
@@ -315,13 +315,12 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
             const SizedBox(width: 12),
             const Expanded(
               child: Text(
-                'CRITICAL: BLACKLIST WARNING',
+                'Warning: blacklisted guest',
                 style: TextStyle(
                   color: AppColors.alertRed,
                   fontWeight: FontWeight.w900,
-                  fontSize: 15.5,
-                  letterSpacing: 0.3,
-                ),
+                  fontSize: 17,
+                  ),
               ),
             ),
           ],
@@ -333,7 +332,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
             children: [
               Text(
                 '${person.name} is currently flagged as BLACKLISTED in the database.',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
               ),
               const SizedBox(height: 12),
               Container(
@@ -357,7 +356,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                             style: const TextStyle(
                               color: AppColors.alertRed,
                               fontWeight: FontWeight.w800,
-                              fontSize: 13,
+                              fontSize: 15,
                             ),
                           ),
                         ),
@@ -392,10 +391,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                           ),
                           onPressed: () => _makeCall(owner.mobileNo),
-                          icon: const Icon(Icons.phone_rounded, size: 16),
+                          icon: const Icon(Icons.phone_rounded, size: 19),
                           label: Text(
                             'CALL LANDLORD (${owner.mobileNo})',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                           ),
                         ),
                       ),
@@ -436,7 +435,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       child: Text(
                         'Note: This blacklist status can ONLY be removed by the original user (${owner?.fullName ?? "original landlord"}${owner != null && owner.mobileNo.isNotEmpty ? ", ${owner.mobileNo}" : ""}). Adding him will preserve his blacklisted status.',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 14,
                           color: Colors.amber.shade900,
                           fontWeight: FontWeight.w600,
                           height: 1.3,
@@ -452,7 +451,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('CANCEL / ABORT', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -462,7 +461,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('ACKNOWLEDGE & PROCEED', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+            child: const Text('Continue anyway', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
           ),
         ],
       ),
@@ -901,7 +900,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           : Icon(
                               steps[idx]['icon'] as IconData,
                               color: isCurrent ? Colors.white : color,
-                              size: 16,
+                              size: 19,
                             ),
                     ),
                   ),
@@ -911,7 +910,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                     child: Text(
                       steps[idx]['label'] as String,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13.5,
                         fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
                         color: isCurrent ? AppColors.textMain : AppColors.textSecondary,
                       ),
@@ -961,13 +960,13 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Aadhaar Identity Lookup',
+                              'Enter Aadhaar number',
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 2),
                             const Text(
-                              'Official identity verification check for tenant and guest registration.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              'We check if this guest is already saved or blacklisted.',
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -1029,7 +1028,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                             )
                           : const Icon(Icons.search_rounded, size: 20),
                       label: Text(
-                        _isVerifyingAadhaar ? 'SCANNING SYSTEM...' : 'VERIFY AADHAAR',
+                        _isVerifyingAadhaar ? 'Checking...' : 'Check Aadhaar',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -1045,7 +1044,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 Expanded(child: Divider(color: AppColors.glassBorder)),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Text('OR', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 12)),
+                  child: Text('OR', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
                 Expanded(child: Divider(color: AppColors.glassBorder)),
               ],
@@ -1062,8 +1061,8 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 ),
                 icon: const Icon(Icons.history_rounded, color: AppColors.primaryPill, size: 20),
                 label: const Text(
-                  'Choose from Previous / Checked-Out Guests',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 13.5),
+                  'Choose an old guest',
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 15.5),
                 ),
                 onPressed: _pickFromPreviousGuests,
               ),
@@ -1091,13 +1090,12 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'CRITICAL WARNING: BLACKLISTED GUEST',
+                            'Warning: blacklisted guest',
                             style: TextStyle(
                               color: AppColors.alertRed,
                               fontWeight: FontWeight.w900,
-                              fontSize: 14,
-                              letterSpacing: 0.3,
-                            ),
+                              fontSize: 16,
+                              ),
                           ),
                         ),
                       ],
@@ -1110,13 +1108,13 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       '• Landlord Phone: ${_blacklistingOwner?.mobileNo.isNotEmpty == true ? _blacklistingOwner!.mobileNo : "Contact on record"}\n'
                       '• Origin Police Circle: ${_existingPerson!.policeStationCircle.isNotEmpty ? _existingPerson!.policeStationCircle : "Not Specified"}\n'
                       '• Reported Date: ${_existingPerson!.blacklistedAt != null ? DateFormat('dd MMM yyyy').format(_existingPerson!.blacklistedAt!.toLocal()) : "Documented"}',
-                      style: const TextStyle(fontSize: 13, height: 1.45, color: AppColors.textMain),
+                      style: const TextStyle(fontSize: 15, height: 1.45, color: AppColors.textMain),
                     ),
                     if (_blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
-                        height: 40,
+                        height: 56,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.alertRed,
@@ -1128,7 +1126,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
                           label: Text(
                             'CALL LANDLORD (${_blacklistingOwner!.mobileNo})',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                           ),
                         ),
                       ),
@@ -1157,11 +1155,11 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                         const SizedBox(width: 10),
                         const Expanded(
                           child: Text(
-                            'ACTIVE STAY DETECTED IN ANOTHER PROPERTY',
+                            'This guest is already staying in another property',
                             style: TextStyle(
                               color: Colors.deepOrange,
                               fontWeight: FontWeight.w900,
-                              fontSize: 13,
+                              fontSize: 15,
                             ),
                           ),
                         ),
@@ -1174,7 +1172,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       '• Room: ${_activeStayInOtherProperty!.roomNumber}\n'
                       '• Checked-In: ${DateFormat("dd MMM yyyy").format(_activeStayInOtherProperty!.checkInDate)}\n\n'
                       'Please verify if the guest officially checked out or left without informing the previous owner.',
-                      style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textMain),
+                      style: const TextStyle(fontSize: 15, height: 1.4, color: AppColors.textMain),
                     ),
                   ],
                 ),
@@ -1208,12 +1206,12 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                         children: [
                           Row(
                             children: const [
-                              Icon(Icons.check_circle_rounded, color: AppColors.verifiedGreen, size: 16),
+                              Icon(Icons.check_circle_rounded, color: AppColors.verifiedGreen, size: 19),
                               SizedBox(width: 4),
                               Text(
-                                'EXISTING GUEST FOUND',
+                                'Guest found',
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.verifiedGreen,
                                 ),
@@ -1223,11 +1221,11 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           const SizedBox(height: 4),
                           Text(
                             _existingPerson!.name,
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                           ),
                           Text(
                             'Mobile: ${_existingPerson!.mobileNo} • ${_existingPerson!.city}, ${_existingPerson!.state}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -1239,30 +1237,30 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: AppColors.brandBlue.withOpacity(0.08),
+                  color: AppColors.primary.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: AppColors.brandBlue.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.person_add_alt_1_rounded, color: AppColors.brandBlue, size: 28),
+                    const Icon(Icons.person_add_alt_1_rounded, color: AppColors.primary, size: 28),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'NEW GUEST REGISTRATION',
+                            'New guest',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.brandBlue,
+                              color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'No prior record found for Aadhaar ${_aadhaarController.text.trim()}. Proceed to capture photo and guest identity details.',
-                            style: const TextStyle(fontSize: 13, color: AppColors.textMain),
+                            style: const TextStyle(fontSize: 15, color: AppColors.textMain),
                           ),
                         ],
                       ),
@@ -1285,8 +1283,8 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 onPressed: _proceedToProfileStep,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 20),
                 label: const Text(
-                  'PROCEED TO GUEST DETAILS',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  'Next: guest details',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                 ),
               ),
             ),
@@ -1317,10 +1315,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'IDENTITY PHOTOS (WITH ZOOM & CROP)',
+                    'Photos',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                          fontSize: 13.5,
                           color: AppColors.primaryPill,
                         ),
                   ),
@@ -1356,10 +1354,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text('Face Photo *', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            const Text('Face Photo *', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                             TextButton(
                               onPressed: () => _pickImage(true),
-                              child: const Text('Crop / Change', style: TextStyle(fontSize: 11)),
+                              child: const Text('Crop / Change', style: TextStyle(fontSize: 13.5)),
                             ),
                           ],
                         ),
@@ -1395,10 +1393,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text('Aadhaar Card', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            const Text('Aadhaar Card', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                             TextButton(
                               onPressed: () => _pickImage(false),
-                              child: const Text('Crop / Change', style: TextStyle(fontSize: 11)),
+                              child: const Text('Crop / Change', style: TextStyle(fontSize: 13.5)),
                             ),
                           ],
                         ),
@@ -1422,10 +1420,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'PERSONAL INFORMATION',
+                    'Personal details',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                          fontSize: 13.5,
                           color: AppColors.primaryPill,
                         ),
                   ),
@@ -1582,7 +1580,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => setState(() => _currentStep = 0),
-                    child: const Text('BACK'),
+                    child: const Text('Back'),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -1596,7 +1594,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _proceedToAllocationStep,
-                    child: const Text('ROOM ALLOCATION ->', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Next: room', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -1636,7 +1634,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                     child: _uploadedPersonPhotoUrl == null || _uploadedPersonPhotoUrl!.isEmpty
                         ? Text(
                             _nameController.text.isNotEmpty ? _nameController.text[0].toUpperCase() : 'G',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 16),
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 18),
                           )
                         : null,
                   ),
@@ -1647,14 +1645,14 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       children: [
                         Text(
                           _nameController.text.isNotEmpty ? _nameController.text : 'New Guest',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${_mobileController.text.isNotEmpty ? _mobileController.text : "No phone"} • ${_aadhaarController.text.isNotEmpty ? "UID: ${_aadhaarController.text}" : "KYC Verified"}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1667,8 +1665,8 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'SAVED KYC',
-                        style: TextStyle(color: AppColors.verifiedGreen, fontWeight: FontWeight.bold, fontSize: 10),
+                        'Saved',
+                        style: TextStyle(color: AppColors.verifiedGreen, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ),
                 ],
@@ -1687,10 +1685,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'SELECT PROPERTY & ROOM',
+                    'Choose property and room',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                          fontSize: 13.5,
                           color: AppColors.primaryPill,
                         ),
                   ),
@@ -1706,7 +1704,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       ),
                       child: const Text(
                         'No properties found. Please add a property first from the Properties tab.',
-                        style: TextStyle(color: AppColors.alertRed, fontSize: 13),
+                        style: TextStyle(color: AppColors.alertRed, fontSize: 15),
                       ),
                     )
                   else
@@ -1750,7 +1748,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                                 ),
                                 child: const Text(
                                   'No rooms registered under this property yet. Please add rooms in Property settings.',
-                                  style: TextStyle(fontSize: 13),
+                                  style: TextStyle(fontSize: 15),
                                 ),
                               );
                             }
@@ -1923,7 +1921,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => setState(() => _currentStep = 1),
-                    child: const Text('BACK'),
+                    child: const Text('Back'),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -1937,7 +1935,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _proceedToPaymentStep,
-                    child: const Text('INITIAL PAYMENT ->', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Next: payment', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -1975,7 +1973,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                     child: _uploadedPersonPhotoUrl == null || _uploadedPersonPhotoUrl!.isEmpty
                         ? Text(
                             _nameController.text.isNotEmpty ? _nameController.text[0].toUpperCase() : 'G',
-                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 16),
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 18),
                           )
                         : null,
                   ),
@@ -1986,14 +1984,14 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       children: [
                         Text(
                           _nameController.text.isNotEmpty ? _nameController.text : 'New Guest',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           '${_mobileController.text.isNotEmpty ? _mobileController.text : "No phone"} • ${_aadhaarController.text.isNotEmpty ? "UID: ${_aadhaarController.text}" : "KYC Verified"}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -2006,8 +2004,8 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'SAVED KYC',
-                        style: TextStyle(color: AppColors.verifiedGreen, fontWeight: FontWeight.bold, fontSize: 10),
+                        'Saved',
+                        style: TextStyle(color: AppColors.verifiedGreen, fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                     ),
                 ],
@@ -2026,17 +2024,17 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'INITIAL CHECK-IN PAYMENT (OPTIONAL)',
+                    'First payment (optional)',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                           fontWeight: FontWeight.bold,
-                          fontSize: 11,
+                          fontSize: 13.5,
                           color: AppColors.primaryPill,
                         ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
                     'Record any customer advance payment, deposit, or rent collected at check-in time. Default is ₹0.',
-                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: 16),
 
@@ -2073,7 +2071,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                     isExpanded: true,
                     value: _paymentMode,
                     items: const [
-                      DropdownMenuItem(value: 'upi', child: Text('UPI / GooglePay / PhonePe')),
+                      DropdownMenuItem(value: 'upi', child: Text('UPI (GPay, PhonePe)')),
                       DropdownMenuItem(value: 'cash', child: Text('Cash in Hand')),
                       DropdownMenuItem(value: 'bank_transfer', child: Text('Bank Transfer / NEFT')),
                     ],
@@ -2110,7 +2108,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
                     onPressed: () => setState(() => _currentStep = 2),
-                    child: const Text('BACK'),
+                    child: const Text('Back'),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -2132,8 +2130,8 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           )
                         : const Icon(Icons.check_circle_rounded, size: 20),
                     label: Text(
-                      _isSubmitting ? 'REGISTERING...' : 'COMPLETE & CHECK IN',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      _isSubmitting ? 'Saving...' : 'Finish check-in',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ),
                 ),
@@ -2164,7 +2162,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         _handleBackStep();
       },
       child: ReplicaHeaderScaffold(
-        title: 'Guest Check-In Ledger',
+        title: 'Add new guest',
         showBackButton: true,
         onBackPressed: _handleBackStep,
         body: Column(

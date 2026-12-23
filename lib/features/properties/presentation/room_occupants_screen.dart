@@ -79,7 +79,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
             children: const [
               Icon(Icons.edit_note_rounded, color: AppColors.primaryPill),
               SizedBox(width: 10),
-              Text('EDIT ROOM & TARIFF', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(child: Text('Edit room', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Form(
@@ -92,7 +92,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                   TextFormField(
                     controller: _roomNoController,
                     decoration: const InputDecoration(
-                      labelText: 'Room Number / Name (e.g. 101, Hall A, Flat 3) *',
+                      labelText: 'Room number or name *',
                       prefixIcon: Icon(Icons.tag_rounded),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
@@ -119,15 +119,16 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: _selectedRateMode,
                     decoration: const InputDecoration(
                       labelText: 'Rent Calculation Type',
                       prefixIcon: Icon(Icons.currency_rupee_rounded),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'monthly', child: Text('Monthly Rate (₹/month)')),
-                      DropdownMenuItem(value: 'daily', child: Text('Daily Rate (₹/day)')),
-                      DropdownMenuItem(value: 'hourly', child: Text('Hourly Rate (₹/hour)')),
+                      DropdownMenuItem(value: 'monthly', child: Text('Monthly rent')),
+                      DropdownMenuItem(value: 'daily', child: Text('Daily rent')),
+                      DropdownMenuItem(value: 'hourly', child: Text('Hourly rent')),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -159,51 +160,43 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                   ),
                   if (_selectedRateMode == 'monthly') ...[
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _roomMinDaysController,
-                            decoration: const InputDecoration(
-                              labelText: 'Min Stay Days',
-                              helperText: 'Default 15',
-                              prefixIcon: Icon(Icons.calendar_today_rounded),
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (v) {
-                              if (v != null && v.trim().isNotEmpty) {
-                                final d = int.tryParse(v.trim());
-                                if (d == null || d < 0 || d > 30) {
-                                  return '0 - 30 days';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _roomMinChargeController,
-                            decoration: const InputDecoration(
-                              labelText: 'Min Charge (₹)',
-                              helperText: 'Default: half rent',
-                              prefixIcon: Icon(Icons.shield_outlined),
-                            ),
-                            keyboardType: TextInputType.number,
-                            onChanged: (_) => minChargeEdited = true,
-                            validator: (v) {
-                              if (v != null && v.trim().isNotEmpty) {
-                                final c = double.tryParse(v.trim());
-                                if (c == null || c < 0) {
-                                  return 'Valid amount';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                      ],
+                    TextFormField(
+                      controller: _roomMinDaysController,
+                      decoration: const InputDecoration(
+                        labelText: 'Fewest days to stay',
+                        helperText: 'Default 15',
+                        prefixIcon: Icon(Icons.calendar_today_rounded),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v != null && v.trim().isNotEmpty) {
+                          final d = int.tryParse(v.trim());
+                          if (d == null || d < 0 || d > 30) {
+                            return '0 - 30 days';
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _roomMinChargeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Lowest charge (₹)',
+                        helperText: 'Default: half rent',
+                        prefixIcon: Icon(Icons.shield_outlined),
+                      ),
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => minChargeEdited = true,
+                      validator: (v) {
+                        if (v != null && v.trim().isNotEmpty) {
+                          final c = double.tryParse(v.trim());
+                          if (c == null || c < 0) {
+                            return 'Valid amount';
+                          }
+                        }
+                        return null;
+                      },
                     ),
                   ],
                 ],
@@ -213,7 +206,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('CANCEL'),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -287,7 +280,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                       height: 18,
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                     )
-                  : const Text('UPDATE ROOM'),
+                  : const Text('Save changes'),
             ),
           ],
         ),
@@ -305,12 +298,12 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
             children: const [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
-              Text('Cannot Delete Room', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(child: Text('Cannot Delete Room', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Text(
             'Cannot delete "${room.roomNumber}" because it currently has ${room.currentOccupancy} active occupant(s).\n\nPlease check out or reassign all guests before deleting this room.',
-            style: const TextStyle(fontSize: 14),
+            style: const TextStyle(fontSize: 16),
           ),
           actions: [
             ElevatedButton(
@@ -335,17 +328,17 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
           children: const [
             Icon(Icons.delete_outline_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Room?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text('Delete Room?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
           'Are you sure you want to delete "${room.roomNumber}"? This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -363,7 +356,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                 Navigator.pop(context); // Go back to property screen
               }
             },
-            child: const Text('DELETE ROOM', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Delete room', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -409,11 +402,11 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                       children: [
                         Text(
                           'Add Guest to ${currentRoom.roomNumber}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
                         ),
                         Text(
                           '${property.name} • ${currentRoom.currentOccupancy}/${currentRoom.capacity} beds occupied',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -479,12 +472,12 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                           children: [
                             Text(
                               'Select Previous / Checked-Out Guest',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
                               'Fast check-in using saved KYC, Aadhaar & photo from past stays.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -535,12 +528,12 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                           children: [
                             Text(
                               'Register New Guest',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
                               'Verify 12-digit UID Aadhaar and complete KYC documentation.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -591,7 +584,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
           ),
           child: IconButton(
             icon: const Icon(Icons.people_alt_rounded, color: AppColors.verifiedGreen, size: 20),
-            tooltip: 'View All Property Occupants',
+            tooltip: 'See all guests',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             onPressed: () {
@@ -706,7 +699,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                                       ),
                                       child: Icon(
                                         badgeIcon,
-                                        size: 9,
+                                        size: 11,
                                         color: Colors.white,
                                       ),
                                     ),
@@ -720,14 +713,14 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                                   children: [
                                     Text(
                                       currentRoom.roomNumber,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       widget.property.name,
-                                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                                      style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -753,19 +746,18 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                               children: [
                                 Icon(
                                   statusIcon,
-                                  size: 13,
+                                  size: 16,
                                   color: statusColor,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
+                                Flexible(child: Text(
                                   statusText,
                                   style: TextStyle(
                                     color: statusColor,
-                                    fontSize: 11,
+                                    fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.2,
                                   ),
-                                ),
+                                )),
                               ],
                             ),
                           ),
@@ -775,15 +767,12 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                   ),
                   const Divider(height: 24, color: AppColors.glassBorder),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildInfoColumn('Bed Capacity', '${currentRoom.capacity} Beds', Icons.single_bed_rounded),
-                      Container(height: 36, width: 1, color: AppColors.glassBorder),
-                      _buildInfoColumn('Tariff Rate', primaryRate, Icons.payments_outlined),
-                      Container(height: 36, width: 1, color: AppColors.glassBorder),
+                      _buildInfoColumn('Total beds', '${currentRoom.capacity}', Icons.single_bed_rounded),
+                      _buildInfoColumn('Rent', primaryRate, Icons.payments_outlined),
                       _buildInfoColumn(
-                        'Occupancy',
-                        '${activeOccupants.length} / ${currentRoom.capacity}',
+                        'Filled',
+                        '${activeOccupants.length} of ${currentRoom.capacity}',
                         Icons.people_alt_rounded,
                       ),
                     ],
@@ -811,8 +800,8 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
               },
               icon: const Icon(Icons.people_alt_outlined, size: 18),
               label: Text(
-                'View All Occupants in ${widget.property.name}',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                'See all guests in ${widget.property.name}',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),
             const SizedBox(height: 16),
@@ -822,8 +811,8 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Current Occupants (${activeOccupants.length})',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: AppColors.textMain),
+                  'Guests now (${activeOccupants.length})',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: AppColors.textMain),
                 ),
                 if (activeOccupants.length < currentRoom.capacity)
                   ElevatedButton.icon(
@@ -834,8 +823,8 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     ),
                     onPressed: () => _showAddGuestOptions(context, widget.property, currentRoom),
-                    icon: const Icon(Icons.person_add_rounded, size: 16),
-                    label: const Text('Add Guest', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                    icon: const Icon(Icons.person_add_rounded, size: 19),
+                    label: const Text('Add Guest', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   ),
               ],
             ),
@@ -857,13 +846,13 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                     const SizedBox(height: 12),
                     const Text(
                       'No occupants in this room',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
                     const SizedBox(height: 6),
                     const Text(
                       'All beds in this room are currently vacant and available for booking.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                      style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
@@ -874,7 +863,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                       ),
                       onPressed: () => _showAddGuestOptions(context, widget.property, currentRoom),
                       icon: const Icon(Icons.person_add_rounded, size: 18),
-                      label: const Text('CHECK-IN TO THIS ROOM', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text('Add guest to this room', style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -952,7 +941,7 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                                         ),
                                         child: Icon(
                                           guest.isBlacklisted ? Icons.warning_rounded : Icons.home_rounded,
-                                          size: 10,
+                                          size: 12,
                                           color: Colors.white,
                                         ),
                                       ),
@@ -967,17 +956,17 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
                                   children: [
                                     Text(
                                       guest.name,
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       'Mob: ${guest.mobileNo} • Aadhaar: ${guest.aadhaarNo}',
-                                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                      style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       'Checked in: ${DateFormat('dd MMM yyyy').format(stay.checkInDate)}',
-                                      style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                      style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                                     ),
                                   ],
                                 ),
@@ -1009,14 +998,14 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textMain),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textMain),
             ),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
             ),
           ),
         ],

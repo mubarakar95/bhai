@@ -45,7 +45,7 @@ class OfficialCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.neutralPill.withOpacity(0.5),
+                  color: AppColors.neutralPill,
                   border: Border(
                     bottom: BorderSide(color: borderColor.withOpacity(0.5), width: 1.0),
                   ),
@@ -55,12 +55,11 @@ class OfficialCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        title.toUpperCase(),
-                        maxLines: 1,
+                        title,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               color: AppColors.textMain,
-                              letterSpacing: 0.8,
                               fontWeight: FontWeight.w800,
                             ),
                       ),

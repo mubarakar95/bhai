@@ -89,11 +89,11 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
               const SizedBox(width: 12),
               const Expanded(
                 child: Text(
-                  'CRITICAL: BLACKLISTED GUEST',
+                  'Warning: blacklisted guest',
                   style: TextStyle(
                     color: AppColors.alertRed,
                     fontWeight: FontWeight.w900,
-                    fontSize: 16,
+                    fontSize: 18,
                   ),
                 ),
               ),
@@ -112,7 +112,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 ),
                 child: Text(
                   '${person.name} has been BLACKLISTED across the rental network.',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.alertRed, fontSize: 13),
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.alertRed, fontSize: 15),
                 ),
               ),
               const SizedBox(height: 12),
@@ -121,19 +121,19 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 '• Reason: ${person.blacklistReason?.isNotEmpty == true ? person.blacklistReason! : "Violation of conduct standards / unpaid dues"}\n'
                 '• Origin Circle: ${person.policeStationCircle.isNotEmpty ? person.policeStationCircle : "Not Specified"}\n'
                 '• Date: ${person.blacklistedAt != null ? DateFormat('dd MMM yyyy').format(person.blacklistedAt!.toLocal()) : "Documented"}',
-                style: const TextStyle(fontSize: 13, height: 1.4),
+                style: const TextStyle(fontSize: 15, height: 1.4),
               ),
               const SizedBox(height: 14),
               const Text(
                 'Are you sure you want to re-admit this guest to your property despite this warning?',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textMain),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textMain),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('CANCEL', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -142,7 +142,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('PROCEED ANYWAY', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('Continue anyway', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -184,18 +184,18 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
               ),
               const SizedBox(width: 10),
               const Expanded(
-                child: Text('Guest Active Elsewhere', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                child: Text('Guest Active Elsewhere', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               ),
             ],
           ),
           content: Text(
             '${person.name} is currently registered as an active occupant in $propName (Room $roomName).\n\nDo you want to allocate them to this new property/room as well?',
-            style: const TextStyle(fontSize: 13.5, height: 1.4),
+            style: const TextStyle(fontSize: 15.5, height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('CANCEL'),
+              child: const Text('Cancel'),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -204,7 +204,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('PROCEED'),
+              child: const Text('Continue'),
             ),
           ],
         ),
@@ -365,11 +365,11 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                     children: [
                       Text(
                         'Select Previous Guest',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                       ),
                       Text(
                         'Re-admit a past or checked-out guest with saved KYC',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -447,13 +447,13 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                           const SizedBox(height: 12),
                           const Text(
                             'No Matching Previous Guests',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                           ),
                           const SizedBox(height: 6),
                           const Text(
                             'Try a different search or register a new guest with Aadhaar.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                            style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -524,7 +524,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                         person.name.isNotEmpty ? person.name[0].toUpperCase() : 'G',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 18,
+                                          fontSize: 20,
                                           color: isBlacklisted ? AppColors.alertRed : AppColors.primaryPill,
                                         ),
                                       )
@@ -544,7 +544,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                             person.name,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
-                                              fontSize: 15,
+                                              fontSize: 17,
                                               color: isCurrentRoomActive ? AppColors.textSecondary : AppColors.textMain,
                                             ),
                                             maxLines: 1,
@@ -561,7 +561,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                             ),
                                             child: const Text(
                                               'BLACKLISTED',
-                                              style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900),
+                                              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900),
                                             ),
                                           ),
                                         ] else if (isCurrentRoomActive) ...[
@@ -573,8 +573,8 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                               borderRadius: BorderRadius.circular(8),
                                             ),
                                             child: const Text(
-                                              'IN THIS ROOM',
-                                              style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                              'In this room',
+                                              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ] else if (isActive) ...[
@@ -587,7 +587,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                             ),
                                             child: const Text(
                                               'ACTIVE',
-                                              style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.bold),
+                                              style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                                             ),
                                           ),
                                         ],
@@ -596,13 +596,13 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                     const SizedBox(height: 3),
                                     Text(
                                       '${person.mobileNo.isNotEmpty ? person.mobileNo : "No Phone"} • ${_maskAadhaar(person.aadhaarNo)}',
-                                      style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                                      style: const TextStyle(fontSize: 14.5, color: AppColors.textSecondary),
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
                                       staySubtitle,
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 14,
                                         color: isBlacklisted ? AppColors.alertRed : AppColors.textMuted,
                                         fontWeight: isBlacklisted ? FontWeight.w600 : FontWeight.normal,
                                       ),
@@ -616,7 +616,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                               const SizedBox(width: 8),
                               Icon(
                                 Icons.arrow_forward_ios_rounded,
-                                size: 16,
+                                size: 19,
                                 color: isCurrentRoomActive ? Colors.transparent : AppColors.textSecondary,
                               ),
                             ],
@@ -642,7 +642,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 icon: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.primaryPill, size: 18),
                 label: const Text(
                   'Register New Guest (Aadhaar KYC)',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 13),
+                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 15),
                 ),
               ),
             ),
@@ -663,7 +663,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
       selectedColor: AppColors.primaryPill.withOpacity(0.18),
       backgroundColor: AppColors.glassCard,
       labelStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         color: isSelected ? AppColors.primaryPill : AppColors.textSecondary,
       ),

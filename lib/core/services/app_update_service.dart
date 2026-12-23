@@ -166,7 +166,7 @@ class AppUpdateService {
                   info.title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textMain,
                   ),
@@ -176,7 +176,7 @@ class AppUpdateService {
                   info.message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 16,
                     color: AppColors.textSecondary,
                     height: 1.4,
                   ),
@@ -193,11 +193,11 @@ class AppUpdateService {
                     children: [
                       const Text(
                         'Installed Version',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                       ),
                       Text(
                         'v${AppConfig.appVersion} (${AppConfig.buildNumber})',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -214,11 +214,11 @@ class AppUpdateService {
                     children: [
                       const Text(
                         'Required Version',
-                        style: TextStyle(fontSize: 12, color: Color(0xFFB45309), fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 14, color: Color(0xFFB45309), fontWeight: FontWeight.w600),
                       ),
                       Text(
                         'v${info.minVersion} (${info.minBuildNumber})',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
                       ),
                     ],
                   ),
@@ -237,7 +237,7 @@ class AppUpdateService {
                     icon: const Icon(Icons.shop_two_rounded, size: 20),
                     label: const Text(
                       'Update on Google Play',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                     ),
                     onPressed: () => openPlayStore(info.playStoreUrl),
                   ),

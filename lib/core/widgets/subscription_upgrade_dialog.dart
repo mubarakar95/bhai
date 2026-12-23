@@ -98,12 +98,12 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                     children: [
                       const Text(
                         'Subscription Plans',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain),
+                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: AppColors.textMain),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Current: ${currentPlanConfig.name}',
-                        style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                        style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -140,13 +140,13 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                             widget.limitWarningTitle!,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 15,
                               color: AppColors.alertRed,
                             ),
                           ),
                         Text(
                           widget.limitWarningMessage!,
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF991B1B)),
+                          style: const TextStyle(fontSize: 14, color: Color(0xFF991B1B)),
                         ),
                       ],
                     ),
@@ -222,7 +222,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                           plan.name,
                                           style: const TextStyle(
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 16,
+                                            fontSize: 18,
                                             color: AppColors.textMain,
                                           ),
                                         ),
@@ -239,7 +239,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                               'POPULAR',
                                               style: TextStyle(
                                                 color: Color(0xFFB45309),
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -258,7 +258,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                               'BEST VALUE',
                                               style: TextStyle(
                                                 color: Color(0xFF15803D),
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -276,7 +276,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                               'CURRENT',
                                               style: TextStyle(
                                                 color: Color(0xFF4338CA),
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -289,7 +289,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                       Text(
                                         plan.savingsText,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                           color: plan.price > 0 ? const Color(0xFF059669) : AppColors.textSecondary,
                                         ),
@@ -302,7 +302,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                 plan.price == 0 ? 'Free' : '₹${plan.price}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 18,
+                                  fontSize: 20,
                                   color: plan.price == 0 ? Colors.blueGrey : AppColors.primaryPill,
                                 ),
                               ),
@@ -328,11 +328,11 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.check_circle_rounded, color: AppColors.verifiedGreen, size: 14),
+                                  const Icon(Icons.check_circle_rounded, color: AppColors.verifiedGreen, size: 17),
                                   const SizedBox(width: 4),
                                   Text(
                                     feat,
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                    style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                                   ),
                                 ],
                               );
@@ -412,7 +412,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                                 : _selectedPlanId == 'free'
                                     ? 'Contact support to change plan'
                                     : 'Request ${SubscriptionPlanConfig.getPlan(_selectedPlanId).name} (₹${SubscriptionPlanConfig.getPlan(_selectedPlanId).price})',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                           ),
                   ),
                 ),
@@ -420,7 +420,7 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
                 const Text(
                   'Unlimited rooms & guests. Plans are activated on your account after payment is confirmed.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                 ),
               ],
             ),
@@ -440,11 +440,11 @@ class _SubscriptionUpgradeDialogState extends ConsumerState<SubscriptionUpgradeD
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: AppColors.textSecondary),
+          Icon(icon, size: 15, color: AppColors.textSecondary),
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMain),
+            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textMain),
           ),
         ],
       ),

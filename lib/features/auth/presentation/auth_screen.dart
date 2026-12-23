@@ -134,7 +134,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 'assets/logo.png',
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) => Container(
-                                  color: AppColors.brandBlue,
+                                  color: AppColors.primary,
                                   child: const Icon(Icons.house_rounded, color: Colors.white, size: 36),
                                 ),
                               ),
@@ -243,7 +243,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 ),
                               )
                             : SizedBox(
-                                height: 50,
+                                height: 56,
                                 child: ElevatedButton(
                                   onPressed: _submit,
                                   style: ElevatedButton.styleFrom(
@@ -252,7 +252,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   ),
                                   child: Text(
                                     _isLogin ? 'Sign In' : 'Create Account',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -265,7 +265,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             });
                           },
                           child: Text(_isLogin
-                              ? 'New Owner? Register Business Here'
+                              ? 'New here? Create account'
                               : 'Existing Owner? Sign In Here'),
                         ),
                       ],

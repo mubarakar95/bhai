@@ -215,14 +215,14 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
               Icon(Icons.block_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
               Expanded(
-                child: Text('Cannot Delete Blacklisted Guest', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text('Cannot Delete Blacklisted Guest', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
               ),
             ],
           ),
           content: Text(
             'Guest "${widget.guest.name}" is currently blacklisted.\n\n'
             'A blacklisted guest profile cannot be deleted. If you need to delete this profile, you must first remove their blacklist status (un-blacklist) and then proceed with deletion.',
-            style: const TextStyle(fontSize: 14, height: 1.4),
+            style: const TextStyle(fontSize: 16, height: 1.4),
           ),
           actions: [
             ElevatedButton(
@@ -248,17 +248,17 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
           children: const [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Guest Profile?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text('Delete Guest Profile?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
           'Are you sure you want to delete "${widget.guest.name}"?\n\nThis will permanently delete this guest\'s identity record and remove all associated stay and payment ledger history. This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -286,7 +286,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                 }
               }
             },
-            child: const Text('DELETE GUEST', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('Delete guest', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -330,12 +330,12 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                           children: [
                             Text(
                               widget.guest.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Aadhaar: ${widget.guest.aadhaarNo} (Verified ID)',
-                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -357,15 +357,16 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PROFILE & DOCUMENT PHOTOS',
+                        'Photos',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                              fontSize: 13.5,
                               color: AppColors.primaryPill,
                             ),
                       ),
                       const SizedBox(height: 14),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Face Photo Card
                           Expanded(
@@ -391,7 +392,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text('Face Photo (Tap to change)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                                const Text('Face Photo (tap)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ),
@@ -421,7 +422,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text('Aadhaar Card (Tap)', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                                const Text('Aadhaar Card (tap)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ),
@@ -444,10 +445,10 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PERSONAL & CONTACT DETAILS',
+                        'Personal details',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              fontSize: 11,
+                              fontSize: 13.5,
                               color: AppColors.primaryPill,
                             ),
                       ),
@@ -520,7 +521,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
 
                 // Save Action Button
                 SizedBox(
-                  height: 52,
+                  height: 56,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
@@ -531,14 +532,14 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.save_rounded, size: 20),
                     label: Text(
-                      _isSaving ? 'SAVING...' : 'SAVE GUEST PROFILE',
-                      style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                      _isSaving ? 'Saving...' : 'Save changes',
+                      style: const TextStyle(fontWeight: FontWeight.bold, ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
-                  height: 48,
+                  height: 56,
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: widget.guest.isBlacklisted ? const Color(0xFF94A3B8) : AppColors.alertRed,
@@ -554,8 +555,8 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                       size: 20,
                     ),
                     label: Text(
-                      widget.guest.isBlacklisted ? 'DELETE LOCKED (GUEST BLACKLISTED)' : 'DELETE GUEST PROFILE',
-                      style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                      widget.guest.isBlacklisted ? 'Cannot delete (blacklisted)' : 'Delete guest',
+                      style: const TextStyle(fontWeight: FontWeight.bold, ),
                     ),
                   ),
                 ),
