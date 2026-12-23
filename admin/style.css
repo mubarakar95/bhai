@@ -99,6 +99,7 @@ dialog::backdrop { background: rgb(20 24 31 / .5); }
 .dialog-head h2 { font-size: 24px; padding-top: 6px; overflow-wrap: anywhere; }
 .close { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--pill); font: inherit; cursor: pointer; }
 dialog .rows > li > .row { grid-template-columns: minmax(0, 1fr) auto; }
+dialog form .error { margin-top: 12px; }
 dialog dl + .actions, .bill + .actions { margin-top: 18px; }
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 22px; }
 dt { color: var(--muted); }

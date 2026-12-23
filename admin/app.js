@@ -114,6 +114,14 @@
       `Premium until: ${showDate(bill.plan_until)}\n\nIf you need any help, just reply here.`;
   }
 
+  function signInMessage(customer) {
+    return `${firstLine(customer.name)}\nYour Bhai App account is ready! 😊\n\n` +
+      `Email: ${customer.email}\nPassword: ${customer.password}\n\n` +
+      'Get the app for Android: https://play.google.com/store/apps/details?id=com.bhaiapp.bhaiapp\n' +
+      'Open Bhai App, type this email and password, and tap Sign In.\n' +
+      'Please keep this message safe and do not share it. If you need any help, just reply here.';
+  }
+
   function explain(error) {
     const message = String(error?.message || error);
     if (/invalid login/i.test(message)) return 'That email or password is not right.';
@@ -320,7 +328,7 @@
     };
     draw();
     return h('div', { class: 'stack' },
-      h('h1', {}, 'People'),
+      h('div', { class: 'page-head' }, h('h1', {}, 'People'), button('Add customer', () => addCustomer())),
       searchBox('Search by name, phone or email', peopleSearch, (v) => { peopleSearch = v; draw(); }),
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, FILTERS.map(([id, label]) =>
         h('button', {
@@ -414,9 +422,10 @@
       list.replaceChildren(...shown.map((person) => h('li', {},
         h('button', { type: 'button', class: 'row click', onclick: () => { el.close(); recordPayment(person); } },
           who(person), badge(statusOf(person))))));
-      if (!shown.length) list.append(h('li', { class: 'muted' }, 'No one found. They need to make an account in the app first.'));
+      if (!shown.length) list.append(h('li', { class: 'muted' }, 'No one found. If they are new, add them first.'));
     };
-    const el = dialog('Who paid?', searchBox('Search by name, phone or email', '', draw), list);
+    const el = dialog('Who paid?', searchBox('Search by name, phone or email', '', draw), list,
+      button('Add a new customer', () => { el.close(); addCustomer(); }, 'secondary wide'));
     draw('');
   }
 
@@ -441,6 +450,69 @@
         whatsappButton('WhatsApp', person.mobile, status.kind === 'ending' ? reminderMessage(person) : `${firstLine(person.name)}\n`)),
       h('h3', {}, 'Bills'),
       bills.length ? h('ul', { class: 'rows' }, bills.map(billRow)) : h('p', { class: 'muted' }, 'No bills yet.'));
+  }
+
+  // Easy to read out and type, and still too many to guess.
+  function easyPassword() {
+    const digits = Array.from(crypto.getRandomValues(new Uint32Array(8)), (n) => n % 10).join('');
+    return `bhai${digits}`;
+  }
+
+  function addCustomer() {
+    const field = (id, label, props) => {
+      const input = h('input', { type: 'text', id, autocomplete: 'off', required: true, maxlength: '100', ...props });
+      return { input, row: h('div', {}, h('label', { for: id }, label), input) };
+    };
+    const name = field('new-name', 'Full name');
+    const mobile = field('new-mobile', 'WhatsApp number', { type: 'tel', inputmode: 'tel', maxlength: '20' });
+    const email = field('new-email', 'Email (they sign in with this)', { type: 'email' });
+    const business = field('new-business', 'Business or PG name (optional)', { required: false });
+    const password = field('new-password', 'Password for them (you can change it)', {
+      minlength: '8', maxlength: '72', autocapitalize: 'none', spellcheck: 'false', value: easyPassword(),
+    });
+    const error = h('p', { class: 'error', role: 'alert' });
+    const submit = h('button', { type: 'submit', class: 'btn primary wide' }, 'Add customer');
+
+    const el = dialog('Add a customer',
+      h('form', {
+        onsubmit: async (event) => {
+          event.preventDefault();
+          submit.disabled = true;
+          submit.textContent = 'Adding...';
+          error.textContent = '';
+          const customer = {
+            name: name.input.value.trim(), mobile: mobile.input.value.trim(), email: email.input.value.trim().toLowerCase(),
+            business: business.input.value.trim(), password: password.input.value,
+          };
+          try {
+            customer.id = (await api.addCustomer(customer)).id;
+          } catch (e) {
+            error.textContent = explain(e);
+            submit.disabled = false;
+            submit.textContent = 'Add customer';
+            return;
+          }
+          el.close();
+          // The account is made from here on, whatever happens to the refresh.
+          try { await refresh(); } catch (e) { toast('Added, but the lists could not be updated. Reload the page.'); }
+          showNewCustomer(customer);
+        },
+      }, name.row, mobile.row, email.row, business.row, password.row, error, submit));
+  }
+
+  // The only time the password is shown: it cannot be looked up later.
+  function showNewCustomer(customer) {
+    const person = data?.people.find((p) => p.id === customer.id);
+    // Stays open under the payment form, so the password is still there to send.
+    dialog(`${customer.name} is added`,
+      h('dl', {},
+        fact('Email', customer.email),
+        fact('Password', customer.password),
+        fact('Plan', person ? badge(statusOf(person)) : 'Free plan')),
+      h('p', { class: 'result' }, 'Send these sign-in details now. The password cannot be seen again after you close this.'),
+      h('div', { class: 'actions end' },
+        person && button('Record payment', () => recordPayment(person), 'secondary'),
+        whatsappButton('Send on WhatsApp', customer.mobile, signInMessage(customer))));
   }
 
   function radios(name, options, selected, onchange) {
