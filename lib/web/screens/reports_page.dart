@@ -8,6 +8,7 @@ import 'package:printing/printing.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/models/models.dart';
 import '../../core/models/subscription_plan.dart';
+import '../../core/providers/app_providers.dart' show hidePdfLogoProvider;
 import '../../core/services/pdf_service.dart';
 import '../data/web_store.dart';
 import '../widgets/common.dart';
@@ -74,6 +75,7 @@ class CashToReceiveButton extends ConsumerWidget {
                 businessName: owner.name,
                 businessAddress: owner.address,
                 isFreeTier: owner.isFree,
+                hideAppName: ref.read(hidePdfLogoProvider),
               );
             },
     );
@@ -116,6 +118,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
       businessName: owner.name,
       businessAddress: owner.address,
       isFreeTier: owner.isFree,
+      hideAppName: ref.read(hidePdfLogoProvider),
       stays: [for (final s in stays) _withRoom(s, store.room(s.roomId))],
       dateRange: _from != null && _to != null ? DateTimeRange(start: _from!, end: _to!) : null,
     );

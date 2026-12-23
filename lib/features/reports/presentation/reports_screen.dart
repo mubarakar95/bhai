@@ -70,6 +70,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         stays: filteredStays,
         dateRange: _checkInDateRange ?? _checkOutDateRange,
         isFreeTier: isFree,
+        hideAppName: ref.read(pdfWithoutLogoProvider),
       );
 
       setState(() {

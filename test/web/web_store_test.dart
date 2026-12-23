@@ -170,6 +170,15 @@ void main() {
     expect(api.row('properties', 'p2'), isNotNull);
   });
 
+  test("only this owner's reported guests are listed", () async {
+    final api = FakeWebApi();
+    final store = await openStore(api);
+    expect(store.blacklist, isEmpty);
+    await store.blacklistGuest('g0', 'Damage', ReportCategory.blacklist);
+    expect(store.blacklist.map((p) => p.id), ['g0']);
+    expect(api.row('persons', 'x1')!['is_blacklisted'], isTrue);
+  });
+
   test('blacklist and plan fields are never sent when editing a guest', () async {
     final api = FakeWebApi();
     final store = await openStore(api);

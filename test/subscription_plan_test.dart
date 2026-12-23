@@ -56,7 +56,7 @@ void main() {
       );
 
       expect(SubscriptionPlanConfig.isTrialActive(newUser, now: now), isFalse);
-      expect(SubscriptionPlanConfig.getTrialDaysRemaining(newUser), 0);
+      expect(SubscriptionPlanConfig.daysUntilPlanEnds(newUser, now: now), isNull);
       expect(SubscriptionPlanConfig.isPaidPlanActive(newUser, now: now), isFalse);
       expect(SubscriptionPlanConfig.isFreeTier(newUser, now: now), isTrue);
       expect(SubscriptionPlanConfig.getEffectivePlan(newUser, now: now).id, 'free');
@@ -149,7 +149,7 @@ void main() {
       expect(find.textContaining('PRO TRIAL'), findsNothing);
     });
 
-    testWidgets('shows PRO PLAN badge with expiry date for 1-year user and hides plan switching',
+    testWidgets('shows PREMIUM badge with expiry date for 1-year user and hides plan switching',
         (WidgetTester tester) async {
       final proOwner = Owner(
         id: 'owner-pro',
@@ -173,7 +173,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('PRO PLAN • Till 15 Dec 2027'), findsOneWidget);
+      expect(find.text('PREMIUM • Till 15 Dec 2027'), findsOneWidget);
       expect(find.text('Cloud Sync Engine'), findsOneWidget);
 
       expect(find.text('PLAN QUOTAS & CAPACITY'), findsNothing);

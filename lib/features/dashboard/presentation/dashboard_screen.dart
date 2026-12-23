@@ -456,6 +456,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         businessName: (owner?.fullName.trim().isNotEmpty ?? false) ? owner!.fullName.trim() : owner?.businessName,
         businessAddress: owner?.businessAddress,
         isFreeTier: SubscriptionPlanConfig.isFreeTier(owner),
+        hideAppName: ref.read(pdfWithoutLogoProvider),
       );
       if (!mounted) return;
       navigator.push(

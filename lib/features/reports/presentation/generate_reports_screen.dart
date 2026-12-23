@@ -158,6 +158,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
         stays: filteredStays,
         dateRange: _checkInDateRange ?? _checkOutDateRange,
         isFreeTier: isFree,
+        hideAppName: ref.read(pdfWithoutLogoProvider),
       );
 
       if (mounted) {

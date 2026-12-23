@@ -34,8 +34,14 @@ class WebStore extends ChangeNotifier {
   List<Room> rooms = [];
   List<Stay> stays = [];
   List<Payment> payments = [];
-  List<Person> blacklist = [];
   DateTime? updatedAt;
+
+  /// This owner's guests who have been reported, by anyone. Other owners' guests are only
+  /// looked up by number, when adding a guest.
+  List<Person> get blacklist => {
+        for (final s in stays)
+          if (s.person?.isBlacklisted ?? false) s.personId: s.person!,
+      }.values.toList();
 
   Map<String, List<Payment>> _paymentsByStay = {};
   Map<String, Property> _propertyById = {};
@@ -104,7 +110,6 @@ class WebStore extends ChangeNotifier {
     rooms = [];
     stays = [];
     payments = [];
-    blacklist = [];
     updatedAt = null;
     _index();
   }
@@ -120,13 +125,12 @@ class WebStore extends ChangeNotifier {
   Future<void> reload() async {
     final session = _session;
     final load = ++_load;
-    final (o, p, r, s, pay, b) = await (
+    final (o, p, r, s, pay) = await (
       api.fetchOwner(),
       api.fetchProperties(),
       api.fetchRooms(),
       api.fetchStays(),
       api.fetchPayments(),
-      api.fetchBlacklist(),
     ).wait;
     // A newer read is already on its way, or someone else has signed in.
     if (session != _session || load != _load) return;
@@ -135,7 +139,6 @@ class WebStore extends ChangeNotifier {
     rooms = r..sort(_byRoomNumber);
     stays = s..sort((a, b) => b.checkInDate.compareTo(a.checkInDate));
     payments = pay..sort((a, b) => b.paidAt.compareTo(a.paidAt));
-    blacklist = b;
     updatedAt = DateTime.now();
     _index();
     if (phase == WebPhase.ready && !hasWebAccess(o)) phase = WebPhase.needsPremium;

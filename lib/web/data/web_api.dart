@@ -41,7 +41,6 @@ abstract class WebApi {
   Future<List<Room>> fetchRooms();
   Future<List<Stay>> fetchStays();
   Future<List<Payment>> fetchPayments();
-  Future<List<Person>> fetchBlacklist();
 
   /// Adds a row and returns its id.
   Future<String> insert(String table, Map<String, dynamic> row);
@@ -150,9 +149,6 @@ class SupabaseWebApi implements WebApi {
   List<Person> _persons(dynamic rows) => (rows as List)
       .map((r) => Person.fromJson(Map<String, dynamic>.from(r as Map)))
       .toList();
-
-  @override
-  Future<List<Person>> fetchBlacklist() async => _persons(await _client.rpc('list_blacklisted'));
 
   @override
   Future<String> insert(String table, Map<String, dynamic> row) async {

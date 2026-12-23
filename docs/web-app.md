@@ -1,11 +1,11 @@
 # Desktop web app
 
-For premium owners: guests, rooms, payments, blacklist and reports in a browser. It reads and writes the same online storage as the phone app.
+For premium owners: guests, rooms, payments, reported guests and reports in a browser. It reads and writes the same online storage as the phone app.
 
 - Entry point: `lib/main_web.dart`. Screens: `lib/web/`. The phone app does not import any of it.
 - Shared with the phone app: models, rent rules (`SupabaseService.rentDueForStay`), PDF reports, colours and translations.
 - Online only. A change counts as done once the server has saved it; there is no copy on the computer.
-- Opens only for a paid plan whose `plan_expires_at` is in the future (`hasWebAccess`). This chooses the screen. The database's own rules must stop unpaid accounts from reading or writing.
+- Opens only for a paid plan whose `plan_expires_at` is in the future (`hasWebAccess`). This chooses the screen. The database refuses changes from unpaid accounts (`has_active_plan`). They can still read their own records, which the phone app copies to the phone when a plan ends.
 - Accounts are created in the phone app, not here.
 
 ## Try it with made-up data

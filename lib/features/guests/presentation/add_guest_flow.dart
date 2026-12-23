@@ -6,12 +6,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/indian_states.dart';
 import '../../../core/models/models.dart';
-import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
-import '../../../core/widgets/subscription_upgrade_dialog.dart';
+import '../../../core/widgets/free_plan_reminder.dart';
 import 'select_previous_guest_sheet.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
@@ -577,6 +576,20 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
     setState(() => _currentStep = 1);
   }
 
+  void _tellFraudNotChecked() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr('No internet, so we could not check if other owners reported this guest.'),
+          style: const TextStyle(fontSize: 16),
+        ),
+        backgroundColor: AppColors.alertRed,
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
+
   // --- Step 1 -> Step 2 ---
   Future<void> _proceedToAllocationStep() async {
     if (_isNewPerson) {
@@ -604,6 +617,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         : await db.checkIfBlacklisted(
             aadhaar: _aadhaarController.text.trim(),
             mobile: _mobileController.text.trim(),
+            onNotChecked: _tellFraudNotChecked,
           );
 
     if (blacklistMatch != null && blacklistMatch.isBlacklisted) {
@@ -662,22 +676,6 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
     if (!_paymentFormKey.currentState!.validate()) return;
 
     final currentOwner = ref.read(authProvider).value;
-    final staysState = ref.read(staysProvider);
-    final activeGuestsCount = staysState.value?.where((s) => s.status == 'active').length ?? 0;
-
-    // Check capacity limit (Free Tier: 20 people)
-    final guestLimitCheck = SubscriptionPlanConfig.checkCanAddGuest(
-      owner: currentOwner,
-      currentActiveGuestsCount: activeGuestsCount,
-    );
-    if (!guestLimitCheck.canAdd) {
-      SubscriptionUpgradeDialog.show(
-        context,
-        limitWarningTitle: 'Guest Capacity Reached (Free Tier: 20 People)',
-        limitWarningMessage: guestLimitCheck.reason,
-      );
-      return;
-    }
 
     setState(() => _isSubmitting = true);
 
@@ -836,7 +834,9 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
           ref.invalidate(roomsProvider(_selectedPropertyId!));
         }
         ref.invalidate(propertiesProvider);
-        Navigator.pop(context);
+        final navigator = Navigator.of(context);
+        navigator.pop();
+        remindFreeOwner(navigator, currentOwner);
       }
     } catch (e) {
       if (mounted) {

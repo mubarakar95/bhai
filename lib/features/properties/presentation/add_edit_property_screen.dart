@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/indian_states.dart';
 import '../../../core/models/models.dart';
-import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
-import '../../../core/widgets/subscription_upgrade_dialog.dart';
+import '../../../core/widgets/free_plan_reminder.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
 
@@ -65,22 +64,6 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     final currentOwner = ref.read(authProvider).value;
     final currentOwnerId = currentOwner?.id ?? ref.read(dbServiceProvider).currentOwnerId ?? '';
 
-    if (!isEditing) {
-      final properties = ref.read(propertiesProvider).value ?? [];
-      final check = SubscriptionPlanConfig.checkCanAddProperty(
-        owner: currentOwner,
-        currentPropertyCount: properties.length,
-      );
-      if (!check.canAdd) {
-        SubscriptionUpgradeDialog.show(
-          context,
-          limitWarningTitle: 'Property Limit Reached (Free Tier: 1 Property)',
-          limitWarningMessage: check.reason,
-        );
-        return;
-      }
-    }
-
     setState(() => _isSaving = true);
 
     try {
@@ -127,7 +110,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(tr('Property registered successfully.'))),
           );
-          Navigator.pop(context);
+          final navigator = Navigator.of(context);
+          navigator.pop();
+          remindFreeOwner(navigator, currentOwner);
         }
       }
     } catch (e) {

@@ -27,7 +27,7 @@ class _BlacklistPageState extends ConsumerState<BlacklistPage> {
     return WebPage(title: tr('Blacklist'), children: [
       Panel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(tr('Guests reported by any Bhai App owner. Check here before you give someone a room.'),
+          Text(tr('Your guests who have been reported. When you add a new guest, we check the reports of all owners for you.'),
               style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 16),
           TextField(

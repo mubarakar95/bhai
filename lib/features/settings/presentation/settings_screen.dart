@@ -17,6 +17,7 @@ import 'about_us_screen.dart';
 import 'contact_us_screen.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
+import '../../plans/presentation/premium_plans_screen.dart';
 import '../../../core/l10n/app_language.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -494,6 +495,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return confirmed ?? false;
   }
 
+  Future<bool> _confirmFreeSignOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(tr('Sign out?'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+        content: Text(
+          tr('Your records stay on this phone. Sign in again on this phone to see them. Do not delete the app, or they will be lost.'),
+          style: const TextStyle(fontSize: 17, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Log out'), style: const TextStyle(fontSize: 16)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('GO BACK'), style: const TextStyle(fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
   Widget _buildRejectedChangesNotice(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -656,10 +684,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Text(
             isCloudSyncSupported
                 ? tr('Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.')
-                : tr('Your records are only on this phone. Use "Save backup" to keep a copy, and "Load backup" to bring it back. Automatic cloud saving comes with the Pro plan.'),
+                : tr('Your records are only on this phone. Use "Save backup" to keep a copy, and "Load backup" to bring it back. Photos are not in the backup. Premium saves everything online by itself.'),
             style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 14),
+
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryPill,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(52),
+            ),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const PremiumPlansScreen()),
+            ),
+            icon: const Icon(Icons.workspace_premium_rounded, size: 24),
+            label: Text(
+              tr('See Premium plans'),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
+          ),
+          if (isCloudSyncSupported)
+            Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(
+                  tr('PDFs without our logo'),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  tr('Hide the Bhai App logo on your reports.'),
+                  style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
+                ),
+                value: ref.watch(hidePdfLogoProvider),
+                onChanged: (hide) => ref.read(hidePdfLogoProvider.notifier).set(hide),
+              ),
+            ),
+          const SizedBox(height: 10),
 
           if (isCloudSyncSupported)
             SizedBox(
@@ -781,7 +844,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               content: Text(
                                 restored == 0
                                     ? tr('Everything in this backup is already in the app.')
-                                    : tr('Restored {0} properties, {1} rooms, {2} guests, {3} stays and {4} payments. They are now being saved to the cloud. Please keep the app open.', [stats.properties, stats.rooms, stats.guests, stats.stays, stats.payments]),
+                                    : !isCloudSyncSupported
+                                        ? tr('Backup loaded. {0} records were added to this phone.', [restored])
+                                        : tr('Restored {0} properties, {1} rooms, {2} guests, {3} stays and {4} payments. They are now being saved to the cloud. Please keep the app open.', [stats.properties, stats.rooms, stats.guests, stats.stays, stats.payments]),
                                 style: const TextStyle(fontSize: 16),
                               ),
                               backgroundColor: AppColors.verifiedGreen,
@@ -853,8 +918,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   final isOwnerPremium = !SubscriptionPlanConfig.isFreeTier(owner);
                   final planBadgeLabel = isPaid
                       ? (owner.planExpiresAt != null
-                          ? tr('PRO PLAN • Till {0}', [trDate('dd MMM yyyy', owner.planExpiresAt!.toLocal())])
-                          : tr('PRO PLAN'))
+                          ? tr('PREMIUM • Till {0}', [trDate('dd MMM yyyy', owner.planExpiresAt!.toLocal())])
+                          : tr('PREMIUM'))
                       : tr('FREE PLAN');
 
                   return Column(
@@ -1267,6 +1332,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               tr('SIGN OUT ANYWAY'),
                             )) {
                           return;
+                        }
+                        if (SubscriptionPlanConfig.isFreeTier(ref.read(authProvider).value)) {
+                          if (!context.mounted || !await _confirmFreeSignOut(context)) return;
                         }
                         try {
                           await ref.read(authProvider.notifier).logout();

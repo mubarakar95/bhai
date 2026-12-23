@@ -2,9 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/colors.dart';
-import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/widgets/subscription_upgrade_dialog.dart';
 import 'add_edit_property_screen.dart';
 import 'property_detail_screen.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
@@ -40,20 +38,6 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
         icon: const Icon(Icons.add_business_rounded),
         label: Text(tr('Add Property'), style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () {
-          final properties = propertiesState.value ?? [];
-          final owner = ref.read(authProvider).value;
-          final check = SubscriptionPlanConfig.checkCanAddProperty(
-            owner: owner,
-            currentPropertyCount: properties.length,
-          );
-          if (!check.canAdd) {
-            SubscriptionUpgradeDialog.show(
-              context,
-              limitWarningTitle: 'Property Limit Reached (Free Tier: 1 Property)',
-              limitWarningMessage: check.reason,
-            );
-            return;
-          }
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const AddEditPropertyScreen()),

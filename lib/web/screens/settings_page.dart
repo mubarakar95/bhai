@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/app_language.dart';
-import '../../core/providers/app_providers.dart' show textScaleFactorProvider;
+import '../../core/providers/app_providers.dart' show hidePdfLogoProvider, textScaleFactorProvider;
 import '../../core/utils/phone_helper.dart';
 import '../data/web_store.dart';
 import '../widgets/common.dart';
@@ -69,6 +69,16 @@ class _WebSettingsPageState extends ConsumerState<WebSettingsPage> {
       Panel(
         title: tr('Language'),
         child: const Align(alignment: Alignment.centerLeft, child: LanguageRow()),
+      ),
+      Panel(
+        title: tr('Reports'),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(tr('PDFs without our logo'), style: text.titleMedium),
+          subtitle: Text(tr('Hide the Bhai App logo on your reports.'), style: text.bodyLarge),
+          value: ref.watch(hidePdfLogoProvider),
+          onChanged: ref.read(hidePdfLogoProvider.notifier).set,
+        ),
       ),
       Panel(
         title: tr('Your details'),

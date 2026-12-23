@@ -142,9 +142,6 @@ class FakeWebApi implements WebApi {
       ]);
   @override
   Future<List<Payment>> fetchPayments() => _answer(() => tables['payments']!.map(Payment.fromJson).toList());
-  @override
-  Future<List<Person>> fetchBlacklist() => _answer(
-      () => tables['persons']!.where((p) => p['is_blacklisted'] == true).map(Person.fromJson).toList());
 
   @override
   Future<String> insert(String table, Map<String, dynamic> row) => _answer(() {

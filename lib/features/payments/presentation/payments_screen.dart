@@ -7,6 +7,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/widgets/free_plan_reminder.dart';
 import '../../../core/utils/try_save.dart';
 
 class PaymentsScreen extends ConsumerWidget {
@@ -291,7 +292,9 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
     );
     if (!saved) return;
     if (mounted) {
-      Navigator.pop(context);
+      final navigator = Navigator.of(context);
+      navigator.pop();
+      remindFreeOwner(navigator, ref.read(authProvider).value);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(tr('Transaction recorded successfully.'))),
       );
