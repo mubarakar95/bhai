@@ -1,0 +1,33 @@
+# Payments and bills panel
+
+A private web page for the person who runs Bhai App: see who asked for a plan, record the
+payment received on WhatsApp (this switches Premium on and makes the bill), send or print the
+bill, and keep the list of all bills.
+
+It is plain HTML, CSS and JavaScript with no build step. `api.js` is the only file that talks
+to Supabase. `vendor/` holds supabase-js 2.121.0 and the Nunito font.
+
+## Turn it on
+
+1. Apply `supabase/migrations/20261225000000_payments_and_bills_panel.sql`.
+2. Let the administrator in, in the Supabase SQL editor:
+   `insert into public.panel_admins (user_id) select id from auth.users where email = '...';`
+3. Put this folder on a static web host with https, on its own address. They sign in with
+   their Bhai App email and password.
+
+Nobody else can use it: every function checks `panel_admins` in the database, so opening the
+page or knowing its address gives nothing.
+
+## Rules the database follows
+
+- Prices and plan ids are in `premium_plans()`; keep them the same as
+  `lib/core/models/subscription_plan.dart`.
+- Bought time that is left is added to a new plan. Time left on the free year given on
+  15 Dec 2026 counts for 30 days at most.
+- Bills are never deleted. Cancelling the latest one puts the person's earlier plan back.
+
+## Check it
+
+- Database: `supabase/tests/payments_and_bills_panel_test.sql`, on a throwaway database.
+- Page: `python3 -m http.server -d admin 8000`, then open http://localhost:8000.
+  This uses the live database.

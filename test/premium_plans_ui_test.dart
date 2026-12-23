@@ -172,12 +172,12 @@ void main() {
       await show(tester, owner(), home, textScale: 1.3);
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text(tr('Update now')), findsOneWidget);
+      expect(find.text(tr('Update the app')), findsOneWidget);
       // Neither tapping outside nor the back button closes it.
       await tester.tapAt(const Offset(5, 5));
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text(tr('Update now')), findsOneWidget);
+      expect(find.text(tr('Update the app')), findsOneWidget);
     });
   }
 

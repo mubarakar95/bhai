@@ -189,7 +189,7 @@ class AppUpdateService {
                     mode: LaunchMode.externalApplication,
                   ),
                   child: Text(
-                    tr('Update now'),
+                    tr('Update the app'),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),

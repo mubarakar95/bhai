@@ -13,6 +13,11 @@ update public.owners o
    and not exists (
      select 1 from public.billing_orders b where b.owner_id = o.id and b.status = 'paid');
 
+-- A bill cancelled later gives back the plan from before it. That must not be the free year.
+update public.billing_orders
+   set previous_expires_at = now() + interval '30 days'
+ where previous_expires_at::date = date '2027-12-15';
+
 commit;
 
 -- Then close the old versions, which cannot keep records on the phone. Set the number
