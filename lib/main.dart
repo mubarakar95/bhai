@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/constants/colors.dart';
@@ -10,6 +11,8 @@ import 'core/utils/phone_helper.dart';
 import 'features/auth/presentation/auth_screen.dart';
 import 'features/auth/presentation/update_phone_number_screen.dart';
 import 'features/home_shell.dart';
+import 'features/language/presentation/language_screen.dart';
+import 'core/l10n/app_language.dart';
 
 void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +32,8 @@ void main() async {
     ),
   );
 
+  final savedLanguage = await loadSavedLanguage();
+
   // Initialize SupabaseService.
   // The publishable key is public by design (it ships in every build); data access
   // is enforced by Row Level Security on the server, never by hiding this key.
@@ -44,8 +49,11 @@ void main() async {
   }
 
   runApp(
-    const ProviderScope(
-      child: RoomRentalApp(),
+    ProviderScope(
+      overrides: [
+        appLanguageProvider.overrideWith((ref) => AppLanguageNotifier(savedLanguage)),
+      ],
+      child: const RoomRentalApp(),
     ),
   );
 }
@@ -55,14 +63,14 @@ class _StartupErrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'Bhai App could not start.\nPlease check your connection and reopen the app.',
+              tr('Bhai App could not start.\nPlease check your connection and reopen the app.'),
               textAlign: TextAlign.center,
             ),
           ),
@@ -88,10 +96,16 @@ class RoomRentalApp extends ConsumerWidget {
       FlutterNativeSplash.remove();
     }
     final textScaleFactor = ref.watch(textScaleFactorProvider);
+    final language = ref.watch(appLanguageProvider);
+    // A new key rebuilds every screen, so all of them switch language at once.
+    final languageKey = ValueKey(language);
 
     return MaterialApp(
       title: 'Bhai App',
       theme: getAppTheme(),
+      locale: currentLanguage.locale,
+      supportedLocales: [for (final l in AppLanguage.values) l.locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -105,11 +119,11 @@ class RoomRentalApp extends ConsumerWidget {
         data: (owner) {
           if (owner != null) {
             if (PhoneHelper.isPlaceholderPhoneNumber(owner.mobileNo)) {
-              return const UpdatePhoneNumberScreen();
+              return UpdatePhoneNumberScreen(key: languageKey);
             }
-            return const HomeShell();
+            return HomeShell(key: languageKey);
           }
-          return const AuthScreen();
+          return language == null ? const LanguageScreen() : const AuthScreen();
         },
         loading: () => Container(
           decoration: AppColors.backgroundGradient,
@@ -120,7 +134,7 @@ class RoomRentalApp extends ConsumerWidget {
             ),
           ),
         ),
-        error: (err, stack) => const AuthScreen(),
+        error: (err, stack) => language == null ? const LanguageScreen() : const AuthScreen(),
       ),
     );
   }

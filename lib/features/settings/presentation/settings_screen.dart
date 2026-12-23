@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/colors.dart';
@@ -13,10 +12,12 @@ import '../../../core/models/subscription_plan.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/utils/phone_helper.dart';
 import '../../../core/providers/app_providers.dart';
+import '../../language/presentation/language_options.dart';
 import 'about_us_screen.dart';
 import 'contact_us_screen.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
+import '../../../core/l10n/app_language.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({Key? key}) : super(key: key);
@@ -75,7 +76,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Update Profile Avatar',
+                tr('Update Profile Avatar'),
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
@@ -86,14 +87,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   decoration: const BoxDecoration(color: AppColors.primaryPill, shape: BoxShape.circle),
                   child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 20),
                 ),
-                title: const Text('Take Photo with Camera', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(tr('Take Photo with Camera'), style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final file = await pickAndCropImage(
                     context,
                     source: ImageSource.camera,
                     cropShape: CropShape.circle,
-                    title: 'Crop Profile Avatar',
+                    title: tr('Crop Profile Avatar'),
                   );
                   if (file != null) {
                     setState(() => _isSaving = true);
@@ -101,7 +102,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (mounted) {
                       setState(() => _isSaving = false);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Profile picture updated successfully!')),
+                        SnackBar(content: Text(tr('Profile picture updated successfully!'))),
                       );
                     }
                   }
@@ -113,14 +114,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   decoration: const BoxDecoration(color: AppColors.primaryPill, shape: BoxShape.circle),
                   child: const Icon(Icons.photo_library_rounded, color: Colors.white, size: 20),
                 ),
-                title: const Text('Choose from Photo Gallery', style: TextStyle(fontWeight: FontWeight.w600)),
+                title: Text(tr('Choose from Photo Gallery'), style: TextStyle(fontWeight: FontWeight.w600)),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final file = await pickAndCropImage(
                     context,
                     source: ImageSource.gallery,
                     cropShape: CropShape.circle,
-                    title: 'Crop Profile Avatar',
+                    title: tr('Crop Profile Avatar'),
                   );
                   if (file != null) {
                     setState(() => _isSaving = true);
@@ -128,7 +129,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     if (mounted) {
                       setState(() => _isSaving = false);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Profile picture updated successfully!')),
+                        SnackBar(content: Text(tr('Profile picture updated successfully!'))),
                       );
                     }
                   }
@@ -189,14 +190,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Edit Owner Profile',
+                        Expanded(child: Text(
+                          tr('Edit Owner Profile'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                             color: AppColors.textMain,
                           ),
-                        ),
+                        )),
                         IconButton(
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => Navigator.pop(ctx),
@@ -206,33 +207,32 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: nameCtrl,
-                      decoration: const InputDecoration(labelText: 'Full Name *'),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      decoration: InputDecoration(labelText: tr('Full Name *')),
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: businessCtrl,
-                      decoration: const InputDecoration(labelText: 'Business / PG Name'),
+                      decoration: InputDecoration(labelText: tr('Business / PG Name')),
                     ),
                     const SizedBox(height: 16),
                     // Address label & cursor navigation toolbar
                     Row(
                       children: [
-                        const Text(
-                          'Business / Official Address',
+                        Expanded(child: Text(
+                          tr('Business / Official Address'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppColors.textSecondary,
                           ),
-                        ),
-                        const Spacer(),
+                        )),
                         // Move cursor left
                         IconButton(
                           icon: const Icon(Icons.arrow_left_rounded, size: 26, color: AppColors.primary),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                          tooltip: 'Move cursor left',
+                          tooltip: tr('Move cursor left'),
                           onPressed: () {
                             final sel = addressCtrl.selection;
                             if (sel.isValid && sel.baseOffset > 0) {
@@ -248,7 +248,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           icon: const Icon(Icons.arrow_right_rounded, size: 26, color: AppColors.primary),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                          tooltip: 'Move cursor right',
+                          tooltip: tr('Move cursor right'),
                           onPressed: () {
                             final sel = addressCtrl.selection;
                             if (sel.isValid && sel.baseOffset < addressCtrl.text.length) {
@@ -264,7 +264,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             icon: const Icon(Icons.clear_rounded, size: 18, color: AppColors.textSecondary),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                            tooltip: 'Clear address',
+                            tooltip: tr('Clear address'),
                             onPressed: () {
                               addressCtrl.clear();
                               setSheetState(() {});
@@ -282,7 +282,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: const TextStyle(fontSize: 17, height: 1.45),
                       onChanged: (_) => setSheetState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Building/House, Street, Locality\nDistrict, State & PIN Code',
+                        hintText: tr('Building/House, Street, Locality\nDistrict, State & PIN Code'),
                         hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 15),
                         alignLabelWithHint: true,
                         contentPadding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
@@ -298,7 +298,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           borderRadius: BorderRadius.circular(14),
                           borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
                         ),
-                        helperText: 'Appears in PDF police reports and receipts',
+                        helperText: tr('Appears in PDF police reports and receipts'),
                         helperStyle: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                       ),
                     ),
@@ -306,10 +306,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     TextFormField(
                       controller: mobileCtrl,
                       decoration: InputDecoration(
-                        labelText: 'Mobile Number *',
+                        labelText: tr('Mobile Number *'),
                         hintText: '9876543210',
                         prefixText: '+91 ',
-                        helperText: isPlaceholder ? 'Please enter your actual 10-digit mobile' : null,
+                        helperText: isPlaceholder ? tr('Please enter your actual 10-digit mobile') : null,
                         helperStyle: const TextStyle(color: Color(0xFFD97706)),
                       ),
                       keyboardType: TextInputType.phone,
@@ -328,7 +328,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             style: TextButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                            child: const Text('Cancel'),
+                            child: Text(tr('Cancel')),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -349,11 +349,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 setState(() => _isSaving = false);
                                 if (error != null) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Failed to update: $error'), backgroundColor: AppColors.alertRed),
+                                    SnackBar(content: Text(tr('Failed to update: {0}', [error])), backgroundColor: AppColors.alertRed),
                                   );
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Owner profile details updated!')),
+                                    SnackBar(content: Text(tr('Owner profile details updated!'))),
                                   );
                                 }
                               }
@@ -362,7 +362,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
-                            child: const Text('Save'),
+                            child: Text(tr('Save')),
                           ),
                         ),
                       ],
@@ -372,6 +372,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Always shows the English word "Language" too, so someone who picked a
+  /// language they can't read finds the way back.
+  Widget _buildLanguageCard(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final title = tr('Language');
+    return Material(
+      color: AppColors.glassCard,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+        side: const BorderSide(color: AppColors.glassBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showLanguageSheet(context, ref),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                radius: 26,
+                backgroundColor: AppColors.gradientStart,
+                child: Icon(Icons.language_rounded, color: AppColors.primary, size: 30),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title == 'Language' ? title : '$title / Language',
+                      style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+                    ),
+                    Text(currentLanguage.nativeName, style: textTheme.headlineSmall),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary, size: 30),
+            ],
           ),
         ),
       ),
@@ -427,8 +471,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(
                       isCloudSyncSupported
-                          ? 'Cloud Sync Engine'
-                          : 'Offline Device Storage',
+                          ? tr('Cloud Sync Engine')
+                          : tr('Offline Device Storage'),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -439,9 +483,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Text(
                       isCloudSyncSupported
                           ? (pendingCount > 0
-                              ? '$pendingCount changes queued for cloud sync'
-                              : 'All data saved locally & synced to Cloud (Auto-syncs every 3 mins)')
-                          : 'Saved only on this phone',
+                              ? tr('{0} changes queued for cloud sync', [pendingCount])
+                              : tr('All data saved locally & synced to Cloud (Auto-syncs every 3 mins)'))
+                          : tr('Saved only on this phone'),
                       style: TextStyle(
                         fontSize: 14,
                         color: isCloudSyncSupported && pendingCount > 0
@@ -452,9 +496,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             : FontWeight.normal,
                       ),
                     ),
-                  ],
-                ),
-              ),
+                    const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -467,8 +509,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 child: Text(
                   isCloudSyncSupported
-                      ? (pendingCount > 0 ? 'QUEUED' : 'ACTIVE')
-                      : 'OFFLINE',
+                      ? (pendingCount > 0 ? tr('QUEUED') : tr('ACTIVE'))
+                      : tr('OFFLINE'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -480,13 +522,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
               ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Text(
             isCloudSyncSupported
-                ? 'Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.'
-                : 'Your records are only on this phone. Use "Save backup" to keep a copy, and "Load backup" to bring it back. Automatic cloud saving comes with the Pro plan.',
+                ? tr('Bhai App caches all properties, rooms, guests and payments directly on your device. Database reads and writes are reduced by up to 90% for lightning-fast offline operation. Changes automatically sync to Cloud in the background.')
+                : tr('Your records are only on this phone. Use "Save backup" to keep a copy, and "Load backup" to bring it back. Automatic cloud saving comes with the Pro plan.'),
             style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 14),
@@ -498,8 +543,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onPressed: () async {
                   final messenger = ScaffoldMessenger.of(context);
                   messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text('Syncing local data with Cloud...'),
+                    SnackBar(
+                      content: Text(tr('Syncing local data with Cloud...')),
                       duration: Duration(seconds: 1),
                     ),
                   );
@@ -510,8 +555,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SnackBar(
                         content: Text(
                           synced > 0
-                              ? 'Successfully synced $synced pending items to Cloud!'
-                              : 'All data is already up-to-date with Cloud.',
+                              ? tr('Successfully synced {0} pending items to Cloud!', [synced])
+                              : tr('All data is already up-to-date with Cloud.'),
                         ),
                         backgroundColor: AppColors.verifiedGreen,
                       ),
@@ -525,8 +570,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 icon: const Icon(Icons.sync_rounded, size: 18),
-                label: const Text(
-                  'Sync now with cloud',
+                label: Text(
+                  tr('Sync now with cloud'),
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 ),
               ),
@@ -535,10 +580,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           if (isCloudSyncSupported) const SizedBox(height: 10),
 
           // Export & Import Offline Backup Buttons
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
+              OutlinedButton.icon(
                   onPressed: () async {
                     try {
                       final jsonStr = await dbService.exportOfflineData();
@@ -550,13 +595,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       await Share.shareXFiles(
                         [XFile(file.path)],
                         subject: 'Bhai App Offline Data Backup',
-                        text: 'Bhai App Offline Data Backup (${DateFormat('dd-MMM-yyyy').format(DateTime.now())})',
+                        text: tr('Bhai App Offline Data Backup ({0})', [trDate('dd-MMM-yyyy', DateTime.now())]),
                       );
                     } catch (e) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Failed to export backup: $e'),
+                            content: Text(tr('Failed to export backup: {0}', [e])),
                             backgroundColor: AppColors.alertRed,
                           ),
                         );
@@ -577,15 +622,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         borderRadius: BorderRadius.circular(16)),
                   ),
                   icon: const Icon(Icons.file_upload_outlined, size: 18),
-                  label: const Text(
-                    'Save backup',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  label: Text(
+                    tr('Save backup'),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
                   onPressed: () async {
                     try {
                       final pickedFiles = await FilePicker.pickFiles(
@@ -606,7 +649,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Imported successfully! Restored ${stats.properties} properties, ${stats.rooms} rooms, and ${stats.guests} guests.',
+                                tr('Imported successfully! Restored {0} properties, {1} rooms, and {2} guests.', [stats.properties, stats.rooms, stats.guests]),
                               ),
                               backgroundColor: AppColors.verifiedGreen,
                             ),
@@ -617,7 +660,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Failed to import backup: $e'),
+                            content: Text(tr('Failed to import backup: {0}', [e])),
                             backgroundColor: AppColors.alertRed,
                           ),
                         );
@@ -638,12 +681,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         borderRadius: BorderRadius.circular(16)),
                   ),
                   icon: const Icon(Icons.file_download_outlined, size: 18),
-                  label: const Text(
-                    'Load backup',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  label: Text(
+                    tr('Load backup'),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                 ),
-              ),
             ],
           ),
         ],
@@ -656,7 +698,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final ownerState = ref.watch(authProvider);
 
     return ReplicaHeaderScaffold(
-      title: 'Settings',
+      title: tr('Settings'),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -673,9 +715,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   final isOwnerPremium = !SubscriptionPlanConfig.isFreeTier(owner);
                   final planBadgeLabel = isPaid
                       ? (owner.planExpiresAt != null
-                          ? 'PRO PLAN • Till ${DateFormat('dd MMM yyyy').format(owner.planExpiresAt!.toLocal())}'
-                          : 'PRO PLAN')
-                      : 'FREE PLAN';
+                          ? tr('PRO PLAN • Till {0}', [trDate('dd MMM yyyy', owner.planExpiresAt!.toLocal())])
+                          : tr('PRO PLAN'))
+                      : tr('FREE PLAN');
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -757,7 +799,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
-                                        owner.businessName ?? 'Personal Ledger',
+                                        owner.businessName ?? tr('Personal Ledger'),
                                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                               color: AppColors.textSecondary,
                                             ),
@@ -815,7 +857,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 IconButton(
                                   onPressed: () => _showEditProfileDialog(context, owner),
                                   icon: const Icon(Icons.edit_note_rounded, color: AppColors.primaryPill, size: 26),
-                                  tooltip: 'Edit Profile Info',
+                                  tooltip: tr('Edit Profile Info'),
                                 ),
                               ],
                             ),
@@ -837,7 +879,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                         Expanded(
                                           child: Text(
                                             isPlaceholder
-                                                ? 'Action required: Update mobile'
+                                                ? tr('Action required: Update mobile')
                                                 : PhoneHelper.formatDisplayPhone(owner.mobileNo),
                                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                                   fontWeight: FontWeight.w600,
@@ -857,8 +899,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                                 borderRadius: BorderRadius.circular(8),
                                                 border: Border.all(color: const Color(0xFFFDE68A)),
                                               ),
-                                              child: const Text(
-                                                'Update',
+                                              child: Text(
+                                                tr('Update'),
                                                 style: TextStyle(
                                                   color: Color(0xFF92400E),
                                                   fontSize: 13.5,
@@ -894,12 +936,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
+                      _buildLanguageCard(context),
+                      const SizedBox(height: 20),
                       _buildCloudSyncAndBackupCard(context, owner),
                     ],
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, s) => Text('Error loading profile: $e'),
+                error: (e, s) => Text(tr('Error loading profile: {0}', [e])),
               ),
               const SizedBox(height: 24),
 
@@ -915,12 +959,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Text size',
+                      tr('Text size'),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Choose the size that is easy for you to read.',
+                    Text(
+                      tr('Choose the size that is easy for you to read.'),
                       style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),
@@ -928,10 +972,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       builder: (context, ref, child) {
                         final currentScale = ref.watch(textScaleFactorProvider);
                         final options = [
-                          {'label': 'Small', 'value': 0.85},
-                          {'label': 'Medium', 'value': 1.0},
-                          {'label': 'Large', 'value': 1.15},
-                          {'label': 'Extra large', 'value': 1.3},
+                          {'label': tr('Small'), 'value': 0.85},
+                          {'label': tr('Medium'), 'value': 1.0},
+                          {'label': tr('Large'), 'value': 1.15},
+                          {'label': tr('Extra large'), 'value': 1.3},
                         ];
 
                         return Container(
@@ -941,13 +985,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: AppColors.glassBorder),
                           ),
-                          child: Row(
+                          // Two per row, so long words stay big enough to read.
+                          child: LayoutBuilder(builder: (context, box) => Wrap(
                             children: options.map((opt) {
                               final val = opt['value'] as double;
                               final label = opt['label'] as String;
                               final isSelected = (currentScale - val).abs() < 0.05;
 
-                              return Expanded(
+                              return SizedBox(
+                                width: box.maxWidth / 2,
                                 child: GestureDetector(
                                   onTap: () {
                                     ref.read(textScaleFactorProvider.notifier).setScale(val);
@@ -977,7 +1023,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               );
                             }).toList(),
-                          ),
+                          )),
                         );
                       },
                     ),
@@ -988,7 +1034,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
               // Info & Navigation Cards
               Text(
-                'Help and information',
+                tr('Help and information'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
@@ -1013,8 +1059,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           child: const Icon(Icons.info_outline_rounded, color: AppColors.textMain),
                         ),
-                        title: const Text('About Us', style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('What this app does'),
+                        title: Text(tr('About Us'), style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text(tr('What this app does')),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {
                           Navigator.push(
@@ -1033,8 +1079,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           child: const Icon(Icons.support_agent_rounded, color: AppColors.textMain),
                         ),
-                        title: const Text('Contact Us', style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('Mubarak Technologies, Kollam, Kerala, India'),
+                        title: Text(tr('Contact Us'), style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text(tr('Mubarak Technologies, Kollam, Kerala, India')),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () {
                           Navigator.push(
@@ -1053,8 +1099,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ),
                           child: const Icon(Icons.privacy_tip_outlined, color: AppColors.textMain),
                         ),
-                        title: const Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: const Text('How your data is kept safe'),
+                        title: Text(tr('Privacy Policy'), style: TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text(tr('How your data is kept safe')),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showPrivacyPolicyDialog(context),
                       ),
@@ -1088,7 +1134,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                       icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Log out', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: Text(tr('Log out'), style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 8),
                     TextButton.icon(
@@ -1098,7 +1144,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       onPressed: () => _showDeleteAccountDialog(context),
                       icon: const Icon(Icons.delete_forever_rounded, size: 20),
-                      label: const Text('Delete Account & All Data', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                      label: Text(tr('Delete Account & All Data'), style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                     ),
                   ],
                 ),
@@ -1117,10 +1163,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.shield_rounded, color: AppColors.primary, size: 28),
             SizedBox(width: 10),
-            Expanded(child: Text('Privacy Policy', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
+            Expanded(child: Text(tr('Privacy Policy'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: SizedBox(
@@ -1129,46 +1175,46 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Text(
-                  'Bhai App Privacy & Data Protection Policy',
+                  tr('Bhai App Privacy & Data Protection Policy'),
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Last Updated: October 2026\nOperated by Mubarak Technologies (Kollam, Kerala, India).\n',
+                  tr('Last Updated: October 2026\nOperated by Mubarak Technologies (Kollam, Kerala, India).\n'),
                   style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                 ),
                 Text(
-                  '1. Information We Collect\n'
+                  tr('1. Information We Collect\n'
                   '• Account Info: Name, mobile number, business/camp name, and email address.\n'
                   '• Property & Rental Records: Room identifiers, tariffs, and check-in/out records.\n'
-                  '• Tenant Identity Data: Tenant names, contact numbers, Aadhaar details, emergency contacts, and photos collected strictly for mandatory local police reporting and tenant verification.\n',
+                  '• Tenant Identity Data: Tenant names, contact numbers, Aadhaar details, emergency contacts, and photos collected strictly for mandatory local police reporting and tenant verification.\n'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
-                  '2. Camera & Photo Permissions\n'
-                  'Camera and Photo Library permissions are used exclusively to allow property managers to photograph tenant physical ID proofs, capture facial identity photos for police verification reports, and upload property images.\n',
+                  tr('2. Camera & Photo Permissions\n'
+                  'Camera and Photo Library permissions are used exclusively to allow property managers to photograph tenant physical ID proofs, capture facial identity photos for police verification reports, and upload property images.\n'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
-                  '3. Data Protection & Security\n'
-                  'All data in transit is encrypted using industry-standard TLS 1.3 / HTTPS. Cloud databases enforce strict Row Level Security (RLS) ensuring property owners can only access records they have created.\n',
+                  tr('3. Data Protection & Security\n'
+                  'All data in transit is encrypted using industry-standard TLS 1.3 / HTTPS. Cloud databases enforce strict Row Level Security (RLS) ensuring property owners can only access records they have created.\n'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
-                  '4. Tenant & Owner Rights\n'
-                  'Camp owners have full authority to modify, export (as official PDF), or delete any guest profile, stay record, or ledger entry at any time.\n',
+                  tr('4. Tenant & Owner Rights\n'
+                  'Camp owners have full authority to modify, export (as official PDF), or delete any guest profile, stay record, or ledger entry at any time.\n'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
-                  '5. Account & Data Deletion\n'
-                  'You may delete your account and all associated data at any time via the "Delete Account & All Data" button in Settings. Upon confirmation, all properties, rooms, tenant logs, and payment records are immediately and permanently wiped.\n',
+                  tr('5. Account & Data Deletion\n'
+                  'You may delete your account and all associated data at any time via the "Delete Account & All Data" button in Settings. Upon confirmation, all properties, rooms, tenant logs, and payment records are immediately and permanently wiped.\n'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
                 Text(
-                  '6. Contact Information\n'
-                  'For privacy inquiries or compliance questions, contact us via the Contact Us screen or at privacy@mubaraktech.com.',
+                  tr('6. Contact Information\n'
+                  'For privacy inquiries or compliance questions, contact us via the Contact Us screen or at privacy@mubaraktech.com.'),
                   style: TextStyle(fontSize: 15, height: 1.4),
                 ),
               ],
@@ -1182,7 +1228,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               shape: const StadiumBorder(),
             ),
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('I understand'),
+            child: Text(tr('I understand')),
           ),
         ],
       ),
@@ -1195,22 +1241,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Expanded(child: Text('Delete Account?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
+            Expanded(child: Text(tr('Delete Account?'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
-        content: const Text(
-          'Are you sure you want to delete your account?\n\n'
+        content: Text(
+          tr('Are you sure you want to delete your account?\n\n'
           '⚠️ This action is irreversible. All your registered properties, rooms, tenant check-in records, payment ledgers, and identity proofs will be permanently erased from both our Cloud database and this device.\n\n'
-          'Complies with Google Play & Apple App Store account deletion requirements.',
+          'Complies with Google Play & Apple App Store account deletion requirements.'),
           style: TextStyle(fontSize: 16, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -1228,14 +1274,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   setState(() => _isSaving = false);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Failed to delete account: $e'),
+                      content: Text(tr('Failed to delete account: {0}', [e])),
                       backgroundColor: AppColors.alertRed,
                     ),
                   );
                 }
               }
             },
-            child: const Text('Delete forever', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Delete forever'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

@@ -14,6 +14,7 @@ import '../../reports/presentation/generate_reports_screen.dart';
 import '../../reports/presentation/pdf_report_viewer_screen.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/l10n/app_language.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -30,7 +31,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final firstName = (ref.watch(authProvider).value?.fullName ?? '').trim().split(' ').first;
 
     return ReplicaHeaderScaffold(
-      title: firstName.isEmpty ? 'Home' : 'Hello, $firstName',
+      title: firstName.isEmpty ? tr('Home') : tr('Hello, {0}', [firstName]),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.read(propertiesProvider.notifier).loadProperties();
@@ -83,16 +84,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildMoneyCard(
-                            label: 'Guests have to pay you',
+                            label: tr('Guests have to pay you'),
                             amount: totalToReceive,
                             detail: toReceiveItems.isEmpty
-                                ? 'Nobody has to pay now'
-                                : '${_guestCount(toReceiveItems.length)}. Tap to see who',
+                                ? tr('Nobody has to pay now')
+                                : tr('{0}. Tap to see who', [_guestCount(toReceiveItems.length)]),
                             icon: Icons.south_west_rounded,
                             color: AppColors.verifiedGreen,
                             onTap: () => _showBalanceGuestSheet(
                               context,
-                              'Guests have to pay you',
+                              tr('Guests have to pay you'),
                               toReceiveItems,
                               isReceive: true,
                               pdfEntries: _cashToReceiveEntries(stays),
@@ -100,23 +101,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                           const SizedBox(height: 12),
                           _buildMoneyCard(
-                            label: 'You have to return',
+                            label: tr('You have to return'),
                             amount: totalToGive,
                             detail: toGiveItems.isEmpty
-                                ? 'Nothing to return now'
-                                : '${_guestCount(toGiveItems.length)}. Tap to see who',
+                                ? tr('Nothing to return now')
+                                : tr('{0}. Tap to see who', [_guestCount(toGiveItems.length)]),
                             icon: Icons.north_east_rounded,
                             color: AppColors.alertRed,
                             onTap: () => _showBalanceGuestSheet(
                               context,
-                              'You have to return',
+                              tr('You have to return'),
                               toGiveItems,
                               isReceive: false,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildActionButton(
-                            label: 'Add new guest',
+                            label: tr('Add new guest'),
                             icon: Icons.person_add_rounded,
                             isPrimary: true,
                             onTap: () => Navigator.push(
@@ -126,7 +127,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                           const SizedBox(height: 12),
                           _buildActionButton(
-                            label: 'Make a report',
+                            label: tr('Make a report'),
                             icon: Icons.picture_as_pdf_rounded,
                             onTap: () => Navigator.push(
                               context,
@@ -136,11 +137,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           const SizedBox(height: 24),
                           _buildBedsCard(currentOccupancy, totalCapacity),
                           const SizedBox(height: 12),
-                          Row(
+                          IntrinsicHeight(
+                            child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Expanded(
                                 child: _buildCountCard(
-                                  label: 'Guests now',
+                                  label: tr('Guests now'),
                                   count: totalGuests,
                                   icon: Icons.people_alt_rounded,
                                   tabIndex: 1,
@@ -149,14 +152,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: _buildCountCard(
-                                  label: 'Properties',
+                                  label: tr('Properties'),
                                   count: totalProperties,
                                   icon: Icons.business_rounded,
                                   tabIndex: 2,
                                 ),
                               ),
                             ],
-                          ),
+                          )),
                           const SizedBox(height: 12),
                           _buildThisMonthCard(stays),
                           const SizedBox(height: 24),
@@ -164,10 +167,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       );
                     },
                     loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, s) => Text('Error loading stats: $e'),
+                    error: (e, s) => Text(tr('Error loading stats: {0}', [e])),
                   ),
                   loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (e, s) => Text('Error loading stats: $e'),
+                  error: (e, s) => Text(tr('Error loading stats: {0}', [e])),
                 ),
               ],
             ),
@@ -177,7 +180,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  String _guestCount(int n) => '$n ${n == 1 ? 'guest' : 'guests'}';
+  String _guestCount(int n) => n == 1 ? tr('1 guest') : tr('{0} guests', [n]);
 
   /// White rounded card used by every block on this screen. Tappable when [onTap] is set.
   Widget _buildCard({
@@ -292,10 +295,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               Expanded(
                 child: Text(
                   capacity == 0
-                      ? 'No beds added yet'
+                      ? tr('No beds added yet')
                       : empty == 0
-                          ? 'All beds are full'
-                          : '$empty ${empty == 1 ? 'bed is' : 'beds are'} empty',
+                          ? tr('All beds are full')
+                          : empty == 1 ? tr('1 bed is empty') : tr('{0} beds are empty', [empty]),
                   style: textTheme.titleLarge,
                 ),
               ),
@@ -314,7 +317,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              '$occupied of $capacity beds filled',
+              tr('{0} of {1} beds filled', [occupied, capacity]),
               style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
             ),
           ],
@@ -343,7 +346,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(label, style: textTheme.titleMedium),
+          FitText(label, style: textTheme.titleMedium),
         ],
       ),
     );
@@ -369,11 +372,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('This month (${DateFormat('MMMM').format(now)})', style: textTheme.titleMedium),
+          Text(tr('This month ({0})', [trDate('MMMM', now)]), style: textTheme.titleMedium),
           const SizedBox(height: 12),
-          line(Icons.login_rounded, 'Guests who came', cameIn),
+          line(Icons.login_rounded, tr('Guests who came'), cameIn),
           const Divider(height: 24),
-          line(Icons.logout_rounded, 'Guests who left', left),
+          line(Icons.logout_rounded, tr('Guests who left'), left),
         ],
       ),
     );
@@ -395,11 +398,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final room = stay.room ?? dbService.getCachedRoomById(stay.roomId, stay.propertyId);
       final property = dbService.getCachedPropertyById(stay.propertyId);
       return (
-        name: person?.name ?? 'Guest',
+        name: person?.name ?? tr('Guest'),
         mobile: person?.mobileNo ?? '',
         place: [
           if (property != null) property.name,
-          if (room != null) 'Room ${room.roomNumber}',
+          if (room != null) tr('Room {0}', [room.roomNumber]),
         ].join(', '),
         amount: amount,
       );
@@ -411,15 +414,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     final total = rows.fold<double>(0, (sum, r) => sum + r.amount);
     final b = StringBuffer()
-      ..writeln('*Cash to collect* - ${DateFormat('dd MMM yyyy').format(DateTime.now())}')
-      ..writeln('Total: *${_money(total)}* from ${rows.length} guest${rows.length == 1 ? '' : 's'}')
+      ..writeln(tr('*Cash to collect* - {0}', [trDate('dd MMM yyyy', DateTime.now())]))
+      ..writeln(tr('Total: *{0}* from {1}', [_money(total), _guestCount(rows.length)]))
       ..writeln();
     for (var i = 0; i < rows.length; i++) {
       final r = rows[i];
       b.writeln('${i + 1}. *${r.name}*');
       if (r.place.isNotEmpty) b.writeln('   ${r.place}');
-      if (r.mobile.isNotEmpty) b.writeln('   Mobile: ${r.mobile}');
-      b.writeln('   Collect: *${_money(r.amount)}*');
+      if (r.mobile.isNotEmpty) b.writeln(tr('   Mobile: {0}', [r.mobile]));
+      b.writeln(tr('   Collect: *{0}*', [_money(r.amount)]));
       if (i != rows.length - 1) b.writeln();
     }
 
@@ -454,7 +457,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         MaterialPageRoute(
           builder: (context) => PdfReportViewerScreen(
             pdfBytes: pdfBytes,
-            title: 'Cash to Receive',
+            title: tr('Cash to Receive'),
             fileName: 'cash_to_receive_${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pdf',
           ),
         ),
@@ -462,7 +465,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(
-          content: Text('Failed to generate PDF: $e'),
+          content: Text(tr('Failed to generate PDF: {0}', [e])),
           backgroundColor: AppColors.alertRed,
         ),
       );
@@ -540,7 +543,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          isReceive ? 'Nobody has to pay now' : 'Nothing to return now',
+                          isReceive ? tr('Nobody has to pay now') : tr('Nothing to return now'),
                           style: const TextStyle(color: AppColors.textSecondary, fontSize: 17),
                         ),
                       ),
@@ -598,7 +601,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            person?.name ?? 'Unknown Guest',
+                                            person?.name ?? tr('Unknown Guest'),
                                             style: Theme.of(context).textTheme.titleMedium,
                                           ),
                                           Text(
@@ -608,7 +611,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                                 ),
                                           ),
                                           Text(
-                                            person?.mobileNo ?? 'No mobile number',
+                                            person?.mobileNo ?? tr('No mobile number'),
                                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                                                   color: AppColors.textSecondary,
                                                 ),
@@ -636,7 +639,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     children: [
                       if (checkedOutUnpaid.isNotEmpty) ...[
                         Text(
-                          'PDF also lists ${checkedOutUnpaid.length} checked-out guest${checkedOutUnpaid.length == 1 ? '' : 's'} who still owe${checkedOutUnpaid.length == 1 ? 's' : ''} ${_money(checkedOutTotal)}',
+                          checkedOutUnpaid.length == 1
+                              ? tr('PDF also lists 1 checked-out guest who still owes {0}', [_money(checkedOutTotal)])
+                              : tr('PDF also lists {0} checked-out guests who still owe {1}', [checkedOutUnpaid.length, _money(checkedOutTotal)]),
                           textAlign: TextAlign.center,
                           style: const TextStyle(fontSize: 17, color: AppColors.textMain),
                         ),
@@ -654,8 +659,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           _openCashToReceivePdf(pdfEntries);
                         },
                         icon: const Icon(Icons.picture_as_pdf_rounded, size: 24),
-                        label: const Text(
-                          'Make PDF list',
+                        label: Text(
+                          tr('Make PDF list'),
                           style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -671,8 +676,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ),
                           onPressed: () => _shareCollectionDetails(items),
                           icon: const Icon(Icons.share_rounded, size: 24),
-                          label: const Text(
-                            'Send this list',
+                          label: Text(
+                            tr('Send this list'),
                             style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                           ),
                         ),

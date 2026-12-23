@@ -7,6 +7,8 @@ import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/subscription_upgrade_dialog.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 
 class AddEditPropertyScreen extends ConsumerStatefulWidget {
   final Property? property;
@@ -101,7 +103,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         await ref.read(propertiesProvider.notifier).updateProperty(updatedProperty);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Property details updated successfully.')),
+            SnackBar(content: Text(tr('Property details updated successfully.'))),
           );
           Navigator.pop(context);
         }
@@ -123,7 +125,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         await ref.read(propertiesProvider.notifier).addProperty(newProperty);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Property registered successfully.')),
+            SnackBar(content: Text(tr('Property registered successfully.'))),
           );
           Navigator.pop(context);
         }
@@ -131,7 +133,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save property: $e'), backgroundColor: AppColors.alertRed),
+          SnackBar(content: Text(tr('Failed to save property: {0}', [e])), backgroundColor: AppColors.alertRed),
         );
       }
     } finally {
@@ -152,14 +154,14 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
-              Expanded(child: Text('Cannot Delete Property', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
+              Expanded(child: Text(tr('Cannot Delete Property'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Text(
-            'Cannot delete "${prop.name}" because it currently has ${activeStays.length} active checked-in guest(s).\n\nPlease check out or reassign all guests before deleting this property.',
+            tr('Cannot delete "{0}" because it currently has {1} active checked-in guest(s).\n\nPlease check out or reassign all guests before deleting this property.', [prop.name, activeStays.length]),
             style: const TextStyle(fontSize: 16),
           ),
           actions: [
@@ -169,7 +171,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK'),
+              child: Text(tr('OK')),
             ),
           ],
         ),
@@ -182,20 +184,20 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Expanded(child: Text('Delete Property?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
+            Expanded(child: Text(tr('Delete Property?'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${prop.name}"?\n\nThis will remove all associated rooms and past check-in records under this property. This action cannot be undone.',
+          tr('Are you sure you want to delete "{0}"?\n\nThis will remove all associated rooms and past check-in records under this property. This action cannot be undone.', [prop.name]),
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -210,7 +212,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 await ref.read(propertiesProvider.notifier).deleteProperty(prop.id);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Property "${prop.name}" deleted successfully.')),
+                    SnackBar(content: Text(tr('Property "{0}" deleted successfully.', [prop.name]))),
                   );
                   Navigator.pop(context);
                 }
@@ -218,12 +220,12 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 if (mounted) {
                   setState(() => _isSaving = false);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to delete property: $e'), backgroundColor: AppColors.alertRed),
+                    SnackBar(content: Text(tr('Failed to delete property: {0}', [e])), backgroundColor: AppColors.alertRed),
                   );
                 }
               }
             },
-            child: const Text('Delete property', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Delete property'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -233,7 +235,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
   @override
   Widget build(BuildContext context) {
     return ReplicaHeaderScaffold(
-      title: isEditing ? 'Edit Property Details' : 'Add New Property',
+      title: isEditing ? tr('Edit Property Details') : tr('Add New Property'),
       showBackButton: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -270,14 +272,14 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isEditing ? 'Change property details' : 'Add a new property',
+                              isEditing ? tr('Change property details') : tr('Add a new property'),
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               isEditing
-                                  ? 'Modify property name, address, and owner contact details.'
-                                  : 'Fill in listing address and contact details to manage rooms.',
+                                  ? tr('Modify property name, address, and owner contact details.')
+                                  : tr('Fill in listing address and contact details to manage rooms.'),
                               style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
@@ -300,7 +302,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Property details',
+                        tr('Property details'),
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               fontSize: 13.5,
@@ -311,11 +313,11 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
                       TextFormField(
                         controller: _nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Property Name *',
+                        decoration: InputDecoration(
+                          labelText: tr('Property Name *'),
                           prefixIcon: Icon(Icons.apartment_rounded),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                       ),
                       const SizedBox(height: 12),
 
@@ -323,13 +325,13 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                         isExpanded: true,
                         value: _selectedType,
                         items: ['PG', 'hostel', 'guest_house', 'camp']
-                            .map((t) => DropdownMenuItem(value: t, child: Text(t.toUpperCase())))
+                            .map((t) => DropdownMenuItem(value: t, child: FitText(trCode(t))))
                             .toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedType = val);
                         },
-                        decoration: const InputDecoration(
-                          labelText: 'Property Category *',
+                        decoration: InputDecoration(
+                          labelText: tr('Property Category *'),
                           prefixIcon: Icon(Icons.category_rounded),
                         ),
                       ),
@@ -337,21 +339,21 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
                       TextFormField(
                         controller: _addressController,
-                        decoration: const InputDecoration(
-                          labelText: 'Street Address *',
+                        decoration: InputDecoration(
+                          labelText: tr('Street Address *'),
                           prefixIcon: Icon(Icons.location_on_rounded),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                       ),
                       const SizedBox(height: 12),
 
                       TextFormField(
                         controller: _cityController,
-                        decoration: const InputDecoration(
-                          labelText: 'City *',
+                        decoration: InputDecoration(
+                          labelText: tr('City *'),
                           prefixIcon: Icon(Icons.location_city_rounded),
                         ),
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                       ),
                       const SizedBox(height: 12),
 
@@ -359,13 +361,13 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                         isExpanded: true,
                         value: _selectedState,
                         items: indianStatesAndUTs
-                            .map((s) => DropdownMenuItem(value: s, child: Text(s, overflow: TextOverflow.ellipsis)))
+                            .map((s) => DropdownMenuItem(value: s, child: FitText(tr(s))))
                             .toList(),
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedState = val);
                         },
-                        decoration: const InputDecoration(
-                          labelText: 'State *',
+                        decoration: InputDecoration(
+                          labelText: tr('State *'),
                           prefixIcon: Icon(Icons.map_rounded),
                         ),
                       ),
@@ -373,26 +375,26 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
 
                       TextFormField(
                         controller: _pincodeController,
-                        decoration: const InputDecoration(
-                          labelText: 'Pincode *',
+                        decoration: InputDecoration(
+                          labelText: tr('Pincode *'),
                           prefixIcon: Icon(Icons.pin_drop_rounded),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                        validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                       ),
                       const SizedBox(height: 12),
 
                       TextFormField(
                         controller: _contactController,
-                        decoration: const InputDecoration(
-                          labelText: 'Contact Mobile Number (Optional)',
+                        decoration: InputDecoration(
+                          labelText: tr('Contact Mobile Number (Optional)'),
                           prefixIcon: Icon(Icons.phone_rounded),
                         ),
                         keyboardType: TextInputType.phone,
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return null;
                           final cleaned = v.trim().replaceAll(RegExp(r'\D'), '');
-                          if (cleaned.length != 10) return 'Must be a 10-digit mobile number';
+                          if (cleaned.length != 10) return tr('Must be a 10-digit mobile number');
                           return null;
                         },
                       ),
@@ -402,9 +404,9 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                 const SizedBox(height: 24),
 
                 // Action Button
-                SizedBox(
-                  height: 56,
-                  child: ElevatedButton.icon(
+                ConstrainedBox(
+constraints: const BoxConstraints(minHeight: 56),
+child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
                       shape: const StadiumBorder(),
@@ -414,16 +416,16 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.save_rounded, size: 20),
                     label: Text(
-                      _isSaving ? 'Saving...' : (isEditing ? 'Save changes' : 'Save property'),
+                      _isSaving ? tr('Saving...') : (isEditing ? tr('Save changes') : tr('Save property')),
                       style: const TextStyle(fontWeight: FontWeight.bold, ),
                     ),
                   ),
                 ),
                 if (isEditing) ...[
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 56,
-                    child: OutlinedButton.icon(
+                  ConstrainedBox(
+constraints: const BoxConstraints(minHeight: 56),
+child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.alertRed,
                         side: const BorderSide(color: AppColors.alertRed, width: 1.5),
@@ -431,8 +433,8 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                       ),
                       onPressed: _isSaving ? null : _confirmDeleteProperty,
                       icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                      label: const Text(
-                        'Delete property',
+                      label: Text(
+                        tr('Delete property'),
                         style: TextStyle(fontWeight: FontWeight.bold, ),
                       ),
                     ),

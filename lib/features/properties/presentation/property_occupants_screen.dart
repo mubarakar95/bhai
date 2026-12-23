@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
@@ -10,6 +9,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../guests/presentation/add_guest_flow.dart';
 import '../../guests/presentation/guests_screen.dart';
 import '../../guests/presentation/select_previous_guest_sheet.dart';
+import '../../../core/l10n/app_language.dart';
 
 class PropertyOccupantsScreen extends ConsumerStatefulWidget {
   final Property property;
@@ -79,11 +79,11 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add Guest to ${property.name}',
+                          tr('Add Guest to {0}', [property.name]),
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
                         ),
                         Text(
-                          '${property.city} • Quick check-in or new KYC',
+                          tr('{0} • Quick check-in or new KYC', [property.city]),
                           style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                       ],
@@ -141,17 +141,17 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                         child: const Icon(Icons.history_rounded, color: AppColors.verifiedGreen, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Select Previous / Checked-Out Guest',
+                              tr('Select Previous / Checked-Out Guest'),
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
-                              'Fast check-in using saved KYC, Aadhaar & photo from past stays.',
+                              tr('Fast check-in using saved KYC, Aadhaar & photo from past stays.'),
                               style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
@@ -196,17 +196,17 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                         child: const Icon(Icons.badge_rounded, color: AppColors.primaryPill, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Register New Guest',
+                              tr('Register New Guest'),
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
-                              'Verify 12-digit UID Aadhaar and complete KYC documentation.',
+                              tr('Verify 12-digit UID Aadhaar and complete KYC documentation.'),
                               style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
@@ -288,14 +288,14 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
     });
 
     return ReplicaHeaderScaffold(
-      title: 'Guests in this property',
+      title: tr('Guests in this property'),
       subtitle: '${widget.property.name} • ${widget.property.city}',
       showBackButton: true,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primaryPill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_rounded),
-        label: const Text('Add Guest', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(tr('Add Guest'), style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () => _showAddGuestOptions(context, widget.property),
       ),
       body: SingleChildScrollView(
@@ -324,19 +324,19 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                 runSpacing: 12,
                 children: [
                   _buildStatColumn(
-                    label: 'Staying',
+                    label: tr('Staying'),
                     value: '${activeStays.length}',
                     icon: Icons.people_alt_rounded,
                     color: AppColors.verifiedGreen,
                   ),
                   _buildStatColumn(
-                    label: 'Total beds',
+                    label: tr('Total beds'),
                     value: '$totalCapacity',
                     icon: Icons.single_bed_rounded,
                     color: AppColors.primaryPill,
                   ),
                   _buildStatColumn(
-                    label: 'Left',
+                    label: tr('Left'),
                     value: '${checkedOutStays.length}',
                     icon: Icons.history_rounded,
                     color: AppColors.textSecondary,
@@ -357,7 +357,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search name, room or mobile',
+                  hintText: tr('Search name, room or mobile'),
                   hintStyle: const TextStyle(fontSize: 15, color: AppColors.textMuted),
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primaryPill, size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
@@ -387,19 +387,19 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
             Row(
               children: [
                 _buildFilterTab(
-                  label: 'Active (${activeStays.length})',
+                  label: tr('Active ({0})', [activeStays.length]),
                   key: 'active',
                   color: AppColors.verifiedGreen,
                 ),
                 const SizedBox(width: 8),
                 _buildFilterTab(
-                  label: 'Past Stays (${checkedOutStays.length})',
+                  label: tr('Past Stays ({0})', [checkedOutStays.length]),
                   key: 'checked_out',
                   color: AppColors.primaryPill,
                 ),
                 const SizedBox(width: 8),
                 _buildFilterTab(
-                  label: 'All (${propertyStays.length})',
+                  label: tr('All ({0})', [propertyStays.length]),
                   key: 'all',
                   color: AppColors.primary,
                 ),
@@ -423,18 +423,18 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                     const SizedBox(height: 12),
                     Text(
                       _searchQuery.isNotEmpty
-                          ? 'No occupants matching "$_searchQuery"'
+                          ? tr('No occupants matching "{0}"', [_searchQuery])
                           : _statusFilter == 'active'
-                              ? 'No active occupants in this property'
-                              : 'No guests found',
+                              ? tr('No active occupants in this property')
+                              : tr('No guests found'),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
                     Text(
                       _searchQuery.isNotEmpty
-                          ? 'Try searching with a different name or room number.'
-                          : 'Tap "Add Guest" below to register a new tenant or occupant into this property.',
+                          ? tr('Try searching with a different name or room number.')
+                          : tr('Tap "Add Guest" below to register a new tenant or occupant into this property.'),
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
                     ),
@@ -455,9 +455,9 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
 
                   final roomDisplay = room != null && room.roomNumber.isNotEmpty
                       ? room.roomNumber
-                      : 'Unassigned Room';
+                      : tr('Unassigned Room');
 
-                  final rateText = '₹${stay.agreedRate.toStringAsFixed(0)}/${stay.rentalTypeUsed.toString().split('.').last}';
+                  final rateText = '₹${stay.agreedRate.toStringAsFixed(0)}/${trCode(stay.rentalTypeUsed.name)}';
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -556,7 +556,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            guest?.name ?? 'Unknown Resident',
+                                            guest?.name ?? tr('Unknown Resident'),
                                             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -574,8 +574,8 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                                           ),
                                           child: Text(
                                             isBlacklisted
-                                                ? 'Blacklisted'
-                                                : (isActive ? 'Staying' : 'Left'),
+                                                ? tr('Blacklisted')
+                                                : (isActive ? tr('Staying') : tr('Left')),
                                             style: TextStyle(
                                               fontSize: 13,
                                               fontWeight: FontWeight.bold,
@@ -627,7 +627,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
 
                                     // Check-in Date & Contact
                                     Text(
-                                      'Check-in: ${DateFormat('dd-MMM-yyyy').format(stay.checkInDate)}${guest?.mobileNo.isNotEmpty == true ? '\nMobile: ${guest!.mobileNo}' : ''}',
+                                      tr('Check-in: {0}{1}', [trDate('dd-MMM-yyyy', stay.checkInDate), guest?.mobileNo.isNotEmpty == true ? tr('\nMobile: {0}', [guest!.mobileNo]) : '']),
                                       style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                                       maxLines: 3,
                                       overflow: TextOverflow.ellipsis,
@@ -641,7 +641,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                               if (guest?.mobileNo.isNotEmpty == true)
                                 IconButton(
                                   icon: const Icon(Icons.call_rounded, size: 19, color: AppColors.primaryPill),
-                                  tooltip: 'Call Guest',
+                                  tooltip: tr('Call Guest'),
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                                   onPressed: () => _makeCall(guest!.mobileNo),

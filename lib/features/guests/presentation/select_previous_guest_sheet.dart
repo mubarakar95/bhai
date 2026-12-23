@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/image_helper.dart';
+import '../../../core/l10n/app_language.dart';
 
 /// Modal bottom sheet to search and select a previously registered or
 /// checked-out guest to re-allocate into a property/room without re-doing KYC.
@@ -87,9 +87,9 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 child: const Icon(Icons.dangerous_rounded, color: AppColors.alertRed, size: 28),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Warning: blacklisted guest',
+                  tr('Warning: blacklisted guest'),
                   style: TextStyle(
                     color: AppColors.alertRed,
                     fontWeight: FontWeight.w900,
@@ -111,21 +111,18 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                   border: Border.all(color: AppColors.alertRed.withOpacity(0.3)),
                 ),
                 child: Text(
-                  '${person.name} has been BLACKLISTED across the rental network.',
+                  tr('{0} has been BLACKLISTED across the rental network.', [person.name]),
                   style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.alertRed, fontSize: 15),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                '• Reported By: ${blacklistingOwner?.fullName ?? "Host Property Owner"}\n'
-                '• Reason: ${person.blacklistReason?.isNotEmpty == true ? person.blacklistReason! : "Violation of conduct standards / unpaid dues"}\n'
-                '• Origin Circle: ${person.policeStationCircle.isNotEmpty ? person.policeStationCircle : "Not Specified"}\n'
-                '• Date: ${person.blacklistedAt != null ? DateFormat('dd MMM yyyy').format(person.blacklistedAt!.toLocal()) : "Documented"}',
+                tr('• Reported By: {0}\n• Reason: {1}\n• Origin Circle: {2}\n• Date: {3}', [blacklistingOwner?.fullName ?? tr("Host Property Owner"), person.blacklistReason?.isNotEmpty == true ? person.blacklistReason! : tr("Violation of conduct standards / unpaid dues"), person.policeStationCircle.isNotEmpty ? person.policeStationCircle : tr("Not Specified"), person.blacklistedAt != null ? trDate('dd MMM yyyy', person.blacklistedAt!.toLocal()) : tr("Documented")]),
                 style: const TextStyle(fontSize: 15, height: 1.4),
               ),
               const SizedBox(height: 14),
-              const Text(
-                'Are you sure you want to re-admit this guest to your property despite this warning?',
+              Text(
+                tr('Are you sure you want to re-admit this guest to your property despite this warning?'),
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textMain),
               ),
             ],
@@ -133,7 +130,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+              child: Text(tr('Cancel'), style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -142,7 +139,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Continue anyway', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(tr('Continue anyway'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -156,15 +153,15 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
       if (widget.targetRoomId != null && activeStay.roomId == widget.targetRoomId) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('This guest is already an active occupant of this room.'),
+          SnackBar(
+            content: Text(tr('This guest is already an active occupant of this room.')),
             backgroundColor: AppColors.alertRed,
           ),
         );
         return;
       }
 
-      final propName = propMap[activeStay.propertyId]?.name ?? 'Another Property';
+      final propName = propMap[activeStay.propertyId]?.name ?? tr('Another Property');
       final roomName = activeStay.room?.roomNumber ?? activeStay.roomId;
 
       if (!mounted) return;
@@ -183,19 +180,19 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 child: const Icon(Icons.info_outline_rounded, color: Colors.amber, size: 26),
               ),
               const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Guest Active Elsewhere', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(
+                child: Text(tr('Guest Active Elsewhere'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
               ),
             ],
           ),
           content: Text(
-            '${person.name} is currently registered as an active occupant in $propName (Room $roomName).\n\nDo you want to allocate them to this new property/room as well?',
+            tr('{0} is currently registered as an active occupant in {1} (Room {2}).\n\nDo you want to allocate them to this new property/room as well?', [person.name, propName, roomName]),
             style: const TextStyle(fontSize: 15.5, height: 1.4),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -204,7 +201,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Continue'),
+              child: Text(tr('Continue')),
             ),
           ],
         ),
@@ -359,16 +356,16 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                   child: const Icon(Icons.history_rounded, color: AppColors.primaryPill, size: 22),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Select Previous Guest',
+                        tr('Select Previous Guest'),
                         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                       ),
                       Text(
-                        'Re-admit a past or checked-out guest with saved KYC',
+                        tr('Re-admit a past or checked-out guest with saved KYC'),
                         style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                       ),
                     ],
@@ -390,7 +387,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search by name, phone, Aadhaar, room...',
+                hintText: tr('Search by name, phone, Aadhaar, room...'),
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -423,11 +420,11 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
               children: [
-                _buildFilterChip('All Past Guests (${personMap.length})', 'all'),
+                _buildFilterChip(tr('All Past Guests ({0})', [personMap.length]), 'all'),
                 const SizedBox(width: 8),
-                _buildFilterChip('Checked-Out Guests', 'checked_out'),
+                _buildFilterChip(tr('Checked-Out Guests'), 'checked_out'),
                 const SizedBox(width: 8),
-                _buildFilterChip('Blacklisted', 'blacklisted'),
+                _buildFilterChip(tr('Blacklisted'), 'blacklisted'),
               ],
             ),
           ),
@@ -445,13 +442,13 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                         children: [
                           Icon(Icons.person_search_rounded, size: 52, color: AppColors.textSecondary.withOpacity(0.5)),
                           const SizedBox(height: 12),
-                          const Text(
-                            'No Matching Previous Guests',
+                          Text(
+                            tr('No Matching Previous Guests'),
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            'Try a different search or register a new guest with Aadhaar.',
+                          Text(
+                            tr('Try a different search or register a new guest with Aadhaar.'),
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                           ),
@@ -474,22 +471,22 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
 
                       String staySubtitle = '';
                       if (isActive) {
-                        final propName = propMap[activeStay.propertyId]?.name ?? 'Property';
+                        final propName = propMap[activeStay.propertyId]?.name ?? tr('Property');
                         final roomName = activeStay.room?.roomNumber.isNotEmpty == true
                             ? activeStay.room!.roomNumber
                             : activeStay.roomId;
-                        staySubtitle = 'Active in $propName • $roomName';
+                        staySubtitle = tr('Active in {0} • {1}', [propName, roomName]);
                       } else if (latestStay != null) {
-                        final propName = propMap[latestStay.propertyId]?.name ?? 'Property';
+                        final propName = propMap[latestStay.propertyId]?.name ?? tr('Property');
                         final roomName = latestStay.room?.roomNumber.isNotEmpty == true
                             ? latestStay.room!.roomNumber
                             : latestStay.roomId;
                         final outDate = latestStay.checkOutDate != null
-                            ? DateFormat('dd MMM yyyy').format(latestStay.checkOutDate!)
-                            : (latestStay.status == 'checked_out' || latestStay.status == 'checkout' ? 'Checked out' : 'Prior stay');
-                        staySubtitle = 'Past: $propName ($roomName) • $outDate';
+                            ? trDate('dd MMM yyyy', latestStay.checkOutDate!)
+                            : (latestStay.status == 'checked_out' || latestStay.status == 'checkout' ? tr('Checked out') : tr('Prior stay'));
+                        staySubtitle = tr('Past: {0} ({1}) • {2}', [propName, roomName, outDate]);
                       } else {
-                        staySubtitle = 'Registered profile • ${person.city.isNotEmpty ? person.city : person.state}';
+                        staySubtitle = tr('Registered profile • {0}', [person.city.isNotEmpty ? person.city : person.state]);
                       }
 
                       return InkWell(
@@ -559,8 +556,8 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                               color: AppColors.alertRed,
                                               borderRadius: BorderRadius.circular(8),
                                             ),
-                                            child: const Text(
-                                              'BLACKLISTED',
+                                            child: Text(
+                                              tr('BLACKLISTED'),
                                               style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900),
                                             ),
                                           ),
@@ -572,8 +569,8 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                               color: Colors.grey,
                                               borderRadius: BorderRadius.circular(8),
                                             ),
-                                            child: const Text(
-                                              'In this room',
+                                            child: Text(
+                                              tr('In this room'),
                                               style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                                             ),
                                           ),
@@ -585,8 +582,8 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                               color: Colors.blue.shade700,
                                               borderRadius: BorderRadius.circular(8),
                                             ),
-                                            child: const Text(
-                                              'ACTIVE',
+                                            child: Text(
+                                              tr('Staying'),
                                               style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
                                             ),
                                           ),
@@ -595,7 +592,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                                     ),
                                     const SizedBox(height: 3),
                                     Text(
-                                      '${person.mobileNo.isNotEmpty ? person.mobileNo : "No Phone"} • ${_maskAadhaar(person.aadhaarNo)}',
+                                      '${person.mobileNo.isNotEmpty ? person.mobileNo : tr("No Phone")} • ${_maskAadhaar(person.aadhaarNo)}',
                                       style: const TextStyle(fontSize: 14.5, color: AppColors.textSecondary),
                                     ),
                                     const SizedBox(height: 3),
@@ -640,8 +637,8 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
                 ),
                 onPressed: () => Navigator.pop(context, null),
                 icon: const Icon(Icons.person_add_alt_1_rounded, color: AppColors.primaryPill, size: 18),
-                label: const Text(
-                  'Register New Guest (Aadhaar KYC)',
+                label: Text(
+                  tr('Register New Guest (Aadhaar KYC)'),
                   style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill, fontSize: 15),
                 ),
               ),

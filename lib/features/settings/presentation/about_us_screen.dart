@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/l10n/app_language.dart';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({Key? key}) : super(key: key);
@@ -8,7 +9,7 @@ class AboutUsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReplicaHeaderScaffold(
-      title: 'About Us',
+      title: tr('About Us'),
       showBackButton: true,
       body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -60,8 +61,8 @@ class AboutUsScreen extends StatelessWidget {
                                 ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
-                            'Smart Guest Worker & Rental Management',
+                          Text(
+                            tr('Smart Guest Worker & Rental Management'),
                             style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                           ),
                         ],
@@ -72,22 +73,22 @@ class AboutUsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Purpose & Vision',
+                tr('Purpose & Vision'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Our application is designed specifically for Paying Guest (PG) accommodations, hostellers, and room rental owners across India. It simplifies daily tenant management, rent billing settlements, room occupancy tracking, and official guest identity logging.',
+              Text(
+                tr('Our application is designed specifically for Paying Guest (PG) accommodations, hostellers, and room rental owners across India. It simplifies daily tenant management, rent billing settlements, room occupancy tracking, and official guest identity logging.'),
                 style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
               const SizedBox(height: 20),
               Text(
-                'Security & Identity Verification',
+                tr('Security & Identity Verification'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Safety and compliance are at the heart of our platform. We provide seamless Aadhaar identity validation, platform-wide guest blacklist checks, and 1-click Official Guest Registration PDF export formatted to verified tenant and resident registry standards.',
+              Text(
+                tr('Safety and compliance are at the heart of our platform. We provide seamless Aadhaar identity validation, platform-wide guest blacklist checks, and 1-click Official Guest Registration PDF export formatted to verified tenant and resident registry standards.'),
                 style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
               const SizedBox(height: 24),
@@ -125,12 +126,12 @@ class AboutUsScreen extends StatelessWidget {
                   border: Border.all(color: AppColors.verifiedGreen.withOpacity(0.3)),
                 ),
                 child: Row(
-                  children: const [
+                  children: [
                     Icon(Icons.verified_rounded, color: AppColors.verifiedGreen, size: 24),
                     SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Version 1.2.0 • Built by Mubarak Technologies',
+                        tr('Version 1.2.0 • Built by Mubarak Technologies'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

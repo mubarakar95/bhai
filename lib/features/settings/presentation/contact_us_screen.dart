@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 
 class ContactUsScreen extends ConsumerStatefulWidget {
   const ContactUsScreen({Key? key}) : super(key: key);
@@ -81,8 +83,8 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
       if (mounted) {
         _messageController.clear();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Message sent successfully! Our team will get back to you shortly.'),
+          SnackBar(
+            content: Text(tr('Message sent successfully! Our team will get back to you shortly.')),
             backgroundColor: AppColors.verifiedGreen,
           ),
         );
@@ -91,7 +93,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to send message: $e'),
+            content: Text(tr('Failed to send message: {0}', [e])),
             backgroundColor: AppColors.alertRed,
           ),
         );
@@ -106,7 +108,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
   @override
   Widget build(BuildContext context) {
     return ReplicaHeaderScaffold(
-      title: 'Contact Us',
+      title: tr('Contact Us'),
       showBackButton: true,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -133,7 +135,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Developed by',
+                    tr('Developed by'),
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                           color: AppColors.textSecondary,
                           letterSpacing: 1,
@@ -148,12 +150,12 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                         ),
                   ),
                   const SizedBox(height: 6),
-                  const Row(
+                  Row(
                     children: [
                       Icon(Icons.location_on_rounded, size: 18, color: AppColors.alertRed),
                       SizedBox(width: 6),
                       Text(
-                        'Kollam, Kerala, India',
+                        tr('Kollam, Kerala, India'),
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textMain),
                       ),
                     ],
@@ -190,7 +192,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Official Website',
+                            tr('Official Website'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 14, color: AppColors.textSecondary),
                           ),
                           const Text(
@@ -232,7 +234,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Send us a message',
+                      tr('Send us a message'),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                             fontSize: 13.5,
@@ -241,28 +243,28 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Have a question, feedback, or need support? Send us a direct message.',
+                      tr('Have a question, feedback, or need support? Send us a direct message.'),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 18),
 
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Your Name *',
+                      decoration: InputDecoration(
+                        labelText: tr('Your Name *'),
                         prefixIcon: Icon(Icons.person_rounded),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
                     const SizedBox(height: 12),
 
                     TextFormField(
                       controller: _contactController,
-                      decoration: const InputDecoration(
-                        labelText: 'Mobile Number or Email *',
+                      decoration: InputDecoration(
+                        labelText: tr('Mobile Number or Email *'),
                         prefixIcon: Icon(Icons.contact_phone_rounded),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
                     const SizedBox(height: 12),
 
@@ -270,13 +272,13 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                       isExpanded: true,
                       value: _selectedCategory,
                       items: _categories
-                          .map((c) => DropdownMenuItem(value: c, child: Text(c, overflow: TextOverflow.ellipsis)))
+                          .map((c) => DropdownMenuItem(value: c, child: FitText(tr(c))))
                           .toList(),
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedCategory = val);
                       },
-                      decoration: const InputDecoration(
-                        labelText: 'Category / Subject *',
+                      decoration: InputDecoration(
+                        labelText: tr('Category / Subject *'),
                         prefixIcon: Icon(Icons.topic_rounded),
                       ),
                     ),
@@ -285,15 +287,15 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                     TextFormField(
                       controller: _messageController,
                       maxLines: 4,
-                      decoration: const InputDecoration(
-                        labelText: 'Your Message / Inquiry *',
+                      decoration: InputDecoration(
+                        labelText: tr('Your Message / Inquiry *'),
                         alignLabelWithHint: true,
                         prefixIcon: Padding(
                           padding: EdgeInsets.only(bottom: 50),
                           child: Icon(Icons.message_rounded),
                         ),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
                     const SizedBox(height: 20),
 
@@ -315,7 +317,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                               )
                             : const Icon(Icons.send_rounded, size: 18),
                         label: Text(
-                          _isSending ? 'Sending...' : 'Send message',
+                          _isSending ? tr('Sending...') : tr('Send message'),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),

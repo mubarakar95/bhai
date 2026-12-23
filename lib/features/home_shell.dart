@@ -9,6 +9,7 @@ import 'dashboard/presentation/dashboard_screen.dart';
 import 'guests/presentation/guests_screen.dart';
 import 'properties/presentation/properties_screen.dart';
 import 'settings/presentation/settings_screen.dart';
+import '../core/l10n/app_language.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
   const HomeShell({Key? key}) : super(key: key);
@@ -45,8 +46,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     ref.invalidate(billingSummaryProvider);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Today's accounts have been calculated."),
+      SnackBar(
+        content: Text(tr("Today's accounts have been calculated.")),
         duration: Duration(seconds: 3),
       ),
     );
@@ -97,10 +98,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               ),
               child: Row(
                 children: [
-                  _buildNavItem(0, Icons.home_rounded, 'Home', currentIndex),
-                  _buildNavItem(1, Icons.people_alt_rounded, 'Guests', currentIndex),
-                  _buildNavItem(2, Icons.business_rounded, 'Properties', currentIndex),
-                  _buildNavItem(3, Icons.tune_rounded, 'Settings', currentIndex),
+                  _buildNavItem(0, Icons.home_rounded, tr('Home'), currentIndex),
+                  _buildNavItem(1, Icons.people_alt_rounded, tr('Guests'), currentIndex),
+                  _buildNavItem(2, Icons.business_rounded, tr('Properties'), currentIndex),
+                  _buildNavItem(3, Icons.tune_rounded, tr('Settings'), currentIndex),
                 ],
               ),
             ),
@@ -118,7 +119,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import '../utils/image_optimizer.dart';
+import '../l10n/app_language.dart';
 
 class SupabaseService {
   static final SupabaseService instance = SupabaseService._internal();
@@ -1315,7 +1316,7 @@ class SupabaseService {
         } catch (_) {}
         return true;
       }
-      throw 'Invalid email or password.';
+      throw tr('Invalid email or password.');
     } else {
       final res = await Supabase.instance.client.auth.signInWithPassword(
         email: email,
@@ -1368,7 +1369,7 @@ class SupabaseService {
         // The owners row is created server-side by the on_auth_user_created_owner
         // trigger from the signup metadata above, so nothing to insert here.
         if (res.session == null) {
-          throw 'Account registered! Please check your email to confirm your account, then sign in.';
+          throw tr('Account registered! Please check your email to confirm your account, then sign in.');
         }
         return true;
       }
@@ -1396,8 +1397,7 @@ class SupabaseService {
         } catch (_) {}
         if (_pendingSyncQueue.isNotEmpty) {
           throw Exception(
-              '${_pendingSyncQueue.length} change(s) have not been uploaded yet. '
-              'Connect to the internet and try again, so nothing is lost.');
+              tr('{0} change(s) have not been uploaded yet. Connect to the internet and try again, so nothing is lost.', [_pendingSyncQueue.length]));
         }
       }
       await Supabase.instance.client.auth.signOut();
@@ -2158,7 +2158,7 @@ class SupabaseService {
           : (existingBlacklist?.id.isNotEmpty == true ? existingBlacklist!.id : const Uuid().v4());
       final ownerId = currentOwnerId ?? _currentOwnerId ?? '';
       if (ownerId.isEmpty) {
-        throw Exception('Please sign in again to continue.');
+        throw Exception(tr('Please sign in again to continue.'));
       }
 
       // A guest profile created by ANOTHER owner is a shared record: never overwrite
@@ -2327,7 +2327,7 @@ class SupabaseService {
     } else {
       final ownerId = currentOwnerId;
       if (ownerId == null || ownerId.isEmpty) {
-        throw Exception('Please sign in again to continue.');
+        throw Exception(tr('Please sign in again to continue.'));
       }
       // 0. The server decides: only an owner who has hosted the guest may report them,
       //    and every report is logged. Errors are surfaced (no direct-table fallback,
@@ -2417,7 +2417,7 @@ class SupabaseService {
         person.blacklistedBy != null &&
         person.blacklistedBy!.isNotEmpty &&
         person.blacklistedBy != ownerId) {
-      throw Exception('Only the original owner who blacklisted this person can remove their blacklist status.');
+      throw Exception(tr('Only the original owner who blacklisted this person can remove their blacklist status.'));
     }
 
     if (_useMock) {
@@ -2550,7 +2550,7 @@ class SupabaseService {
       } catch (_) {}
     }
     if (person != null && person.isBlacklisted) {
-      throw Exception('Blacklisted guest profile cannot be deleted. You must un-blacklist the guest first.');
+      throw Exception(tr('Blacklisted guest profile cannot be deleted. You must un-blacklist the guest first.'));
     }
 
     if (_useMock) {
@@ -3095,7 +3095,7 @@ class SupabaseService {
   Future<Stay> addStay(Stay stay) async {
     final ownerId = currentOwnerId ?? _currentOwnerId ?? '';
     if (!_useMock && ownerId.isEmpty) {
-      throw Exception('Please sign in again to continue.');
+      throw Exception(tr('Please sign in again to continue.'));
     }
     if (_useMock) {
       final id = 'stay-${DateTime.now().millisecondsSinceEpoch}';
@@ -3749,10 +3749,10 @@ class SupabaseService {
   Future<Payment> addPayment(Payment payment) async {
     final ownerId = currentOwnerId ?? _currentOwnerId ?? '';
     if (!_useMock && ownerId.isEmpty) {
-      throw Exception('Please sign in again to continue.');
+      throw Exception(tr('Please sign in again to continue.'));
     }
     if (payment.amount <= 0) {
-      throw Exception('Payment amount must be greater than zero.');
+      throw Exception(tr('Payment amount must be greater than zero.'));
     }
     if (_useMock) {
       final id = 'pay-${DateTime.now().millisecondsSinceEpoch}';
