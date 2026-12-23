@@ -1,0 +1,33 @@
+// The only file that talks to the server. The key below is the public one the app also
+// ships with; what an account may see or do is decided by the database
+// (supabase/migrations/20261225000000_payments_and_bills_panel.sql).
+(() => {
+  const client = supabase.createClient(
+    'https://dsminsgahrnwzskmwsvn.supabase.co',
+    'sb_publishable_Jf1BIZCrl_l2zP0xcD0OGQ_wxYu06Z2',
+    // Signed out when the browser tab is closed.
+    { auth: { storage: window.sessionStorage, detectSessionInUrl: false } },
+  );
+
+  async function call(name, args) {
+    const { data, error } = await client.rpc(name, args);
+    if (error) throw error;
+    return data;
+  }
+
+  window.api = {
+    isSignedIn: async () => (await client.auth.getSession()).data.session !== null,
+    signIn: async (email, password) => {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    },
+    signOut: () => client.auth.signOut({ scope: 'local' }),
+    load: () => call('admin_panel_data'),
+    recordPayment: (p) => call('admin_record_payment', {
+      p_id: p.id, p_owner_id: p.ownerId, p_years: p.years, p_amount: p.amount,
+      p_method: p.method, p_reference: p.reference, p_paid_at: p.paidAt,
+    }),
+    cancelBill: (id) => call('admin_cancel_bill', { p_id: id }),
+    closeRequest: (id) => call('admin_close_request', { p_id: id }),
+  };
+})();
