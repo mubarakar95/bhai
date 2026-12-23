@@ -877,8 +877,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Choose the new room. Rent up to the transfer date stays at the old price. The new rent applies after that.',
-                      style: TextStyle(fontSize: 15, color: AppColors.textMain),
+                      'Select the destination property and room. Occupancy counters and rent tariff will update automatically.',
+                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),
 
@@ -1033,6 +1033,11 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           });
                         }
                       },
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Rent up to this date stays at the old price. The new rent applies after it.',
+                      style: TextStyle(fontSize: 16, color: AppColors.textMain),
                     ),
                   ],
                 ),
