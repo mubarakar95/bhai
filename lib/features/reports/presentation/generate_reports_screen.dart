@@ -39,6 +39,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
         agreedRate: s.agreedRate,
         status: s.status,
         createdAt: s.createdAt,
+        rentHistory: s.rentHistory,
         person: person,
         room: room,
       );

@@ -378,6 +378,131 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  void _showSyncResult(ScaffoldMessengerState messenger, int synced) {
+    final waiting = dbService.pendingSyncCount;
+    final refused = dbService.rejectedSyncItems.length;
+    final String message;
+    if (waiting > 0) {
+      message = '$waiting change(s) are still waiting. Please check your internet and try again.';
+    } else if (refused > 0) {
+      message = '$refused change(s) could not be saved to the cloud.';
+    } else if (synced > 0) {
+      message = '$synced change(s) saved to the cloud.';
+    } else {
+      message = 'Everything is already saved to the cloud.';
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(message, style: const TextStyle(fontSize: 16)),
+        backgroundColor: waiting > 0 || refused > 0 ? AppColors.alertRed : AppColors.verifiedGreen,
+      ),
+    );
+  }
+
+  /// "2 payments, 1 room" for the changes the server refused.
+  String _describeRejectedChanges() {
+    const names = {
+      'properties': ('property', 'properties'),
+      'rooms': ('room', 'rooms'),
+      'persons': ('guest', 'guests'),
+      'stays': ('stay', 'stays'),
+      'payments': ('payment', 'payments'),
+    };
+    final counts = <String, int>{};
+    for (final item in dbService.rejectedSyncItems) {
+      final table = item['table'] as String;
+      counts[table] = (counts[table] ?? 0) + 1;
+    }
+    return counts.entries.map((e) {
+      final name = names[e.key] ?? ('other change', 'other changes');
+      return '${e.value} ${e.value == 1 ? name.$1 : name.$2}';
+    }).join(', ');
+  }
+
+  Future<bool> _confirmLosingRejectedChanges(
+      BuildContext context, String consequence, String confirmLabel) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text('Some changes are not saved', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        content: Text(
+          'Not saved to the cloud: ${_describeRejectedChanges()}.\n\n$consequence',
+          style: const TextStyle(fontSize: 17),
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.alertRed,
+              minimumSize: const Size(0, 48),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(confirmLabel, style: const TextStyle(fontSize: 16)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('GO BACK', style: TextStyle(fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  Widget _buildRejectedChangesNotice(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.alertRed.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.alertRed),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Some changes were not saved to the cloud',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.alertRed),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${_describeRejectedChanges()}. Tap TRY AGAIN. If it keeps failing, enter them again and then tap REMOVE.',
+            style: const TextStyle(fontSize: 16, color: AppColors.textMain, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final synced = await dbService.retryRejectedSync();
+              if (!mounted) return;
+              setState(() {});
+              _showSyncResult(messenger, synced);
+            },
+            child: const Text('TRY AGAIN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.alertRed,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            onPressed: () async {
+              if (!await _confirmLosingRejectedChanges(
+                  context, 'If you remove them, they cannot be brought back.', 'REMOVE')) {
+                return;
+              }
+              await dbService.discardRejectedSync();
+              if (mounted) setState(() {});
+            },
+            child: const Text('REMOVE', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCloudSyncAndBackupCard(BuildContext context, Owner owner) {
     final isCloudSyncSupported = !SubscriptionPlanConfig.isFreeTier(owner);
     final pendingCount = dbService.pendingSyncCount;
@@ -506,16 +631,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   final synced = await dbService.syncPendingData();
                   if (context.mounted) {
                     setState(() {});
-                    messenger.showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          synced > 0
-                              ? 'Successfully synced $synced pending items to Cloud!'
-                              : 'All data is already up-to-date with Cloud.',
-                        ),
-                        backgroundColor: AppColors.verifiedGreen,
-                      ),
-                    );
+                    _showSyncResult(messenger, synced);
                   }
                 },
                 style: OutlinedButton.styleFrom(
@@ -533,6 +649,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
 
           if (isCloudSyncSupported) const SizedBox(height: 10),
+
+          if (dbService.rejectedSyncItems.isNotEmpty) ...[
+            _buildRejectedChangesNotice(context),
+            const SizedBox(height: 14),
+          ],
 
           // Export & Import Offline Backup Buttons
           Row(
@@ -600,13 +721,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         // Refresh providers
                         ref.invalidate(propertiesProvider);
                         ref.invalidate(staysProvider);
+                        ref.invalidate(roomsProvider);
+                        ref.invalidate(paymentsProvider);
+                        ref.invalidate(billingSummaryProvider);
 
                         if (context.mounted) {
                           setState(() {});
+                          final restored = stats.properties +
+                              stats.rooms +
+                              stats.guests +
+                              stats.stays +
+                              stats.payments;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
+                              duration: const Duration(seconds: 8),
                               content: Text(
-                                'Imported successfully! Restored ${stats.properties} properties, ${stats.rooms} rooms, and ${stats.guests} guests.',
+                                restored == 0
+                                    ? 'Everything in this backup is already in the app.'
+                                    : 'Restored ${stats.properties} properties, ${stats.rooms} rooms, ${stats.guests} guests, ${stats.stays} stays and ${stats.payments} payments. They are now being saved to the cloud. Please keep the app open.',
+                                style: const TextStyle(fontSize: 16),
                               ),
                               backgroundColor: AppColors.verifiedGreen,
                             ),
@@ -617,7 +750,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Failed to import backup: $e'),
+                            content: Text(
+                              e is FormatException
+                                  ? 'This file is not a Bhai App backup.'
+                                  : e.toString().replaceFirst('Exception: ', ''),
+                              style: const TextStyle(fontSize: 16),
+                            ),
                             backgroundColor: AppColors.alertRed,
                           ),
                         );
@@ -1076,6 +1214,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       onPressed: () async {
                         final messenger = ScaffoldMessenger.of(context);
+                        if (dbService.rejectedSyncItems.isNotEmpty &&
+                            !await _confirmLosingRejectedChanges(
+                              context,
+                              'If you sign out now, they will be lost.',
+                              'SIGN OUT ANYWAY',
+                            )) {
+                          return;
+                        }
                         try {
                           await ref.read(authProvider.notifier).logout();
                         } catch (e) {

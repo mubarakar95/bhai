@@ -242,23 +242,15 @@ class PropertiesNotifier extends StateNotifier<AsyncValue<List<Property>>> {
   }
 
   Future<void> updateProperty(Property property) async {
-    try {
-      await dbService.updateProperty(property);
-      await loadProperties();
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.updateProperty(property);
+    await loadProperties();
   }
 
   Future<void> deleteProperty(String propertyId) async {
-    try {
-      await dbService.deleteProperty(propertyId);
-      state.whenData((list) {
-        state = AsyncValue.data(list.where((p) => p.id != propertyId).toList());
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.deleteProperty(propertyId);
+    state.whenData((list) {
+      state = AsyncValue.data(list.where((p) => p.id != propertyId).toList());
+    });
   }
 
   void clear() {
@@ -297,37 +289,25 @@ class RoomsNotifier extends StateNotifier<AsyncValue<List<Room>>> {
   }
 
   Future<void> addRoom(Room room) async {
-    try {
-      final newRoom = await dbService.addRoom(room);
-      state.whenData((list) {
-        final existingWithoutNew = list.where((r) => r.id != newRoom.id).toList();
-        state = AsyncValue.data([...existingWithoutNew, newRoom]);
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    final newRoom = await dbService.addRoom(room);
+    state.whenData((list) {
+      final existingWithoutNew = list.where((r) => r.id != newRoom.id).toList();
+      state = AsyncValue.data([...existingWithoutNew, newRoom]);
+    });
   }
 
   Future<void> updateRoom(Room room) async {
-    try {
-      final updated = await dbService.updateRoom(room);
-      state.whenData((list) {
-        state = AsyncValue.data(list.map((r) => r.id == updated.id ? updated : r).toList());
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    final updated = await dbService.updateRoom(room);
+    state.whenData((list) {
+      state = AsyncValue.data(list.map((r) => r.id == updated.id ? updated : r).toList());
+    });
   }
 
   Future<void> deleteRoom(String roomId) async {
-    try {
-      await dbService.deleteRoom(roomId, propertyId);
-      state.whenData((list) {
-        state = AsyncValue.data(list.where((r) => r.id != roomId).toList());
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.deleteRoom(roomId, propertyId);
+    state.whenData((list) {
+      state = AsyncValue.data(list.where((r) => r.id != roomId).toList());
+    });
   }
 }
 
@@ -357,50 +337,30 @@ class StaysNotifier extends StateNotifier<AsyncValue<List<Stay>>> {
   }
 
   Future<void> addStay(Stay stay) async {
-    try {
-      final newStay = await dbService.addStay(stay);
-      state.whenData((list) {
-        state = AsyncValue.data([...list, newStay]);
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    final newStay = await dbService.addStay(stay);
+    state.whenData((list) {
+      state = AsyncValue.data([...list, newStay]);
+    });
   }
 
   Future<void> checkOut(String stayId, DateTime checkOutDate) async {
-    try {
-      await dbService.checkOutStay(stayId, checkOutDate);
-      await loadStays(); // Reload stays to sync updated checkout statuses and Room occupancy
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.checkOutStay(stayId, checkOutDate);
+    await loadStays(); // Reload stays to sync updated checkout statuses and Room occupancy
   }
 
   Future<void> deleteGuest(String personId) async {
-    try {
-      await dbService.deletePerson(personId);
-      await loadStays();
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.deletePerson(personId);
+    await loadStays();
   }
 
   Future<void> updateStayRate(String stayId, double newRate, {RentalBillingType? billingType}) async {
-    try {
-      await dbService.updateStayRate(stayId, newRate, billingType: billingType);
-      await loadStays();
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.updateStayRate(stayId, newRate, billingType: billingType);
+    await loadStays();
   }
 
   Future<void> updateStayCheckInDate(String stayId, DateTime newCheckInDate) async {
-    try {
-      await dbService.updateStayCheckInDate(stayId, newCheckInDate);
-      await loadStays();
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.updateStayCheckInDate(stayId, newCheckInDate);
+    await loadStays();
   }
 
   Future<void> transferStayRoom({
@@ -412,20 +372,16 @@ class StaysNotifier extends StateNotifier<AsyncValue<List<Stay>>> {
     DateTime? transferDate,
     String? remarks,
   }) async {
-    try {
-      await dbService.transferStayRoom(
-        stayId: stayId,
-        targetPropertyId: targetPropertyId,
-        targetRoomId: targetRoomId,
-        newRate: newRate,
-        newBillingType: newBillingType,
-        transferDate: transferDate,
-        remarks: remarks,
-      );
-      await loadStays();
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    await dbService.transferStayRoom(
+      stayId: stayId,
+      targetPropertyId: targetPropertyId,
+      targetRoomId: targetRoomId,
+      newRate: newRate,
+      newBillingType: newBillingType,
+      transferDate: transferDate,
+      remarks: remarks,
+    );
+    await loadStays();
   }
 
   void clear() {
@@ -464,14 +420,10 @@ class PaymentsNotifier extends StateNotifier<AsyncValue<List<Payment>>> {
   }
 
   Future<void> addPayment(Payment payment) async {
-    try {
-      final newPay = await dbService.addPayment(payment);
-      state.whenData((list) {
-        state = AsyncValue.data([newPay, ...list]);
-      });
-    } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
-    }
+    final newPay = await dbService.addPayment(payment);
+    state.whenData((list) {
+      state = AsyncValue.data([newPay, ...list]);
+    });
   }
 }
 

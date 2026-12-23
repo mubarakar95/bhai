@@ -9,6 +9,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../guests/presentation/add_guest_flow.dart';
 import '../../guests/presentation/guests_screen.dart';
 import '../../guests/presentation/select_previous_guest_sheet.dart';
+import '../../../core/utils/try_save.dart';
 import 'property_occupants_screen.dart';
 
 class RoomOccupantsScreen extends ConsumerStatefulWidget {
@@ -355,7 +356,11 @@ class _RoomOccupantsScreenState extends ConsumerState<RoomOccupantsScreen> {
             ),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(roomsProvider(widget.property.id).notifier).deleteRoom(room.id);
+              final deleted = await trySave(
+                context,
+                () => ref.read(roomsProvider(widget.property.id).notifier).deleteRoom(room.id),
+              );
+              if (!deleted) return;
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('"${room.roomNumber}" removed.')),
