@@ -330,6 +330,58 @@ class Person {
       };
 }
 
+/// Reads a check-in, check-out or payment time as the clock time the owner saw.
+///
+/// These are saved without a time zone, so the database labels them UTC. Converting
+/// that "UTC" to the phone's zone moved them by 5.5 hours in India, and evening entries
+/// landed on the next day. Reading the clock time as written is right for every row the
+/// app has ever saved, including rows from versions still in use.
+DateTime parseClockTime(String value) {
+  final d = DateTime.parse(value);
+  if (!d.isUtc) return d;
+  return DateTime(d.year, d.month, d.day, d.hour, d.minute, d.second, d.millisecond, d.microsecond);
+}
+
+/// Rent terms a stay had until the guest moved to another room.
+class RentPeriod {
+  final DateTime until;
+  final String roomId;
+  final double rate;
+  final RentalBillingType rentalType;
+  final int minimumDays;
+  final double minimumCharge;
+
+  RentPeriod({
+    required this.until,
+    required this.roomId,
+    required this.rate,
+    required this.rentalType,
+    this.minimumDays = 0,
+    this.minimumCharge = 0.0,
+  });
+
+  factory RentPeriod.fromJson(Map<String, dynamic> json) => RentPeriod(
+        until: parseClockTime(json['until'] as String),
+        roomId: json['room_id']?.toString() ?? '',
+        rate: (json['rate'] as num?)?.toDouble() ?? 0.0,
+        rentalType: RentalBillingType.values.firstWhere(
+          (t) => t.name == json['rental_type'],
+          orElse: () => RentalBillingType.monthly,
+        ),
+        minimumDays: (json['minimum_days'] as num?)?.toInt() ?? 0,
+        minimumCharge: (json['minimum_charge'] as num?)?.toDouble() ?? 0.0,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'until': until.toIso8601String(),
+        'room_id': roomId,
+        'rate': rate,
+        'rental_type': rentalType.name,
+        'minimum_days': minimumDays,
+        'minimum_charge': minimumCharge,
+      };
+}
+
 class Stay {
   final String id;
   final String personId;
@@ -344,6 +396,7 @@ class Stay {
   final DateTime createdAt;
   final Person? person; // Joined person record
   final Room? room; // Joined room record
+  final List<RentPeriod> rentHistory; // Terms before each room transfer, oldest first
 
   Stay({
     required this.id,
@@ -359,6 +412,7 @@ class Stay {
     required this.createdAt,
     this.person,
     this.room,
+    this.rentHistory = const [],
   });
 
   factory Stay.fromJson(Map<String, dynamic> json) {
@@ -396,9 +450,9 @@ class Stay {
       roomId: json['room_id'].toString(),
       propertyId: json['property_id'].toString(),
       ownerId: json['owner_id'].toString(),
-      checkInDate: json['check_in_date'] != null ? DateTime.parse(json['check_in_date'] as String).toLocal() : DateTime.now(),
+      checkInDate: json['check_in_date'] != null ? parseClockTime(json['check_in_date'] as String) : DateTime.now(),
       checkOutDate: json['check_out_date'] != null
-          ? DateTime.parse(json['check_out_date'] as String).toLocal()
+          ? parseClockTime(json['check_out_date'] as String)
           : null,
       rentalTypeUsed: billingType,
       agreedRate: (json['agreed_rate'] as num?)?.toDouble() ?? 0.0,
@@ -406,6 +460,9 @@ class Stay {
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String).toLocal() : DateTime.now(),
       person: parsedPerson,
       room: parsedRoom,
+      rentHistory: ((json['rent_history'] as List?) ?? const [])
+          .map((p) => RentPeriod.fromJson(Map<String, dynamic>.from(p as Map)))
+          .toList(),
     );
   }
 
@@ -420,6 +477,7 @@ class Stay {
         'rental_type_used': rentalTypeUsed.toString().split('.').last,
         'agreed_rate': agreedRate,
         'status': status,
+        if (rentHistory.isNotEmpty) 'rent_history': rentHistory.map((p) => p.toJson()).toList(),
         if (person != null) 'persons': person!.toJson(),
         if (room != null) 'rooms': room!.toJson(),
       };
@@ -435,6 +493,7 @@ class Stay {
         'rental_type_used': rentalTypeUsed.toString().split('.').last,
         'agreed_rate': agreedRate,
         'status': status,
+        if (rentHistory.isNotEmpty) 'rent_history': rentHistory.map((p) => p.toJson()).toList(),
       };
 }
 
@@ -479,7 +538,7 @@ class Payment {
       paymentType: category,
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
       paymentMode: json['payment_mode'] as String? ?? 'cash',
-      paidAt: json['paid_at'] != null ? DateTime.parse(json['paid_at'] as String) : DateTime.now(),
+      paidAt: json['paid_at'] != null ? parseClockTime(json['paid_at'] as String) : DateTime.now(),
       notes: json['notes'] as String?,
       recordedBy: json['recorded_by']?.toString() ?? '',
       createdAt: json['created_at'] != null ? DateTime.parse(json['created_at'] as String) : DateTime.now(),
@@ -552,9 +611,9 @@ class GuestStayHistory {
     return GuestStayHistory(
       stayId: json['stay_id'] as String,
       personId: json['person_id'] as String,
-      checkInDate: DateTime.parse(json['check_in_date'] as String),
+      checkInDate: parseClockTime(json['check_in_date'] as String),
       checkOutDate: json['check_out_date'] != null
-          ? DateTime.parse(json['check_out_date'] as String)
+          ? parseClockTime(json['check_out_date'] as String)
           : null,
       status: json['status'] as String,
       propertyType: json['property_type'] as String,

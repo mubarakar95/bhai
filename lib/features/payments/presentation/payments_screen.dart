@@ -6,6 +6,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/app_providers.dart';
 
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/utils/try_save.dart';
 
 class PaymentsScreen extends ConsumerWidget {
   final Stay stay;
@@ -292,7 +293,11 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
       createdAt: DateTime.now(),
     );
 
-    await ref.read(paymentsProvider(widget.stay.id).notifier).addPayment(newPayment);
+    final saved = await trySave(
+      context,
+      () => ref.read(paymentsProvider(widget.stay.id).notifier).addPayment(newPayment),
+    );
+    if (!saved) return;
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(

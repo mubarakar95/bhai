@@ -10,6 +10,16 @@ import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import '../utils/image_optimizer.dart';
 
+/// The server refused a change, so it was not saved.
+class SaveRejectedException implements Exception {
+  final Object cause;
+  SaveRejectedException(this.cause);
+
+  @override
+  String toString() =>
+      'This was not saved. The server did not accept it. Please check the details and try again.';
+}
+
 class SupabaseService {
   static final SupabaseService instance = SupabaseService._internal();
   SupabaseService._internal();
@@ -422,6 +432,7 @@ class SupabaseService {
             agreedRate: stay.agreedRate,
             status: stay.status,
             createdAt: stay.createdAt,
+            rentHistory: stay.rentHistory,
             person: person,
             room: room,
           ));
@@ -534,44 +545,98 @@ class SupabaseService {
     return agreedRate * (fullMonths + 1);
   }
 
+  /// Rent for one set of terms from [from] to [to].
+  double _chargeFor({
+    required RentalBillingType type,
+    required double rate,
+    required int minDays,
+    required double minCharge,
+    required DateTime from,
+    required DateTime to,
+  }) {
+    switch (type) {
+      case RentalBillingType.hourly:
+        final elapsed = to.isBefore(from) ? Duration.zero : to.difference(from);
+        return rate * max(1.0, (elapsed.inSeconds / 3600.0).ceilToDouble());
+      case RentalBillingType.daily:
+        return rate * stayDaysBetween(from, to);
+      case RentalBillingType.monthly:
+        return calculateMonthlyRentDue(
+          agreedRate: rate,
+          stayDays: stayDaysBetween(from, to),
+          minDays: minDays,
+          minCharge: minCharge,
+        );
+    }
+  }
+
+  /// Total rent for a stay, up to its check-out (or now).
+  ///
+  /// After a room transfer, whatever had been charged up to the transfer date stays at
+  /// the old terms; only what is charged after it uses the new ones. The rent cycle
+  /// keeps counting from check-in, so a move never restarts the month or adds a second
+  /// minimum charge. A move on the check-in day itself bills the new room only (unless rent is by the hour).
+  double rentDueForStay(Stay stay, {Room? room, DateTime? now}) {
+    final checkIn = stay.checkInDate.toLocal();
+    final end = (stay.checkOutDate ?? now ?? DateTime.now()).toLocal();
+    var due = 0.0;
+    DateTime? chargedTo;
+
+    double added(RentalBillingType type, double rate, int minDays, double minCharge, DateTime to) {
+      double upTo(DateTime t) => _chargeFor(
+          type: type, rate: rate, minDays: minDays, minCharge: minCharge, from: checkIn, to: t);
+      final before = chargedTo == null ? 0.0 : upTo(chargedTo);
+      return max(0.0, upTo(to) - before);
+    }
+
+    for (final period in stay.rentHistory) {
+      final finished = !period.until.isBefore(end);
+      final until = finished ? end : period.until;
+      final sameDay = DateTime(until.year, until.month, until.day) ==
+          DateTime(checkIn.year, checkIn.month, checkIn.day);
+      final byTheHour = period.rentalType == RentalBillingType.hourly &&
+          stay.rentalTypeUsed == RentalBillingType.hourly;
+      if (!finished && (until.isBefore(checkIn) || (sameDay && !byTheHour))) continue;
+      due += added(period.rentalType, period.rate, period.minimumDays, period.minimumCharge, until);
+      chargedTo = until;
+      if (finished) return due;
+    }
+
+    due += added(stay.rentalTypeUsed, stay.agreedRate, room?.minimumDays ?? 0,
+        room?.minimumCharge ?? 0.0, end);
+    return max(0.0, due);
+  }
+
+  /// [stay]'s rent history with the terms it has had until now closed at [transferDate].
+  List<RentPeriod> _rentHistoryAfterTransfer(Stay stay, Room? oldRoom, DateTime? transferDate) {
+    var until = (transferDate ?? DateTime.now()).toLocal();
+    if (until.isBefore(stay.checkInDate)) until = stay.checkInDate;
+    if (stay.rentHistory.isNotEmpty && until.isBefore(stay.rentHistory.last.until)) {
+      until = stay.rentHistory.last.until;
+    }
+    return [
+      ...stay.rentHistory,
+      RentPeriod(
+        until: until,
+        roomId: stay.roomId,
+        rate: stay.agreedRate,
+        rentalType: stay.rentalTypeUsed,
+        minimumDays: oldRoom?.minimumDays ?? 0,
+        minimumCharge: oldRoom?.minimumCharge ?? 0.0,
+      ),
+    ];
+  }
+
   void _recalculateMockBilling(String stayId) {
     final stayIndex = _mockStays.indexWhere((s) => s.id == stayId);
     if (stayIndex == -1) return;
     final stay = _mockStays[stayIndex];
 
-    final now = DateTime.now();
-    final checkIn = stay.checkInDate.toLocal();
-    final checkOut = (stay.checkOutDate ?? now).toLocal();
-    final duration = checkOut.isBefore(checkIn) ? Duration.zero : checkOut.difference(checkIn);
-    final totalHours = duration.inSeconds / 3600.0;
-    double due = 0.0;
-    
-    switch (stay.rentalTypeUsed) {
-      case RentalBillingType.hourly:
-        final hours = max(1.0, totalHours.ceilToDouble());
-        due = stay.agreedRate * hours;
-        break;
-      case RentalBillingType.daily:
-        final days = stayDaysBetween(checkIn, checkOut);
-        due = stay.agreedRate * days;
-        break;
-      case RentalBillingType.monthly:
-        final room = stay.room ??
-            (_mockRooms.where((r) => r.id == stay.roomId).isNotEmpty
-                ? _mockRooms.firstWhere((r) => r.id == stay.roomId)
-                : null);
-        final minDays = room?.minimumDays ?? 0;
-        final minCharge = room?.minimumCharge ?? 0.0;
-        final stayDays = stayDaysBetween(checkIn, checkOut);
-        due = calculateMonthlyRentDue(
-          agreedRate: stay.agreedRate,
-          stayDays: stayDays,
-          minDays: minDays,
-          minCharge: minCharge,
-        );
-        break;
-    }
-    due = max(0.0, due);
+    final room = stay.room ??
+        (_mockRooms.where((r) => r.id == stay.roomId).isNotEmpty
+            ? _mockRooms.firstWhere((r) => r.id == stay.roomId)
+            : null);
+    final due = rentDueForStay(stay, room: room);
 
     double paid = 0.0;
     for (var p in _mockPayments.where((p) => p.stayId == stayId)) {
@@ -660,6 +725,7 @@ class SupabaseService {
             agreedRate: s.agreedRate,
             status: s.status,
             createdAt: s.createdAt,
+            rentHistory: s.rentHistory,
             person: person,
             room: s.room,
           ));
@@ -674,6 +740,13 @@ class SupabaseService {
               .map((json) => Payment.fromJson(Map<String, dynamic>.from(json)))
               .toList();
         });
+      }
+
+      if (data['rejected_sync'] != null) {
+        rejectedSyncItems.clear();
+        for (var json in (data['rejected_sync'] as List)) {
+          rejectedSyncItems.add(Map<String, dynamic>.from(json));
+        }
       }
 
       if (data['pending_sync'] != null) {
@@ -741,6 +814,7 @@ class SupabaseService {
         }).toList(),
         'payments': payJson,
         'pending_sync': _pendingSyncQueue,
+        'rejected_sync': rejectedSyncItems,
       };
 
       await file.writeAsString(jsonEncode(data));
@@ -767,21 +841,39 @@ class SupabaseService {
     _saveOfflineDataToDisk();
   }
 
-  /// Items the server permanently rejected (RLS / constraint / bad payload). They are
-  /// dropped from the retry queue so they cannot block everything queued behind them.
+  /// Changes the server refused (access rule, missing parent record, bad value). They
+  /// leave the upload queue so nothing waits behind them, but are kept on the device and
+  /// shown in Settings until the owner retries or removes them.
   final List<Map<String, dynamic>> rejectedSyncItems = [];
 
   /// True for errors that will never succeed on retry (as opposed to being offline).
   bool _isPermanentSyncError(Object e) {
-    if (e is PostgrestException) {
-      final code = e.code ?? '';
-      // Expired/invalid JWT is recoverable (token refresh) - keep the item.
-      if (code == 'PGRST301' || code == 'PGRST303') return false;
-      final status = int.tryParse(e.code ?? '');
-      if (status != null && status >= 500) return false;
-      return true;
+    if (e is! PostgrestException) return false;
+    final code = e.code ?? '';
+    // Without a signed-in session every write is refused; it can succeed after sign-in.
+    if (code == '42501' && Supabase.instance.client.auth.currentSession == null) return false;
+    return isPermanentServerCode(code);
+  }
+
+  /// Postgres and PostgREST codes can be all digits ("42501", "23503"), so they must not
+  /// be compared with HTTP statuses as numbers.
+  @visibleForTesting
+  static bool isPermanentServerCode(String code) {
+    if (code.startsWith('PGRST')) {
+      // 000-003: database unreachable. 301 / 303: expired or invalid sign-in token.
+      return !const {'PGRST000', 'PGRST001', 'PGRST002', 'PGRST003', 'PGRST301', 'PGRST303'}
+          .contains(code);
     }
-    return false;
+    if (code.length == 3) {
+      // Plain HTTP status, from a gateway or proxy rather than the database.
+      return const {'400', '406', '413', '422'}.contains(code);
+    }
+    if (code.length == 5) {
+      // SQLSTATE classes for connection, read-only, rollback, resource, shutdown and
+      // internal errors: the same change can succeed later.
+      return !const {'08', '25', '40', '53', '55', '57', '58', 'XX'}.contains(code.substring(0, 2));
+    }
+    return true;
   }
 
   bool _syncFlushInProgress = false;
@@ -789,11 +881,12 @@ class SupabaseService {
   Future<int> _processPendingSyncQueue() async {
     if (_useMock || _pendingSyncQueue.isEmpty || _syncFlushInProgress) return 0;
     _syncFlushInProgress = true;
-    final toProcess = List<Map<String, dynamic>>.from(_pendingSyncQueue);
     int syncedCount = 0;
+    var changed = false;
 
     try {
-      for (var item in toProcess) {
+      while (_pendingSyncQueue.isNotEmpty) {
+        final item = _pendingSyncQueue.first;
         final table = item['table'] as String;
         final action = item['action'] as String;
         final data = Map<String, dynamic>.from((item['data'] as Map?) ?? {});
@@ -816,31 +909,158 @@ class SupabaseService {
             await Supabase.instance.client.from(table).delete().eq('id', id);
           }
           _pendingSyncQueue.remove(item);
+          changed = true;
           syncedCount++;
         } catch (e) {
-          if (_isPermanentSyncError(e)) {
-            debugPrint('Dropping unsyncable $action on $table (server rejected): $e');
-            _pendingSyncQueue.remove(item);
-            rejectedSyncItems.add(item);
-            syncedCount++; // persist the queue change below
-            continue;
+          if (!_isPermanentSyncError(e)) {
+            debugPrint('Pending sync paused at $table (offline?): $e');
+            break; // transient failure: keep order, retry later
           }
-          debugPrint('Pending sync paused at $table (offline?): $e');
-          break; // transient failure: keep order, retry later
+          debugPrint('Server rejected $action on $table: $e');
+          // Not in the queue any more = signed out while this was being sent.
+          if (_pendingSyncQueue.remove(item)) rejectedSyncItems.add(item);
+          changed = true;
         }
       }
     } finally {
       _syncFlushInProgress = false;
     }
 
-    if (syncedCount > 0) {
+    if (changed) {
       await _saveOfflineDataToDisk();
     }
     return syncedCount;
   }
 
+  /// Uploads everything waiting. Returns how many changes reached the server.
   Future<int> syncPendingData() async {
     return await _processPendingSyncQueue();
+  }
+
+  /// Puts the changes the server refused back in the queue and uploads again.
+  Future<int> retryRejectedSync() async {
+    _pendingSyncQueue.addAll(rejectedSyncItems);
+    rejectedSyncItems.clear();
+    await _saveOfflineDataToDisk();
+    return await _processPendingSyncQueue();
+  }
+
+  Future<void> discardRejectedSync() async {
+    rejectedSyncItems.clear();
+    await _saveOfflineDataToDisk();
+  }
+
+  /// Sends one change to the server, after the cache already shows it.
+  ///
+  /// Returns null when it was queued instead: the phone is offline, or older changes are
+  /// still waiting and this one may depend on them (a payment for a stay that has not
+  /// been uploaded yet). If the server refuses it, [undo] restores the cache and
+  /// [SaveRejectedException] is thrown, so the screen never reports it as saved.
+  Future<T?> _sendOrQueue<T>({
+    required String table,
+    required String action,
+    String? id,
+    Map<String, dynamic> data = const {},
+    required Future<T> Function() send,
+    required void Function() undo,
+  }) async {
+    if (_pendingSyncQueue.isNotEmpty) {
+      await _processPendingSyncQueue();
+      if (_pendingSyncQueue.isNotEmpty) {
+        _queuePendingSync(table: table, action: action, id: id, data: data);
+        return null;
+      }
+    }
+    try {
+      return await send();
+    } catch (e) {
+      if (_isPermanentSyncError(e)) {
+        debugPrint('Server rejected $action on $table: $e');
+        undo();
+        await _saveOfflineDataToDisk();
+        throw SaveRejectedException(e);
+      }
+      debugPrint('Offline: queued $action on $table: $e');
+      _queuePendingSync(table: table, action: action, id: id, data: data);
+      return null;
+    }
+  }
+
+  /// Restores one cached record to [previous], or removes it if there was none.
+  void _putBack<T>(List<T> list, T? previous, bool Function(T) isSame) {
+    final idx = list.indexWhere(isSame);
+    if (previous == null) {
+      list.removeWhere(isSame);
+    } else if (idx != -1) {
+      list[idx] = previous;
+    } else {
+      list.add(previous);
+    }
+  }
+
+  /// Remembers the cached rooms of [propertyIds]; the returned function restores them.
+  void Function() _roomsUndo(Set<String> propertyIds) {
+    final before = {
+      for (final id in propertyIds)
+        if (_cachedRooms[id] != null) id: List<Room>.from(_cachedRooms[id]!),
+    };
+    return () => _cachedRooms.addAll(before);
+  }
+
+  /// Remembers records about to be deleted (and the payments of [stays]); the returned
+  /// function puts back the ones that are missing.
+  void Function() _deletionUndo({
+    Iterable<Property> properties = const [],
+    Iterable<Room> rooms = const [],
+    Iterable<Person> persons = const [],
+    Iterable<Stay> stays = const [],
+  }) {
+    final oldProperties = properties.toList();
+    final oldRooms = rooms.toList();
+    final oldPersons = persons.toList();
+    final oldStays = stays.toList();
+    final oldPayments = {
+      for (final s in oldStays)
+        if (_cachedPayments[s.id] != null) s.id: _cachedPayments[s.id]!,
+    };
+    return () {
+      for (final p in oldProperties) {
+        _putBack(_cachedProperties, p, (x) => x.id == p.id);
+      }
+      for (final r in oldRooms) {
+        _putBack(_cachedRooms.putIfAbsent(r.propertyId, () => []), r, (x) => x.id == r.id);
+      }
+      for (final p in oldPersons) {
+        _putBack(_cachedPersons, p, (x) => x.id == p.id);
+      }
+      for (final s in oldStays) {
+        _putBack(_cachedStays, s, (x) => x.id == s.id);
+      }
+      _cachedPayments.addAll(oldPayments);
+    };
+  }
+
+  /// Server rows with the changes still waiting to upload laid over them, so a refresh
+  /// never hides something the owner saved offline.
+  List<T> _mergePending<T>(
+      String table, List<T> server, Iterable<T> local, String Function(T) idOf) {
+    final waiting = <String>{};
+    final deleted = <String>{};
+    for (final item in _pendingSyncQueue.where((i) => i['table'] == table)) {
+      final id = ((item['data'] as Map?)?['id'] ?? item['id'])?.toString();
+      if (id == null) continue;
+      (item['action'] == 'delete' ? deleted : waiting).add(id);
+    }
+    if (waiting.isEmpty && deleted.isEmpty) return server;
+    final localWaiting = {
+      for (final l in local)
+        if (waiting.contains(idOf(l))) idOf(l): l,
+    };
+    return [
+      for (final s in server)
+        if (!deleted.contains(idOf(s))) localWaiting.remove(idOf(s)) ?? s,
+      ...localWaiting.values,
+    ];
   }
 
   // --- Offline Data Export & Import ---
@@ -902,130 +1122,103 @@ class SupabaseService {
     return const JsonEncoder.withIndent('  ').convert(data);
   }
 
+  /// Restores what is missing from a backup file and queues it for upload.
+  ///
+  /// Records the app already has are left alone: they are at least as new as the backup.
+  /// Counts only what was actually restored.
   Future<({int properties, int rooms, int guests, int stays, int payments})>
       importOfflineData(String jsonString) async {
-    final Map<String, dynamic> data =
-        jsonDecode(jsonString) as Map<String, dynamic>;
+    final decoded = jsonDecode(jsonString);
+    if (decoded is! Map<String, dynamic>) {
+      throw Exception('This file is not a Bhai App backup.');
+    }
+    final ownerId = currentOwnerId ?? '';
+    if (ownerId.isEmpty) throw Exception('Please sign in again to continue.');
 
-    int propCount = 0;
-    int roomCount = 0;
-    int guestCount = 0;
-    int stayCount = 0;
-    int paymentCount = 0;
-
-    // 1. Merge Properties
-    if (data['properties'] != null && data['properties'] is List) {
-      for (var json in (data['properties'] as List)) {
+    List<T> read<T>(Object? list, T Function(Map<String, dynamic>) fromJson) {
+      final out = <T>[];
+      for (final json in list is List ? list : const []) {
         try {
-          final prop =
-              Property.fromJson(Map<String, dynamic>.from(json as Map));
-          final existingIdx =
-              _cachedProperties.indexWhere((p) => p.id == prop.id);
-          if (existingIdx != -1) {
-            _cachedProperties[existingIdx] = prop;
-          } else {
-            _cachedProperties.add(prop);
-          }
-          propCount++;
+          out.add(fromJson(Map<String, dynamic>.from(json as Map)));
         } catch (e) {
-          debugPrint('Error importing property item: $e');
+          debugPrint('Skipped an unreadable $T in the backup: $e');
         }
       }
+      return out;
     }
 
-    // 2. Merge Rooms
-    if (data['rooms'] != null && data['rooms'] is Map) {
-      final roomsMap = data['rooms'] as Map;
-      roomsMap.forEach((propId, list) {
-        final pId = propId.toString();
-        _cachedRooms.putIfAbsent(pId, () => []);
-        if (list is List) {
-          for (var json in list) {
-            try {
-              final rm = Room.fromJson(Map<String, dynamic>.from(json as Map));
-              final existingIdx =
-                  _cachedRooms[pId]!.indexWhere((r) => r.id == rm.id);
-              if (existingIdx != -1) {
-                _cachedRooms[pId]![existingIdx] = rm;
-              } else {
-                _cachedRooms[pId]!.add(rm);
-              }
-              roomCount++;
-            } catch (e) {
-              debugPrint('Error importing room item: $e');
-            }
-          }
-        }
-      });
+    List<T> readGroups<T>(Object? groups, T Function(Map<String, dynamic>) fromJson) =>
+        [for (final list in groups is Map ? groups.values : const []) ...read(list, fromJson)];
+
+    final allProperties = read(decoded['properties'], Property.fromJson);
+    final allStays = read(decoded['stays'], Stay.fromJson);
+    final properties = allProperties.where((p) => p.ownerId == ownerId).toList();
+    final stays = allStays.where((s) => s.ownerId == ownerId).toList();
+    if (properties.isEmpty && stays.isEmpty && (allProperties.isNotEmpty || allStays.isNotEmpty)) {
+      throw Exception('This backup belongs to a different account. Sign in to that account to restore it.');
     }
 
-    // 3. Merge Persons / Guests
-    if (data['persons'] != null && data['persons'] is List) {
-      for (var json in (data['persons'] as List)) {
-        try {
-          final person =
-              Person.fromJson(Map<String, dynamic>.from(json as Map));
-          final existingIdx =
-              _cachedPersons.indexWhere((p) => p.id == person.id);
-          if (existingIdx != -1) {
-            _cachedPersons[existingIdx] = person;
-          } else {
-            _cachedPersons.add(person);
-          }
-          guestCount++;
-        } catch (e) {
-          debugPrint('Error importing person item: $e');
-        }
-      }
+    final toUpload = <Map<String, dynamic>>[];
+    void upload(String table, Map<String, dynamic> data) => toUpload.add({
+          'table': table,
+          'action': 'insert',
+          'id': null,
+          'data': data,
+          'timestamp': DateTime.now().toIso8601String(),
+        });
+
+    // Parents before children: the server refuses a room without its property, a stay
+    // without its room and guest, and a payment without its stay.
+    var propCount = 0;
+    for (final p in properties) {
+      if (_cachedProperties.any((x) => x.id == p.id)) continue;
+      _cachedProperties.add(p);
+      upload('properties', {...p.toJson(), 'id': p.id});
+      propCount++;
     }
 
-    // 4. Merge Stays
-    if (data['stays'] != null && data['stays'] is List) {
-      for (var json in (data['stays'] as List)) {
-        try {
-          final stay = Stay.fromJson(Map<String, dynamic>.from(json as Map));
-          final existingIdx =
-              _cachedStays.indexWhere((s) => s.id == stay.id);
-          if (existingIdx != -1) {
-            _cachedStays[existingIdx] = stay;
-          } else {
-            _cachedStays.add(stay);
-          }
-          stayCount++;
-        } catch (e) {
-          debugPrint('Error importing stay item: $e');
-        }
-      }
+    var roomCount = 0;
+    final myProperties = _cachedProperties.map((p) => p.id).toSet();
+    for (final r in readGroups(decoded['rooms'], Room.fromJson)) {
+      if (!myProperties.contains(r.propertyId)) continue;
+      final list = _cachedRooms.putIfAbsent(r.propertyId, () => []);
+      if (list.any((x) => x.id == r.id)) continue;
+      list.add(r);
+      upload('rooms', {...r.toJson(), 'id': r.id});
+      roomCount++;
     }
 
-    // 5. Merge Payments
-    if (data['payments'] != null && data['payments'] is Map) {
-      final paymentsMap = data['payments'] as Map;
-      paymentsMap.forEach((stayId, list) {
-        final sId = stayId.toString();
-        _cachedPayments.putIfAbsent(sId, () => []);
-        if (list is List) {
-          for (var json in list) {
-            try {
-              final pm =
-                  Payment.fromJson(Map<String, dynamic>.from(json as Map));
-              final existingIdx =
-                  _cachedPayments[sId]!.indexWhere((p) => p.id == pm.id);
-              if (existingIdx != -1) {
-                _cachedPayments[sId]![existingIdx] = pm;
-              } else {
-                _cachedPayments[sId]!.add(pm);
-              }
-              paymentCount++;
-            } catch (e) {
-              debugPrint('Error importing payment item: $e');
-            }
-          }
-        }
-      });
+    var guestCount = 0;
+    for (final p in read(decoded['persons'], Person.fromJson)) {
+      if (_cachedPersons.any((x) => x.id == p.id)) continue;
+      _cachedPersons.add(p);
+      // A profile another owner created is already on the server and is not ours to write.
+      if (p.createdByOwnerId == ownerId) upload('persons', {...p.toJson(), 'id': p.id});
+      guestCount++;
     }
 
+    var stayCount = 0;
+    for (final s in stays) {
+      if (_cachedStays.any((x) => x.id == s.id)) continue;
+      _cachedStays.add(s);
+      upload('stays', s.toDatabaseJson());
+      stayCount++;
+    }
+
+    var paymentCount = 0;
+    final myStays = _cachedStays.where((s) => s.ownerId == ownerId).map((s) => s.id).toSet();
+    for (final p in readGroups(decoded['payments'], Payment.fromJson)) {
+      if (!myStays.contains(p.stayId)) continue;
+      final list = _cachedPayments.putIfAbsent(p.stayId, () => []);
+      if (list.any((x) => x.id == p.id)) continue;
+      list.add(p);
+      upload('payments', {...p.toJson(), 'id': p.id, 'owner_id': ownerId, 'recorded_by': ownerId});
+      paymentCount++;
+    }
+
+    if (!_useMock) _pendingSyncQueue.addAll(toUpload);
     await _saveOfflineDataToDisk();
+    unawaited(_processPendingSyncQueue());
 
     return (
       properties: propCount,
@@ -1562,7 +1755,11 @@ class SupabaseService {
             .from('properties')
             .select()
             .eq('owner_id', ownerId);
-        final list = (res as List).map((json) => Property.fromJson(json)).toList();
+        final list = _mergePending<Property>(
+            'properties',
+            (res as List).map((json) => Property.fromJson(json)).toList(),
+            _cachedProperties.where((p) => p.ownerId == ownerId),
+            (p) => p.id);
         _cachedProperties.removeWhere((p) => p.ownerId == ownerId);
         _cachedProperties.addAll(list);
         await _saveOfflineDataToDisk();
@@ -1586,7 +1783,11 @@ class SupabaseService {
             .from('properties')
             .select()
             .eq('owner_id', ownerId);
-        final list = (res as List).map((json) => Property.fromJson(json)).toList();
+        final list = _mergePending<Property>(
+            'properties',
+            (res as List).map((json) => Property.fromJson(json)).toList(),
+            _cachedProperties.where((p) => p.ownerId == ownerId),
+            (p) => p.id);
         _cachedProperties.removeWhere((p) => p.ownerId == ownerId);
         _cachedProperties.addAll(list);
         await _saveOfflineDataToDisk();
@@ -1642,41 +1843,23 @@ class SupabaseService {
 
       final payload = newProp.toJson();
       payload['id'] = propId;
-      try {
-        if (effectiveOwnerId.isNotEmpty) {
+      final serverProp = await _sendOrQueue<Property>(
+        table: 'properties',
+        action: 'insert',
+        data: payload,
+        send: () async {
           await ensureOwnerRecordExists(effectiveOwnerId);
-        }
-        final res = await Supabase.instance.client
-            .from('properties')
-            .insert(payload)
-            .select()
-            .single();
-        final serverProp = Property.fromJson(res);
-        final idx = _cachedProperties.indexWhere((p) => p.id == propId);
-        if (idx != -1) _cachedProperties[idx] = serverProp;
-        await _saveOfflineDataToDisk();
-        return serverProp;
-      } on PostgrestException catch (pe) {
-        if (pe.code == '23503' && pe.message.contains('owners')) {
-          if (effectiveOwnerId.isNotEmpty) {
-            await ensureOwnerRecordExists(effectiveOwnerId);
-            try {
-              final retryRes = await Supabase.instance.client
-                  .from('properties')
-                  .insert(payload)
-                  .select()
-                  .single();
-              return Property.fromJson(retryRes);
-            } catch (_) {}
-          }
-        }
-        _queuePendingSync(table: 'properties', action: 'insert', data: payload);
-        return newProp;
-      } catch (e) {
-        debugPrint('Notice adding property to remote DB: $e (queued for offline sync)');
-        _queuePendingSync(table: 'properties', action: 'insert', data: payload);
-        return newProp;
-      }
+          final res =
+              await Supabase.instance.client.from('properties').insert(payload).select().single();
+          return Property.fromJson(res);
+        },
+        undo: () => _cachedProperties.removeWhere((p) => p.id == propId),
+      );
+      if (serverProp == null) return newProp;
+      final idx = _cachedProperties.indexWhere((p) => p.id == propId);
+      if (idx != -1) _cachedProperties[idx] = serverProp;
+      await _saveOfflineDataToDisk();
+      return serverProp;
     }
   }
 
@@ -1690,6 +1873,7 @@ class SupabaseService {
       }
     } else {
       final idx = _cachedProperties.indexWhere((p) => p.id == property.id);
+      final previous = idx != -1 ? _cachedProperties[idx] : null;
       if (idx != -1) {
         _cachedProperties[idx] = property;
       } else {
@@ -1702,18 +1886,17 @@ class SupabaseService {
       if ((payload['owner_id'] == null || payload['owner_id'] == '') && effectiveOwnerId.isNotEmpty) {
         payload['owner_id'] = effectiveOwnerId;
       }
-      try {
-        if (effectiveOwnerId.isNotEmpty) {
+      await _sendOrQueue<void>(
+        table: 'properties',
+        action: 'update',
+        id: property.id,
+        data: payload,
+        send: () async {
           await ensureOwnerRecordExists(effectiveOwnerId);
-        }
-        await Supabase.instance.client
-            .from('properties')
-            .update(payload)
-            .eq('id', property.id);
-      } catch (e) {
-        debugPrint('Offline: queued updateProperty: $e');
-        _queuePendingSync(table: 'properties', action: 'update', id: property.id, data: payload);
-      }
+          await Supabase.instance.client.from('properties').update(payload).eq('id', property.id);
+        },
+        undo: () => _putBack(_cachedProperties, previous, (p) => p.id == property.id),
+      );
     }
   }
 
@@ -1726,6 +1909,11 @@ class SupabaseService {
       _mockPayments.removeWhere((pay) => removedStayIds.contains(pay.stayId));
       await _saveMockDataToDisk();
     } else {
+      final undo = _deletionUndo(
+        properties: _cachedProperties.where((p) => p.id == propertyId),
+        rooms: _cachedRooms[propertyId] ?? const [],
+        stays: _cachedStays.where((s) => s.propertyId == propertyId),
+      );
       _cachedProperties.removeWhere((p) => p.id == propertyId);
       _cachedRooms.remove(propertyId);
       final removedStayIds = _cachedStays.where((s) => s.propertyId == propertyId).map((s) => s.id).toSet();
@@ -1735,15 +1923,13 @@ class SupabaseService {
       }
       await _saveOfflineDataToDisk();
 
-      try {
-        await Supabase.instance.client
-            .from('properties')
-            .delete()
-            .eq('id', propertyId);
-      } catch (e) {
-        debugPrint('Offline: queued deleteProperty: $e');
-        _queuePendingSync(table: 'properties', action: 'delete', id: propertyId);
-      }
+      await _sendOrQueue<void>(
+        table: 'properties',
+        action: 'delete',
+        id: propertyId,
+        send: () => Supabase.instance.client.from('properties').delete().eq('id', propertyId),
+        undo: undo,
+      );
     }
   }
 
@@ -1822,7 +2008,11 @@ class SupabaseService {
             .from('rooms')
             .select()
             .eq('property_id', propertyId);
-        final list = (res as List).map((json) => Room.fromJson(json)).toList();
+        final list = _mergePending<Room>(
+            'rooms',
+            (res as List).map((json) => Room.fromJson(json)).toList(),
+            _cachedRooms[propertyId] ?? const <Room>[],
+            (r) => r.id);
         final reconciled = reconcileRoomsWithActiveStays(list, propertyId: propertyId);
         _cachedRooms[propertyId] = reconciled;
         await _saveOfflineDataToDisk();
@@ -1846,7 +2036,11 @@ class SupabaseService {
             .from('rooms')
             .select()
             .eq('property_id', propertyId);
-        final list = (res as List).map((json) => Room.fromJson(json)).toList();
+        final list = _mergePending<Room>(
+            'rooms',
+            (res as List).map((json) => Room.fromJson(json)).toList(),
+            _cachedRooms[propertyId] ?? const <Room>[],
+            (r) => r.id);
         _cachedRooms[propertyId] = reconcileRoomsWithActiveStays(list, propertyId: propertyId);
         await _saveOfflineDataToDisk();
       } catch (e) {
@@ -1903,25 +2097,22 @@ class SupabaseService {
 
       final payload = newRoom.toJson();
       payload['id'] = roomId;
-      try {
-        final res = await Supabase.instance.client
-            .from('rooms')
-            .insert(payload)
-            .select()
-            .single();
-        final serverRoom = Room.fromJson(res);
-        final list = _cachedRooms[room.propertyId];
-        if (list != null) {
-          final idx = list.indexWhere((r) => r.id == roomId);
-          if (idx != -1) list[idx] = serverRoom;
-        }
-        await _saveOfflineDataToDisk();
-        return serverRoom;
-      } catch (e) {
-        debugPrint('Offline: queued addRoom: $e');
-        _queuePendingSync(table: 'rooms', action: 'insert', data: payload);
-        return newRoom;
-      }
+      final serverRoom = await _sendOrQueue<Room>(
+        table: 'rooms',
+        action: 'insert',
+        data: payload,
+        send: () async {
+          final res = await Supabase.instance.client.from('rooms').insert(payload).select().single();
+          return Room.fromJson(res);
+        },
+        undo: () => _cachedRooms[room.propertyId]?.removeWhere((r) => r.id == roomId),
+      );
+      if (serverRoom == null) return newRoom;
+      final list = _cachedRooms[room.propertyId];
+      final idx = list?.indexWhere((r) => r.id == roomId) ?? -1;
+      if (idx != -1) list![idx] = serverRoom;
+      await _saveOfflineDataToDisk();
+      return serverRoom;
     }
   }
 
@@ -1934,6 +2125,7 @@ class SupabaseService {
       }
       return room;
     } else {
+      final undoRooms = _roomsUndo({room.propertyId});
       final list = _cachedRooms[room.propertyId];
       if (list != null) {
         final idx = list.indexWhere((r) => r.id == room.id);
@@ -1948,26 +2140,28 @@ class SupabaseService {
       await _saveOfflineDataToDisk();
 
       final payload = room.toJson();
-      try {
-        final res = await Supabase.instance.client
-            .from('rooms')
-            .update(payload)
-            .eq('id', room.id)
-            .select()
-            .single();
-        final serverRoom = Room.fromJson(res);
-        final currentList = _cachedRooms[room.propertyId];
-        if (currentList != null) {
-          final idx = currentList.indexWhere((r) => r.id == room.id);
-          if (idx != -1) currentList[idx] = serverRoom;
-        }
-        await _saveOfflineDataToDisk();
-        return serverRoom;
-      } catch (e) {
-        debugPrint('Offline: queued updateRoom: $e');
-        _queuePendingSync(table: 'rooms', action: 'update', id: room.id, data: payload);
-        return room;
-      }
+      final serverRoom = await _sendOrQueue<Room>(
+        table: 'rooms',
+        action: 'update',
+        id: room.id,
+        data: payload,
+        send: () async {
+          final res = await Supabase.instance.client
+              .from('rooms')
+              .update(payload)
+              .eq('id', room.id)
+              .select()
+              .single();
+          return Room.fromJson(res);
+        },
+        undo: undoRooms,
+      );
+      if (serverRoom == null) return room;
+      final currentList = _cachedRooms[room.propertyId];
+      final sIdx = currentList?.indexWhere((r) => r.id == room.id) ?? -1;
+      if (sIdx != -1) currentList![sIdx] = serverRoom;
+      await _saveOfflineDataToDisk();
+      return serverRoom;
     }
   }
 
@@ -1979,6 +2173,10 @@ class SupabaseService {
       _mockPayments.removeWhere((pay) => removedStayIds.contains(pay.stayId));
       await _saveMockDataToDisk();
     } else {
+      final undo = _deletionUndo(
+        rooms: (_cachedRooms[propertyId] ?? const <Room>[]).where((r) => r.id == roomId),
+        stays: _cachedStays.where((s) => s.roomId == roomId),
+      );
       if (_cachedRooms[propertyId] != null) {
         _cachedRooms[propertyId]!.removeWhere((r) => r.id == roomId);
       }
@@ -1989,15 +2187,13 @@ class SupabaseService {
       }
       await _saveOfflineDataToDisk();
 
-      try {
-        await Supabase.instance.client
-            .from('rooms')
-            .delete()
-            .eq('id', roomId);
-      } catch (e) {
-        debugPrint('Offline: queued deleteRoom: $e');
-        _queuePendingSync(table: 'rooms', action: 'delete', id: roomId);
-      }
+      await _sendOrQueue<void>(
+        table: 'rooms',
+        action: 'delete',
+        id: roomId,
+        send: () => Supabase.instance.client.from('rooms').delete().eq('id', roomId),
+        undo: undo,
+      );
     }
   }
 
@@ -2202,6 +2398,8 @@ class SupabaseService {
         createdAt: existingBlacklist?.createdAt ?? person.createdAt,
       );
 
+      final previous = getCachedPersonById(guestId);
+
       // Optimistically add to local cache & disk
       _cachedPersons.removeWhere((p) => p.id == guestId);
       _cachedPersons.add(newPerson);
@@ -2213,28 +2411,21 @@ class SupabaseService {
         data['created_by_owner_id'] = ownerId;
       }
 
-      try {
-        final res = await Supabase.instance.client
-            .from('persons')
-            .upsert(data)
-            .select()
-            .single();
-        final serverPerson = Person.fromJson(res);
-        final idx = _cachedPersons.indexWhere((p) => p.id == guestId);
-        if (idx != -1) _cachedPersons[idx] = serverPerson;
-        await _saveOfflineDataToDisk();
-        return serverPerson;
-      } catch (e) {
-        if (_isPermanentSyncError(e)) {
-          // Rejected by the server (not offline): undo the optimistic cache entry.
-          _cachedPersons.removeWhere((p) => p.id == guestId);
-          await _saveOfflineDataToDisk();
-          rethrow;
-        }
-        debugPrint('Offline: queued addGuest ($e)');
-        _queuePendingSync(table: 'persons', action: 'insert', data: data);
-        return newPerson;
-      }
+      final serverPerson = await _sendOrQueue<Person>(
+        table: 'persons',
+        action: 'insert',
+        data: data,
+        send: () async {
+          final res = await Supabase.instance.client.from('persons').upsert(data).select().single();
+          return Person.fromJson(res);
+        },
+        undo: () => _putBack(_cachedPersons, previous, (p) => p.id == guestId),
+      );
+      if (serverPerson == null) return newPerson;
+      final idx = _cachedPersons.indexWhere((p) => p.id == guestId);
+      if (idx != -1) _cachedPersons[idx] = serverPerson;
+      await _saveOfflineDataToDisk();
+      return serverPerson;
     }
   }
 
@@ -2247,6 +2438,7 @@ class SupabaseService {
       }
       return person;
     } else {
+      final previous = getCachedPersonById(person.id);
       final idx = _cachedPersons.indexWhere((p) => p.id == person.id);
       if (idx != -1) {
         _cachedPersons[idx] = person;
@@ -2264,24 +2456,27 @@ class SupabaseService {
         ..remove('blacklist_reason')
         ..remove('blacklisted_by')
         ..remove('blacklisted_at');
-      try {
-        final res = await Supabase.instance.client
-            .from('persons')
-            .update(data)
-            .eq('id', person.id)
-            .select()
-            .single();
-        final serverPerson = Person.fromJson(res);
-        final sIdx = _cachedPersons.indexWhere((p) => p.id == person.id);
-        if (sIdx != -1) _cachedPersons[sIdx] = serverPerson;
-        await _saveOfflineDataToDisk();
-        return serverPerson;
-      } catch (e) {
-        if (_isPermanentSyncError(e)) rethrow;
-        debugPrint('Offline: queued updateGuest ($e)');
-        _queuePendingSync(table: 'persons', action: 'update', id: person.id, data: data);
-        return person;
-      }
+      final serverPerson = await _sendOrQueue<Person>(
+        table: 'persons',
+        action: 'update',
+        id: person.id,
+        data: data,
+        send: () async {
+          final res = await Supabase.instance.client
+              .from('persons')
+              .update(data)
+              .eq('id', person.id)
+              .select()
+              .single();
+          return Person.fromJson(res);
+        },
+        undo: () => _putBack(_cachedPersons, previous, (p) => p.id == person.id),
+      );
+      if (serverPerson == null) return person;
+      final sIdx = _cachedPersons.indexWhere((p) => p.id == person.id);
+      if (sIdx != -1) _cachedPersons[sIdx] = serverPerson;
+      await _saveOfflineDataToDisk();
+      return serverPerson;
     }
   }
 
@@ -2392,6 +2587,7 @@ class SupabaseService {
               agreedRate: _cachedStays[i].agreedRate,
               status: _cachedStays[i].status,
               createdAt: _cachedStays[i].createdAt,
+              rentHistory: _cachedStays[i].rentHistory,
               person: _cachedPersons[pIdx],
               room: _cachedStays[i].room,
             );
@@ -2499,6 +2695,7 @@ class SupabaseService {
               agreedRate: _cachedStays[i].agreedRate,
               status: _cachedStays[i].status,
               createdAt: _cachedStays[i].createdAt,
+              rentHistory: _cachedStays[i].rentHistory,
               person: _cachedPersons[pIdx],
               room: _cachedStays[i].room,
             );
@@ -2585,6 +2782,12 @@ class SupabaseService {
       _mockPayments.removeWhere((pay) => stayIds.contains(pay.stayId) || pay.personId == personId);
       await _saveMockDataToDisk();
     } else {
+      final undoRooms = _roomsUndo(
+          _cachedStays.where((s) => s.personId == personId).map((s) => s.propertyId).toSet());
+      final undoDeletion = _deletionUndo(
+        persons: _cachedPersons.where((p) => p.id == personId),
+        stays: _cachedStays.where((s) => s.personId == personId),
+      );
       // Decrement room occupancy locally for active stays being deleted
       final activeStays = _cachedStays.where((s) => s.personId == personId && s.status == 'active').toList();
       for (var stay in activeStays) {
@@ -2621,15 +2824,16 @@ class SupabaseService {
       }
       await _saveOfflineDataToDisk();
 
-      try {
-        await Supabase.instance.client
-            .from('persons')
-            .delete()
-            .eq('id', personId);
-      } catch (e) {
-        debugPrint('Offline: queued deletePerson: $e');
-        _queuePendingSync(table: 'persons', action: 'delete', id: personId);
-      }
+      await _sendOrQueue<void>(
+        table: 'persons',
+        action: 'delete',
+        id: personId,
+        send: () => Supabase.instance.client.from('persons').delete().eq('id', personId),
+        undo: () {
+          undoDeletion();
+          undoRooms();
+        },
+      );
     }
   }
 
@@ -2961,6 +3165,7 @@ class SupabaseService {
               agreedRate: stay.agreedRate,
               status: stay.status,
               createdAt: stay.createdAt,
+              rentHistory: stay.rentHistory,
               person: p,
               room: stay.room,
             );
@@ -3006,27 +3211,13 @@ class SupabaseService {
         await _syncBlacklistedIntoCache();
         await _syncAllPayments();
 
-        // Preserve any local stays that are still pending sync
-        final pendingStayIds = _pendingSyncQueue
-            .where((item) => item['table'] == 'stays')
-            .map((item) => (item['data']?['id'] ?? item['id'])?.toString())
-            .whereType<String>()
-            .toSet();
-
-        final localStaysToPreserve = _cachedStays
-            .where((s) => s.ownerId == ownerId && pendingStayIds.contains(s.id))
-            .toList();
-
-        // Update local cache
+        // Changes still waiting to upload win over the server copy.
+        final merged = _mergePending<Stay>(
+            'stays', list, _cachedStays.where((s) => s.ownerId == ownerId), (s) => s.id);
         _cachedStays.removeWhere((s) => s.ownerId == ownerId);
-        _cachedStays.addAll(list);
-        for (var ls in localStaysToPreserve) {
-          if (!_cachedStays.any((s) => s.id == ls.id)) {
-            _cachedStays.add(ls);
-          }
-        }
+        _cachedStays.addAll(merged);
         await _saveOfflineDataToDisk();
-        return list;
+        return activeOnly ? merged.where((s) => s.status == 'active').toList() : merged;
       } catch (e) {
         debugPrint('Error fetching stays from Supabase (serving cache): $e');
         var filtered = cachedStaysForOwner;
@@ -3068,23 +3259,11 @@ class SupabaseService {
         await _syncBlacklistedIntoCache();
         await _syncAllPayments();
 
-        final pendingStayIds = _pendingSyncQueue
-            .where((item) => item['table'] == 'stays')
-            .map((item) => (item['data']?['id'] ?? item['id'])?.toString())
-            .whereType<String>()
-            .toSet();
-
-        final localStaysToPreserve = _cachedStays
-            .where((s) => s.ownerId == ownerId && pendingStayIds.contains(s.id))
-            .toList();
-
+        // Changes still waiting to upload win over the server copy.
+        final merged = _mergePending<Stay>(
+            'stays', list, _cachedStays.where((s) => s.ownerId == ownerId), (s) => s.id);
         _cachedStays.removeWhere((s) => s.ownerId == ownerId);
-        _cachedStays.addAll(list);
-        for (var ls in localStaysToPreserve) {
-          if (!_cachedStays.any((s) => s.id == ls.id)) {
-            _cachedStays.add(ls);
-          }
-        }
+        _cachedStays.addAll(merged);
         await _saveOfflineDataToDisk();
       } catch (e) {
         debugPrint('Notice in background stays sync: $e');
@@ -3161,6 +3340,7 @@ class SupabaseService {
         }
       }
 
+      final undoRooms = _roomsUndo({stay.propertyId});
       // Optimistically increment room occupancy locally
       final propRooms = _cachedRooms[stay.propertyId];
       if (propRooms != null) {
@@ -3199,6 +3379,7 @@ class SupabaseService {
         agreedRate: stay.agreedRate,
         status: 'active',
         createdAt: stay.createdAt,
+        rentHistory: stay.rentHistory,
         person: guest,
         room: room,
       );
@@ -3211,55 +3392,28 @@ class SupabaseService {
       final payload = newStay.toDatabaseJson();
       payload['owner_id'] = ownerId;
 
-      try {
-        final res = await Supabase.instance.client
-            .from('stays')
-            .insert(payload)
-            .select('*, persons(*), rooms(*)')
-            .single();
-        final serverStay = Stay.fromJson(res);
-        final idx = _cachedStays.indexWhere((s) => s.id == stayId);
-        if (idx != -1) _cachedStays[idx] = serverStay;
-        await _saveOfflineDataToDisk();
-        return serverStay;
-      } catch (e) {
-        if (_isPermanentSyncError(e)) {
-          // The server refused it (e.g. room/property not yours): roll the optimistic
-          // local change back instead of queueing something that can never sync.
+      final serverStay = await _sendOrQueue<Stay>(
+        table: 'stays',
+        action: 'insert',
+        data: payload,
+        send: () async {
+          final res = await Supabase.instance.client
+              .from('stays')
+              .insert(payload)
+              .select('*, persons(*), rooms(*)')
+              .single();
+          return Stay.fromJson(res);
+        },
+        undo: () {
           _cachedStays.removeWhere((s) => s.id == stayId);
-          final rooms = _cachedRooms[stay.propertyId];
-          if (rooms != null) {
-            final rIdx = rooms.indexWhere((r) => r.id == stay.roomId);
-            if (rIdx != -1) {
-              final r = rooms[rIdx];
-              final occ = (r.currentOccupancy - 1).clamp(0, r.capacity);
-              rooms[rIdx] = Room(
-                id: r.id,
-                propertyId: r.propertyId,
-                roomNumber: r.roomNumber,
-                capacity: r.capacity,
-                currentOccupancy: occ,
-                rentalType: r.rentalType,
-                dailyRate: r.dailyRate,
-                monthlyRate: r.monthlyRate,
-                hourlyRate: r.hourlyRate,
-                minimumDays: r.minimumDays,
-                minimumCharge: r.minimumCharge,
-                status: r.status == RoomStatus.maintenance
-                    ? r.status
-                    : (occ >= r.capacity ? RoomStatus.full : RoomStatus.available),
-                photos: r.photos,
-                createdAt: r.createdAt,
-              );
-            }
-          }
-          await _saveOfflineDataToDisk();
-          rethrow;
-        }
-        debugPrint('Offline: queued addStay ($e)');
-        _queuePendingSync(table: 'stays', action: 'insert', data: payload);
-        return newStay;
-      }
+          undoRooms();
+        },
+      );
+      if (serverStay == null) return newStay;
+      final idx = _cachedStays.indexWhere((s) => s.id == stayId);
+      if (idx != -1) _cachedStays[idx] = serverStay;
+      await _saveOfflineDataToDisk();
+      return serverStay;
     }
   }
 
@@ -3309,6 +3463,7 @@ class SupabaseService {
           agreedRate: stay.agreedRate,
           status: 'checked_out',
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: _mockRooms[roomIdx],
         );
@@ -3318,6 +3473,8 @@ class SupabaseService {
     } else {
       // 1. Optimistically update local stay in cache
       final idx = _cachedStays.indexWhere((s) => s.id == stayId);
+      final previous = idx != -1 ? _cachedStays[idx] : null;
+      final undoRooms = _roomsUndo({if (previous != null) previous.propertyId});
       if (idx != -1) {
         final stay = _cachedStays[idx];
         if (stay.status == 'checked_out') return; // already settled: don't double-decrement
@@ -3364,6 +3521,7 @@ class SupabaseService {
           agreedRate: stay.agreedRate,
           status: 'checked_out',
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: stay.room,
         );
@@ -3375,15 +3533,17 @@ class SupabaseService {
         'check_out_date': checkOutDate.toIso8601String(),
         'status': 'checked_out',
       };
-      try {
-        await Supabase.instance.client
-            .from('stays')
-            .update(updateData)
-            .eq('id', stayId);
-      } catch (e) {
-        debugPrint('Offline: queued checkOutStay ($e)');
-        _queuePendingSync(table: 'stays', action: 'update', id: stayId, data: updateData);
-      }
+      await _sendOrQueue<void>(
+        table: 'stays',
+        action: 'update',
+        id: stayId,
+        data: updateData,
+        send: () => Supabase.instance.client.from('stays').update(updateData).eq('id', stayId),
+        undo: () {
+          _putBack(_cachedStays, previous, (s) => s.id == stayId);
+          undoRooms();
+        },
+      );
     }
   }
 
@@ -3404,6 +3564,7 @@ class SupabaseService {
           agreedRate: newRate,
           status: stay.status,
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: stay.room,
         );
@@ -3412,6 +3573,7 @@ class SupabaseService {
       }
     } else {
       final idx = _cachedStays.indexWhere((s) => s.id == stayId);
+      final previous = idx != -1 ? _cachedStays[idx] : null;
       if (idx != -1) {
         final stay = _cachedStays[idx];
         _cachedStays[idx] = Stay(
@@ -3426,6 +3588,7 @@ class SupabaseService {
           agreedRate: newRate,
           status: stay.status,
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: stay.room,
         );
@@ -3436,15 +3599,14 @@ class SupabaseService {
         'agreed_rate': newRate,
         if (billingType != null) 'rental_type_used': billingType.toString().split('.').last,
       };
-      try {
-        await Supabase.instance.client
-            .from('stays')
-            .update(updateData)
-            .eq('id', stayId);
-      } catch (e) {
-        debugPrint('Offline: queued updateStayRate ($e)');
-        _queuePendingSync(table: 'stays', action: 'update', id: stayId, data: updateData);
-      }
+      await _sendOrQueue<void>(
+        table: 'stays',
+        action: 'update',
+        id: stayId,
+        data: updateData,
+        send: () => Supabase.instance.client.from('stays').update(updateData).eq('id', stayId),
+        undo: () => _putBack(_cachedStays, previous, (s) => s.id == stayId),
+      );
     }
   }
 
@@ -3465,6 +3627,7 @@ class SupabaseService {
           agreedRate: stay.agreedRate,
           status: stay.status,
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: stay.room,
         );
@@ -3473,6 +3636,7 @@ class SupabaseService {
       }
     } else {
       final idx = _cachedStays.indexWhere((s) => s.id == stayId);
+      final previous = idx != -1 ? _cachedStays[idx] : null;
       if (idx != -1) {
         final stay = _cachedStays[idx];
         _cachedStays[idx] = Stay(
@@ -3487,6 +3651,7 @@ class SupabaseService {
           agreedRate: stay.agreedRate,
           status: stay.status,
           createdAt: stay.createdAt,
+          rentHistory: stay.rentHistory,
           person: stay.person,
           room: stay.room,
         );
@@ -3496,15 +3661,14 @@ class SupabaseService {
       final updateData = <String, dynamic>{
         'check_in_date': newCheckInDate.toIso8601String(),
       };
-      try {
-        await Supabase.instance.client
-            .from('stays')
-            .update(updateData)
-            .eq('id', stayId);
-      } catch (e) {
-        debugPrint('Offline: queued updateStayCheckInDate ($e)');
-        _queuePendingSync(table: 'stays', action: 'update', id: stayId, data: updateData);
-      }
+      await _sendOrQueue<void>(
+        table: 'stays',
+        action: 'update',
+        id: stayId,
+        data: updateData,
+        send: () => Supabase.instance.client.from('stays').update(updateData).eq('id', stayId),
+        undo: () => _putBack(_cachedStays, previous, (s) => s.id == stayId),
+      );
     }
   }
 
@@ -3570,6 +3734,7 @@ class SupabaseService {
         );
         _mockRooms[newRoomIdx] = targetRoom;
       }
+      final oldRoom = oldRoomIdx != -1 ? _mockRooms[oldRoomIdx] : stay.room;
 
       // 3. Update Stay
       _mockStays[idx] = Stay(
@@ -3584,6 +3749,7 @@ class SupabaseService {
         agreedRate: newRate,
         status: stay.status,
         createdAt: stay.createdAt,
+        rentHistory: _rentHistoryAfterTransfer(stay, oldRoom, transferDate),
         person: stay.person,
         room: targetRoom ?? stay.room,
       );
@@ -3592,10 +3758,14 @@ class SupabaseService {
       await _saveMockDataToDisk();
     } else {
       final idx = _cachedStays.indexWhere((s) => s.id == stayId);
+      final previous = idx != -1 ? _cachedStays[idx] : null;
       if (idx == -1) return;
       final stay = _cachedStays[idx];
       final oldRoomId = stay.roomId;
       final oldPropertyId = stay.propertyId;
+      final undoRooms = _roomsUndo({oldPropertyId, targetPropertyId});
+      final rentHistory = _rentHistoryAfterTransfer(
+          stay, getCachedRoomById(oldRoomId, oldPropertyId) ?? stay.room, transferDate);
 
       // 1. Decrement old room occupancy locally
       final oldPropRooms = _cachedRooms[oldPropertyId];
@@ -3664,6 +3834,7 @@ class SupabaseService {
         agreedRate: newRate,
         status: stay.status,
         createdAt: stay.createdAt,
+        rentHistory: rentHistory,
         person: stay.person,
         room: targetRoom ?? stay.room,
       );
@@ -3676,14 +3847,20 @@ class SupabaseService {
         'property_id': targetPropertyId,
         'agreed_rate': newRate,
         if (newBillingType != null) 'rental_type_used': newBillingType.toString().split('.').last,
+        'rent_history': rentHistory.map((p) => p.toJson()).toList(),
       };
 
-      try {
-        await Supabase.instance.client.from('stays').update(stayUpdates).eq('id', stayId);
-      } catch (e) {
-        debugPrint('Offline: queued stay transfer update ($e)');
-        _queuePendingSync(table: 'stays', action: 'update', id: stayId, data: stayUpdates);
-      }
+      await _sendOrQueue<void>(
+        table: 'stays',
+        action: 'update',
+        id: stayId,
+        data: stayUpdates,
+        send: () => Supabase.instance.client.from('stays').update(stayUpdates).eq('id', stayId),
+        undo: () {
+          _putBack(_cachedStays, previous, (s) => s.id == stayId);
+          undoRooms();
+        },
+      );
 
       // 5. Update Supabase rooms occupancy & reconcile
       reconcileRoomsWithActiveStays(_cachedRooms[oldPropertyId] ?? [], propertyId: oldPropertyId);
@@ -3800,30 +3977,23 @@ class SupabaseService {
       payload['owner_id'] = ownerId;
       payload['recorded_by'] = ownerId;
 
-      try {
-        final res = await Supabase.instance.client
-            .from('payments')
-            .insert(payload)
-            .select()
-            .single();
-        final serverPayment = Payment.fromJson(res);
-        final list = _cachedPayments[payment.stayId];
-        if (list != null) {
-          final idx = list.indexWhere((p) => p.id == payId);
-          if (idx != -1) list[idx] = serverPayment;
-        }
-        await _saveOfflineDataToDisk();
-        return serverPayment;
-      } catch (e) {
-        if (_isPermanentSyncError(e)) {
-          _cachedPayments[payment.stayId]?.removeWhere((p) => p.id == payId);
-          await _saveOfflineDataToDisk();
-          rethrow;
-        }
-        debugPrint('Offline: queued addPayment ($e)');
-        _queuePendingSync(table: 'payments', action: 'insert', data: payload);
-        return newPayment;
-      }
+      final serverPayment = await _sendOrQueue<Payment>(
+        table: 'payments',
+        action: 'insert',
+        data: payload,
+        send: () async {
+          final res =
+              await Supabase.instance.client.from('payments').insert(payload).select().single();
+          return Payment.fromJson(res);
+        },
+        undo: () => _cachedPayments[payment.stayId]?.removeWhere((p) => p.id == payId),
+      );
+      if (serverPayment == null) return newPayment;
+      final list = _cachedPayments[payment.stayId];
+      final idx = list?.indexWhere((p) => p.id == payId) ?? -1;
+      if (idx != -1) list![idx] = serverPayment;
+      await _saveOfflineDataToDisk();
+      return serverPayment;
     }
   }
 
@@ -3868,36 +4038,7 @@ class SupabaseService {
       );
     }
 
-    final now = DateTime.now();
-    final checkIn = stay.checkInDate.toLocal();
-    final checkOut = (stay.checkOutDate ?? now).toLocal();
-    final duration = checkOut.isBefore(checkIn) ? Duration.zero : checkOut.difference(checkIn);
-    final totalHours = duration.inSeconds / 3600.0;
-    double due = 0.0;
-
-    switch (stay.rentalTypeUsed) {
-      case RentalBillingType.hourly:
-        final hours = max(1.0, totalHours.ceilToDouble());
-        due = stay.agreedRate * hours;
-        break;
-      case RentalBillingType.daily:
-        final days = stayDaysBetween(checkIn, checkOut);
-        due = stay.agreedRate * days;
-        break;
-      case RentalBillingType.monthly:
-        final room = stay.room ?? getCachedRoomById(stay.roomId, stay.propertyId);
-        final minDays = room?.minimumDays ?? 0;
-        final minCharge = room?.minimumCharge ?? 0.0;
-        final stayDays = stayDaysBetween(checkIn, checkOut);
-        due = calculateMonthlyRentDue(
-          agreedRate: stay.agreedRate,
-          stayDays: stayDays,
-          minDays: minDays,
-          minCharge: minCharge,
-        );
-        break;
-    }
-    due = max(0.0, due);
+    final due = rentDueForStay(stay, room: stay.room ?? getCachedRoomById(stay.roomId, stay.propertyId));
 
     double paid = 0.0;
     for (var p in payments) {
