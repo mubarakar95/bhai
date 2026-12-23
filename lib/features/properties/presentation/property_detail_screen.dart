@@ -14,6 +14,7 @@ import '../../guests/presentation/add_guest_flow.dart';
 import '../../guests/presentation/select_previous_guest_sheet.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/utils/try_save.dart';
 
 class PropertyDetailScreen extends ConsumerStatefulWidget {
   final Property property;
@@ -401,7 +402,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             ),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(propertiesProvider.notifier).deleteProperty(prop.id);
+              final deleted = await trySave(
+                context,
+                () => ref.read(propertiesProvider.notifier).deleteProperty(prop.id),
+              );
+              if (!deleted) return;
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(tr('Property "{0}" deleted successfully.', [prop.name]))),
@@ -476,7 +481,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             ),
             onPressed: () async {
               Navigator.pop(ctx);
-              await ref.read(roomsProvider(propertyId).notifier).deleteRoom(room.id);
+              final deleted = await trySave(
+                context,
+                () => ref.read(roomsProvider(propertyId).notifier).deleteRoom(room.id),
+              );
+              if (!deleted) return;
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(tr('"{0}" removed.', [room.roomNumber]))),

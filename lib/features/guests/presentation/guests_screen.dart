@@ -16,6 +16,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../properties/presentation/add_edit_property_screen.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/utils/try_save.dart';
 
 class GuestsScreen extends ConsumerStatefulWidget {
   const GuestsScreen({Key? key}) : super(key: key);
@@ -229,6 +230,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                         agreedRate: s.agreedRate,
                         status: s.status,
                         createdAt: s.createdAt,
+                        rentHistory: s.rentHistory,
                         person: p,
                         room: s.room,
                       );
@@ -728,10 +730,14 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               ),
               onPressed: () async {
                 Navigator.pop(ctx);
-                await ref.read(staysProvider.notifier).updateStayCheckInDate(
-                      widget.stay.id,
-                      selectedDate,
-                    );
+                final saved = await trySave(
+                  context,
+                  () => ref.read(staysProvider.notifier).updateStayCheckInDate(
+                        widget.stay.id,
+                        selectedDate,
+                      ),
+                );
+                if (!saved) return;
                 ref.invalidate(billingSummaryProvider(widget.stay.id));
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -817,11 +823,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 if (!formKey.currentState!.validate()) return;
                 final newRate = double.tryParse(rateController.text.trim()) ?? 0.0;
                 Navigator.pop(ctx);
-                await ref.read(staysProvider.notifier).updateStayRate(
-                      widget.stay.id,
-                      newRate,
-                      billingType: selectedType,
-                    );
+                final saved = await trySave(
+                  context,
+                  () => ref.read(staysProvider.notifier).updateStayRate(
+                        widget.stay.id,
+                        newRate,
+                        billingType: selectedType,
+                      ),
+                );
+                if (!saved) return;
                 ref.invalidate(billingSummaryProvider(widget.stay.id));
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1019,8 +1029,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                       trailing: const Icon(Icons.edit_calendar_rounded, size: 18),
                       onTap: () async {
                         final now = DateTime.now();
-                        final firstDate = DateTime(2000, 1, 1);
-                        final lastDate = now.add(const Duration(days: 365));
+                        // The guest is moved now, so the date can be earlier but not later.
+                        final checkIn = widget.stay.checkInDate;
+                        final firstDate = checkIn.isAfter(now) ? now : checkIn;
+                        final lastDate = now;
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: transferDate,
@@ -1040,6 +1052,11 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           });
                         }
                       },
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      tr('Rent up to this date stays at the old price. The new rent applies after it.'),
+                      style: const TextStyle(fontSize: 16, color: AppColors.textMain),
                     ),
                   ],
                 ),
@@ -1061,14 +1078,18 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                   final newRate = double.tryParse(rateController.text.trim()) ?? 0.0;
                   Navigator.pop(ctx);
 
-                  await ref.read(staysProvider.notifier).transferStayRoom(
-                        stayId: widget.stay.id,
-                        targetPropertyId: selectedPropId,
-                        targetRoomId: selectedRoomId!,
-                        newRate: newRate,
-                        newBillingType: selectedType,
-                        transferDate: transferDate,
-                      );
+                  final saved = await trySave(
+                    context,
+                    () => ref.read(staysProvider.notifier).transferStayRoom(
+                          stayId: widget.stay.id,
+                          targetPropertyId: selectedPropId,
+                          targetRoomId: selectedRoomId!,
+                          newRate: newRate,
+                          newBillingType: selectedType,
+                          transferDate: transferDate,
+                        ),
+                  );
+                  if (!saved) return;
                   ref.invalidate(billingSummaryProvider(widget.stay.id));
                   ref.invalidate(roomsProvider(widget.stay.propertyId));
                   if (selectedPropId != widget.stay.propertyId) {
@@ -2638,14 +2659,19 @@ child: ElevatedButton.icon(
     if (choice == null) return;
 
     final stayId = widget.stay.id;
-    await ref.read(staysProvider.notifier).checkOut(stayId, DateTime.now());
+    if (!context.mounted) return;
+    final checkedOut = await trySave(
+      context,
+      () => ref.read(staysProvider.notifier).checkOut(stayId, DateTime.now()),
+    );
+    if (!checkedOut) return;
 
     // Record the money that changed hands so the ledger balances and keeps an audit trail.
     var recorded = false;
     if (choice == 'settle') {
       final due = double.parse(dbService.getLocalBillingSummary(stayId).pendingAmount.toStringAsFixed(2));
       if (due != 0) {
-        await ref.read(paymentsProvider(stayId).notifier).addPayment(Payment(
+        final payment = Payment(
               id: '',
               stayId: stayId,
               personId: widget.stay.personId,
@@ -2657,8 +2683,17 @@ child: ElevatedButton.icon(
               notes: due > 0 ? 'Checkout settlement - dues collected' : 'Checkout settlement - refund to guest',
               recordedBy: widget.stay.ownerId,
               createdAt: DateTime.now(),
-            ));
-        recorded = true;
+            );
+        if (!context.mounted) return;
+        recorded = await trySave(
+          context,
+          () => ref.read(paymentsProvider(stayId).notifier).addPayment(payment),
+          failedMessage: tr('The guest is checked out, but the payment was not saved. Please record it again from Payments.'),
+        );
+        if (!recorded) {
+          ref.invalidate(billingSummaryProvider(stayId));
+          return;
+        }
       }
     }
     ref.invalidate(billingSummaryProvider(stayId));

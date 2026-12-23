@@ -15,6 +15,7 @@ import '../../reports/presentation/pdf_report_viewer_screen.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
