@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import 'models.dart';
 
 /// The free plan (records stay on the phone) and the premium plans (records are also
@@ -18,16 +20,22 @@ class SubscriptionPlanConfig {
   /// What one year costs, in whole rupees.
   int get pricePerYear => durationYears == 0 ? 0 : (price / durationYears).round();
 
+  /// The price as shown to owners, like ₹1,449.
+  String get priceLabel => rupees(price);
+
+  static String rupees(int amount) => '₹${NumberFormat.decimalPattern('en_IN').format(amount)}';
+
   static const freePlan = SubscriptionPlanConfig(id: 'free', name: 'Free', price: 0);
 
+  // The numbers in the ids are old prices. Owners' accounts hold these ids, so they stay.
   static const pro1YearPlan =
-      SubscriptionPlanConfig(id: 'plan_699', name: 'Premium 1 year', price: 699, durationYears: 1);
+      SubscriptionPlanConfig(id: 'plan_699', name: 'Premium 1 year', price: 799, durationYears: 1);
 
   static const pro2YearPlan =
-      SubscriptionPlanConfig(id: 'plan_1299', name: 'Premium 2 years', price: 1299, durationYears: 2);
+      SubscriptionPlanConfig(id: 'plan_1299', name: 'Premium 2 years', price: 1449, durationYears: 2);
 
   static const pro3YearPlan =
-      SubscriptionPlanConfig(id: 'plan_1899', name: 'Premium 3 years', price: 1899, durationYears: 3);
+      SubscriptionPlanConfig(id: 'plan_1899', name: 'Premium 3 years', price: 1999, durationYears: 3);
 
   static const trialPlan = SubscriptionPlanConfig(id: 'trial_60', name: 'Premium trial', price: 0);
 

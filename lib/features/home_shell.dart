@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/colors.dart';
 import '../core/models/subscription_plan.dart';
 import '../core/providers/app_providers.dart';
@@ -55,20 +54,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // Many owners never close the app, so a new version is also looked for here.
     if (state == AppLifecycleState.resumed && mounted) {
       AppUpdateService().requireLatestVersion(context);
+      // Owners come back here from WhatsApp, and their plan may have been switched on.
+      ref.read(authProvider.notifier).refreshOwner();
     }
   }
 
-  /// Says once a month, a week and a day before a plan ends that online saving will stop.
+  /// Says at every start, in the last 30 days of a plan, that online saving will stop.
   Future<void> _tellPlanIsEnding() async {
     final owner = ref.read(authProvider).value;
-    final days = SubscriptionPlanConfig.daysUntilPlanEnds(owner);
-    if (owner == null || days == null) return;
-    final step = const [1, 7, SubscriptionPlanConfig.endingNoticeDays].firstWhere((d) => days <= d);
-    final key = 'plan_ending_told_${owner.id}_${owner.planExpiresAt!.toIso8601String()}_$step';
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(key) ?? false) return;
-    await prefs.setBool(key, true);
-    if (!mounted) return;
+    if (owner == null || SubscriptionPlanConfig.daysUntilPlanEnds(owner) == null) return;
     await showPlanNotice(
       Navigator.of(context),
       icon: Icons.schedule_rounded,

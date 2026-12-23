@@ -108,35 +108,46 @@ void main() {
     }
   });
 
-  testWidgets('asking for a plan sends it, and says so when that fails', (tester) async {
+  testWidgets('buying opens WhatsApp with the plan and keeps the request', (tester) async {
+    final opened = <String>[];
+    var whatsAppWorks = true;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'), (call) async {
+      if (call.method == 'launch') opened.add((call.arguments as Map)['url'] as String);
+      return whatsAppWorks;
+    });
     Future<void> send() => db.sendContactMessage(
         name: any(named: 'name'), contact: any(named: 'contact'),
         subject: any(named: 'subject'), message: any(named: 'message'));
     when(send).thenAnswer((_) async {});
     await show(tester, owner(), const PremiumPlansScreen());
-    final ask = find.text('Ask for this plan').last;
-    await tester.ensureVisible(ask);
-    await tester.tap(ask);
+    for (final price in ['₹799', '₹1,449', '₹1,999']) {
+      expect(find.text(price), findsOneWidget);
+    }
+    final buy = find.text('Buy on WhatsApp').at(1);
+    await tester.ensureVisible(buy);
+    await tester.tap(buy);
     await tester.pumpAndSettle();
-    expect(find.text('We got your request'), findsOneWidget);
-    final sent = verify(() => db.sendContactMessage(
+    final url = Uri.parse(opened.single);
+    expect('${url.host}${url.path}', 'wa.me/919656399452');
+    expect(url.queryParameters['text'], allOf(contains('2 years'), contains('₹1,449'), contains('Rahman')));
+    verify(() => db.sendContactMessage(
         name: 'Rahman', contact: '9876543210', subject: 'Premium plan request',
-        message: captureAny(named: 'message'))).captured.single as String;
-    expect(sent, contains('plan_1899'));
+        message: 'Wants Premium 2 years (Rs. 1449, plan_1299). Account: r@example.com')).called(1);
 
-    await tester.tap(find.text('OK'));
+    // Offline and without WhatsApp, the owner is given the number instead.
+    whatsAppWorks = false;
+    when(send).thenAnswer((_) async => throw const SocketException('offline'));
+    await tester.tap(buy);
     await tester.pumpAndSettle();
-    when(send).thenThrow(const SocketException('offline'));
-    await tester.tap(ask);
-    await tester.pumpAndSettle();
-    expect(find.text('Your request was not sent'), findsOneWidget);
+    expect(find.textContaining('96563'), findsOneWidget);
   });
 
   testWidgets('iPhones show no prices or other way to pay', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     await show(tester, owner(), const PremiumPlansScreen());
     expect(find.text('What you get with Premium'), findsOneWidget);
-    expect(find.text('Ask for this plan'), findsNothing);
+    expect(find.text('Buy on WhatsApp'), findsNothing);
     expect(find.textContaining('₹'), findsNothing);
     debugDefaultTargetPlatformOverride = null;
   });

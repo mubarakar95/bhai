@@ -58,19 +58,39 @@ create policy premium_photo_update on storage.objects as restrictive for update 
 -- 3. The records shared between owners (fraud warnings, a guest's stays elsewhere) are
 --    premium. Owners without a plan only get their own guests and stays, and can still
 --    take back a report they made (unblacklist_guest is unchanged).
+--
+--    A reported guest is only shown to an owner who types that guest's Aadhaar or mobile
+--    number while giving a room. Even then the owner gets the warning (name, photo, reason,
+--    who reported), not numbers, family or address that they did not already have.
 create or replace function public.check_blacklist(p_aadhaar text default null::text, p_mobile text default null::text)
 returns setof persons
 language sql
 stable security definer
 set search_path to 'public'
 as $function$
-  select p.id, p.name, p.mobile_no, p.aadhaar_no, p.father_name, p.mother_name, p.wife_name,
-         p.wife_mobile_no, p.police_station_circle,
+  select p.id, p.name,
+         case when k.known or p.mobile_no = btrim(p_mobile) then p.mobile_no else '' end,
+         case when k.known or p.aadhaar_no = btrim(p_aadhaar) then p.aadhaar_no else '' end,
+         case when k.known then p.father_name else '' end,
+         case when k.known then p.mother_name end,
+         case when k.known then p.wife_name end,
+         case when k.known then p.wife_mobile_no end,
+         p.police_station_circle,
          case when p.created_by_owner_id = auth.uid() then p.aadhaar_card_photo end,
-         p.person_photo, p.address, p.city, p.state, p.pincode, p.dob,
+         p.person_photo,
+         case when k.known then p.address else '' end,
+         case when k.known then p.city else '' end,
+         case when k.known then p.state else '' end,
+         case when k.known then p.pincode else '' end,
+         p.dob,
          p.is_blacklisted, p.blacklist_reason, p.blacklisted_by, p.blacklisted_at,
          p.created_by_owner_id, p.created_at
   from public.persons p
+  cross join lateral (
+    select p.created_by_owner_id = auth.uid()
+           or exists (select 1 from public.stays s
+                      where s.person_id = p.id and s.owner_id = auth.uid()) as known
+  ) k
   where auth.uid() is not null
     and (select public.has_active_plan())
     and p.is_blacklisted
@@ -79,6 +99,8 @@ as $function$
   limit 1;
 $function$;
 
+-- Used to give every owner the full list of reported guests. Current versions no longer
+-- call it; for older ones it now holds only the owner's own guests.
 create or replace function public.list_blacklisted()
 returns setof persons
 language sql
@@ -93,8 +115,10 @@ as $function$
          p.created_by_owner_id, p.created_at
   from public.persons p
   where auth.uid() is not null
-    and (select public.has_active_plan())
     and p.is_blacklisted
+    and (p.created_by_owner_id = auth.uid()
+         or exists (select 1 from public.stays s
+                    where s.person_id = p.id and s.owner_id = auth.uid()))
   order by p.blacklisted_at desc nulls last
   limit 1000;
 $function$;

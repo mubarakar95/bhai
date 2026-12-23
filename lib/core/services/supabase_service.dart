@@ -777,9 +777,23 @@ class SupabaseService {
           _pendingSyncQueue.add(Map<String, dynamic>.from(json));
         }
       }
+      _forgetOtherOwnersReportedGuests();
     } catch (e) {
       debugPrint('Error loading offline cache from disk: $e');
     }
+  }
+
+  /// Earlier versions copied every guest reported by any owner to the phone. Only guests
+  /// this owner added, reported or gave a room to stay here.
+  void _forgetOtherOwnersReportedGuests() {
+    final me = _cachedOwner?.id;
+    if (me == null) return;
+    final myGuestIds = {for (final s in _cachedStays) s.personId};
+    _cachedPersons.removeWhere((p) =>
+        p.isBlacklisted &&
+        p.createdByOwnerId != me &&
+        p.blacklistedBy != me &&
+        !myGuestIds.contains(p.id));
   }
 
   Future<void>? _saveRunning;
@@ -2496,7 +2510,14 @@ class SupabaseService {
     }
   }
 
-  Future<Person?> checkIfBlacklisted({String? aadhaar, String? mobile}) async {
+  /// The reported guest with this Aadhaar or mobile number, if there is one.
+  /// [onNotChecked] is called when the reports of other owners could not be looked at,
+  /// so that no warning is not mistaken for a good sign.
+  Future<Person?> checkIfBlacklisted({
+    String? aadhaar,
+    String? mobile,
+    VoidCallback? onNotChecked,
+  }) async {
     final cleanAadhaar = aadhaar?.trim() ?? '';
     final cleanMobile = mobile?.replaceAll(RegExp(r'\D'), '').trim() ?? '';
 
@@ -2537,6 +2558,7 @@ class SupabaseService {
       }
     } catch (e) {
       debugPrint('Notice checking blacklist in Supabase: $e');
+      onNotChecked?.call();
     }
     return null;
   }
@@ -2952,38 +2974,6 @@ class SupabaseService {
     }
   }
 
-  List<Person> getCachedBlacklistedPersons() {
-    return _useMock
-        ? _mockPersons.where((p) => p.isBlacklisted).toList()
-        : _cachedPersons.where((p) => p.isBlacklisted).toList();
-  }
-
-  Future<List<Person>> fetchAllBlacklistedPersons() async {
-    if (_useMock) {
-      return getCachedBlacklistedPersons();
-    }
-    if (!isOnlineStorageAllowed) return getCachedBlacklistedPersons();
-    try {
-      final res = await Supabase.instance.client.rpc('list_blacklisted');
-      final list = (res as List)
-          .map((j) => Person.fromJson(Map<String, dynamic>.from(j as Map)))
-          .toList();
-      for (var p in list) {
-        final idx = _cachedPersons.indexWhere((cp) => cp.id == p.id);
-        if (idx == -1) {
-          _cachedPersons.add(p);
-        } else {
-          _cachedPersons[idx] = p;
-        }
-      }
-      await _saveOfflineDataToDisk();
-      return list;
-    } catch (e) {
-      debugPrint('Error fetching blacklisted persons: $e');
-      return getCachedBlacklistedPersons();
-    }
-  }
-
   Future<void> deletePerson(String personId) async {
     Person? person = getCachedPersonById(personId);
     if (person == null) {
@@ -3283,24 +3273,6 @@ class SupabaseService {
 
   // --- Stays / Bookings API ---
 
-  Future<void> _syncBlacklistedIntoCache() async {
-    if (!isOnlineStorageAllowed) return;
-    try {
-      final bRes = await Supabase.instance.client.rpc('list_blacklisted');
-      for (var bj in (bRes as List)) {
-        final bp = Person.fromJson(Map<String, dynamic>.from(bj as Map));
-        final idx = _cachedPersons.indexWhere((cp) => cp.id == bp.id);
-        if (idx == -1) {
-          _cachedPersons.add(bp);
-        } else {
-          _cachedPersons[idx] = bp;
-        }
-      }
-    } catch (e) {
-      debugPrint('Notice syncing blacklist: $e');
-    }
-  }
-
   /// Loads the whole payment ledger visible to this owner in one paginated pass.
   ///
   /// Dashboard balances are computed from the local payment cache, which used to be
@@ -3480,8 +3452,6 @@ class SupabaseService {
           return s;
         }).toList();
 
-        // Also fetch all blacklisted persons so they are available in memory/offline
-        await _syncBlacklistedIntoCache();
         await _syncAllPayments();
 
         // Changes still waiting to upload win over the server copy.
@@ -3529,8 +3499,6 @@ class SupabaseService {
           return s;
         }).toList();
 
-        // Also sync blacklisted persons + the full payment ledger
-        await _syncBlacklistedIntoCache();
         await _syncAllPayments();
 
         // Changes still waiting to upload win over the server copy.

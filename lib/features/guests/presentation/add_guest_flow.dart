@@ -576,6 +576,20 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
     setState(() => _currentStep = 1);
   }
 
+  void _tellFraudNotChecked() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          tr('No internet, so we could not check if other owners reported this guest.'),
+          style: const TextStyle(fontSize: 16),
+        ),
+        backgroundColor: AppColors.alertRed,
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
+
   // --- Step 1 -> Step 2 ---
   Future<void> _proceedToAllocationStep() async {
     if (_isNewPerson) {
@@ -603,6 +617,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         : await db.checkIfBlacklisted(
             aadhaar: _aadhaarController.text.trim(),
             mobile: _mobileController.text.trim(),
+            onNotChecked: _tellFraudNotChecked,
           );
 
     if (blacklistMatch != null && blacklistMatch.isBlacklisted) {

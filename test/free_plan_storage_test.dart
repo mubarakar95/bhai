@@ -148,7 +148,7 @@ void main() {
   test('a free owner is not shown other owners\' records', () async {
     expect(await db.searchGuestByAadhaar('5555'), isNull);
     expect(await db.checkIfBlacklisted(aadhaar: '5555'), isNull);
-    expect(await db.fetchAllBlacklistedPersons(), isEmpty);
+    expect(await db.checkIfBlacklisted(mobile: '9111111111'), isNull);
     expect((await db.getActiveStayForPerson('g1'))?.propertyName, 'House A');
     expect(requests, isEmpty);
   });
