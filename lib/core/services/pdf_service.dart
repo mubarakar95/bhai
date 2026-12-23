@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart' show DateTimeRange, debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import '../models/cash_to_receive.dart';
 import '../models/models.dart';
 
 class PdfService {
@@ -29,24 +31,7 @@ class PdfService {
     final fontBody = pw.Font.helvetica();
     final fontBodyBold = pw.Font.helveticaBold();
 
-    // Load Bhai App logo from asset or parameter
-    Uint8List? loadedLogoBytes = logoImageBytes;
-    if (loadedLogoBytes == null) {
-      try {
-        final byteData = await rootBundle.load('assets/logo.png');
-        loadedLogoBytes = byteData.buffer.asUint8List();
-      } catch (e) {
-        // Fallback to direct file read if running in tests or if bundle lookup fails
-        try {
-          final logoFile = File('assets/logo.png');
-          if (await logoFile.exists()) {
-            loadedLogoBytes = await logoFile.readAsBytes();
-          }
-        } catch (_) {}
-      }
-    }
-    final pw.MemoryImage? logoImage =
-        loadedLogoBytes != null ? pw.MemoryImage(loadedLogoBytes) : null;
+    final pw.MemoryImage? logoImage = await _loadLogo(logoImageBytes);
 
     // Fetch images in parallel before rendering the PDF pages to avoid blocking.
     final Map<String, Uint8List> guestPhotos = {};
@@ -78,29 +63,7 @@ class PdfService {
 
     pdf.addPage(
       pw.MultiPage(
-        pageTheme: pw.PageTheme(
-          pageFormat: PdfPageFormat.a4,
-          margin: const pw.EdgeInsets.symmetric(horizontal: 28, vertical: 28),
-          buildBackground: (pw.Context context) {
-            if (!isFreeTier) return pw.SizedBox();
-            return pw.FullPage(
-              ignoreMargins: true,
-              child: pw.Center(
-                child: pw.Transform.rotate(
-                  angle: -math.pi / 4,
-                  child: pw.Text(
-                    'Bhai App',
-                    style: pw.TextStyle(
-                      font: fontTitle,
-                      fontSize: 88,
-                      color: PdfColor.fromHex('#E2E8F0'),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
+        pageTheme: _pageTheme(isFreeTier: isFreeTier, watermarkFont: fontTitle),
         header: (pw.Context context) {
           // On pages after page 1, show a compact running header (height ~20pt)
           if (context.pageNumber > 1) {
@@ -547,21 +510,355 @@ class PdfService {
   }
 
   pw.Widget _buildStatItem(
-      String label, String value, pw.Font fontValue, pw.Font fontLabel) {
+      String label, String value, pw.Font fontValue, pw.Font fontLabel,
+      {double scale = 1}) {
     return pw.Column(
       children: [
         pw.Text(
           value,
           style: pw.TextStyle(
-              font: fontValue, fontSize: 13, color: PdfColor.fromHex('#1F2A44')),
+              font: fontValue, fontSize: 13 * scale, color: PdfColor.fromHex('#1F2A44')),
         ),
         pw.Text(
           label,
           style: pw.TextStyle(
-              font: fontLabel, fontSize: 8, color: PdfColor.fromHex('#2B2B2E')),
+              font: fontLabel, fontSize: 8 * scale, color: PdfColor.fromHex('#2B2B2E')),
         ),
       ],
     );
   }
-}
 
+  /// Bhai App logo from the given bytes, else the bundled asset.
+  Future<pw.MemoryImage?> _loadLogo([Uint8List? bytes]) async {
+    if (bytes == null) {
+      try {
+        final byteData = await rootBundle.load('assets/logo.png');
+        bytes = byteData.buffer.asUint8List();
+      } catch (e) {
+        // Fallback to direct file read if running in tests or if bundle lookup fails
+        try {
+          final logoFile = File('assets/logo.png');
+          if (await logoFile.exists()) {
+            bytes = await logoFile.readAsBytes();
+          }
+        } catch (_) {}
+      }
+    }
+    return bytes != null ? pw.MemoryImage(bytes) : null;
+  }
+
+  /// A4 page, with the diagonal Bhai App watermark on the free tier.
+  pw.PageTheme _pageTheme({
+    required bool isFreeTier,
+    required pw.Font watermarkFont,
+  }) {
+    return pw.PageTheme(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+      buildBackground: (pw.Context context) {
+        if (!isFreeTier) return pw.SizedBox();
+        return pw.FullPage(
+          ignoreMargins: true,
+          child: pw.Center(
+            child: pw.Transform.rotate(
+              angle: -math.pi / 4,
+              child: pw.Text(
+                'Bhai App',
+                style: pw.TextStyle(
+                  font: watermarkFont,
+                  fontSize: 88,
+                  color: PdfColor.fromHex('#E2E8F0'),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// "Cash to Receive": everyone whose payment is pending and how much they owe.
+  /// Guests staying now and guests who checked out unpaid are listed separately,
+  /// so the first subtotal matches the dashboard's TO RECEIVE card.
+  Future<Uint8List> generateCashToReceiveReport({
+    required List<CashToReceiveEntry> entries,
+    String? businessName,
+    String? businessAddress,
+    bool isFreeTier = false,
+    Uint8List? logoImageBytes,
+  }) async {
+    final pdf = pw.Document();
+    final font = pw.Font.helvetica();
+    final fontBold = pw.Font.helveticaBold();
+    final navy = PdfColor.fromHex('#1F2A44');
+    final grey = PdfColor.fromHex('#64748B');
+    final line = PdfColor.fromHex('#D8D5CE');
+    final logoImage = await _loadLogo(logoImageBytes);
+    final now = DateTime.now();
+
+    // The built-in PDF fonts only cover Latin letters, so names typed in Hindi etc.
+    // are drawn by the phone's own text engine and placed in the PDF as images.
+    final drawnText = <String, pw.MemoryImage>{};
+    for (final text in {
+      ?businessName,
+      ?businessAddress,
+      for (final e in entries) ...[e.guestName, e.propertyName],
+    }) {
+      if (text.runes.any((c) => c > 0xFF)) {
+        drawnText[text] = await _drawText(text);
+      }
+    }
+    pw.Widget label(String text, pw.TextStyle style, {pw.TextAlign? align}) {
+      final image = drawnText[text];
+      if (image == null) return pw.Text(text, style: style, textAlign: align);
+      return pw.Image(image, height: style.fontSize! * 1.5);
+    }
+
+    final current = entries.where((e) => !e.isCheckedOut).toList();
+    final checkedOut = entries.where((e) => e.isCheckedOut).toList();
+    double sum(List<CashToReceiveEntry> list) =>
+        list.fold(0.0, (total, e) => total + e.pending);
+
+    List<pw.Widget> section(String title, List<CashToReceiveEntry> list) {
+      if (list.isEmpty) return const [];
+      return [
+        pw.SizedBox(height: 14),
+        pw.Text(
+          '$title (${list.length})',
+          style: pw.TextStyle(font: fontBold, fontSize: 13, color: navy),
+        ),
+        pw.SizedBox(height: 6),
+        pw.TableHelper.fromTextArray(
+          headers: const [
+            '#',
+            'Guest',
+            'Room',
+            'Stay',
+            'Rent (Rs.)',
+            'Paid (Rs.)',
+            'To receive (Rs.)',
+          ],
+          data: [
+            for (var i = 0; i < list.length; i++)
+              [
+                '${i + 1}',
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    label(list[i].guestName,
+                        pw.TextStyle(font: fontBold, fontSize: 11.5)),
+                    if (list[i].mobileNo.isNotEmpty)
+                      pw.Text(list[i].mobileNo,
+                          style: pw.TextStyle(font: font, fontSize: 11)),
+                  ],
+                ),
+                pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    if (list[i].roomNumber.isNotEmpty)
+                      pw.Text('Room ${list[i].roomNumber}',
+                          style: pw.TextStyle(font: fontBold, fontSize: 10.5)),
+                    if (list[i].propertyName.isNotEmpty)
+                      label(list[i].propertyName,
+                          pw.TextStyle(font: font, fontSize: 10)),
+                  ],
+                ),
+                _stayPeriod(list[i]),
+                _amount(list[i].totalDue),
+                _amount(list[i].totalPaid),
+                pw.Text(_amount(list[i].pending),
+                    style: pw.TextStyle(font: fontBold, fontSize: 11.5)),
+              ],
+          ],
+          border: pw.TableBorder(
+            horizontalInside: pw.BorderSide(color: line, width: 0.6),
+            bottom: pw.BorderSide(color: line, width: 0.6),
+          ),
+          headerStyle:
+              pw.TextStyle(font: fontBold, fontSize: 10, color: PdfColors.white),
+          headerDecoration: pw.BoxDecoration(color: navy),
+          cellStyle: pw.TextStyle(font: font, fontSize: 10),
+          cellPadding:
+              const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+          headerAlignment: pw.Alignment.centerLeft,
+          cellAlignment: pw.Alignment.centerLeft,
+          cellAlignments: const {
+            4: pw.Alignment.centerRight,
+            5: pw.Alignment.centerRight,
+            6: pw.Alignment.centerRight,
+          },
+          columnWidths: const {
+            0: pw.FixedColumnWidth(28),
+            1: pw.FlexColumnWidth(1.4),
+            2: pw.FlexColumnWidth(1),
+            3: pw.FixedColumnWidth(84),
+            4: pw.FixedColumnWidth(68),
+            5: pw.FixedColumnWidth(68),
+            6: pw.FixedColumnWidth(96),
+          },
+        ),
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          alignment: pw.Alignment.centerRight,
+          child: pw.Text(
+            'Subtotal: ${_rupees(sum(list))}',
+            style: pw.TextStyle(font: fontBold, fontSize: 12, color: navy),
+          ),
+        ),
+      ];
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        maxPages: 200,
+        pageTheme: _pageTheme(isFreeTier: isFreeTier, watermarkFont: fontBold),
+        footer: (context) => pw.Container(
+          margin: const pw.EdgeInsets.only(top: 8),
+          padding: const pw.EdgeInsets.only(top: 4),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(top: pw.BorderSide(color: line, width: 1)),
+          ),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(
+                'Generated via Bhai App | Cash to Receive',
+                style: pw.TextStyle(font: font, fontSize: 8, color: grey),
+              ),
+              pw.Text(
+                'Page ${context.pageNumber} of ${context.pagesCount}',
+                style: pw.TextStyle(font: font, fontSize: 8, color: grey),
+              ),
+            ],
+          ),
+        ),
+        build: (context) => [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              if (logoImage != null) ...[
+                pw.Image(logoImage, width: 34, height: 34),
+                pw.SizedBox(width: 10),
+              ],
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'CASH TO RECEIVE',
+                      style: pw.TextStyle(
+                          font: fontBold, fontSize: 20, color: navy),
+                    ),
+                    pw.Text(
+                      'Guests with pending payments as of ${DateFormat('dd-MMM-yyyy hh:mm a').format(now)}',
+                      style: pw.TextStyle(font: font, fontSize: 10.5, color: grey),
+                    ),
+                  ],
+                ),
+              ),
+              pw.SizedBox(width: 12),
+              pw.ConstrainedBox(
+                constraints: const pw.BoxConstraints(maxWidth: 190),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.end,
+                  children: [
+                    if (businessName != null && businessName.isNotEmpty)
+                      label(
+                        businessName,
+                        pw.TextStyle(font: fontBold, fontSize: 12, color: navy),
+                        align: pw.TextAlign.right,
+                      ),
+                    if (businessAddress != null && businessAddress.isNotEmpty)
+                      label(
+                        businessAddress,
+                        pw.TextStyle(font: font, fontSize: 10),
+                        align: pw.TextAlign.right,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 6),
+          pw.Divider(thickness: 1.5, color: navy),
+          pw.SizedBox(height: 6),
+          pw.Container(
+            padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: line),
+              color: PdfColor.fromHex('#F3F5F4'),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+            ),
+            child: pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+              children: [
+                _buildStatItem(
+                    'Total to receive', _rupees(sum(entries)), fontBold, font,
+                    scale: 1.35),
+                _buildStatItem(
+                    'Staying now', _rupees(sum(current)), fontBold, font,
+                    scale: 1.35),
+                _buildStatItem('Checked out, unpaid', _rupees(sum(checkedOut)),
+                    fontBold, font,
+                    scale: 1.35),
+              ],
+            ),
+          ),
+          if (entries.isEmpty)
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 24),
+              child: pw.Center(
+                child: pw.Text(
+                  'No pending payments.',
+                  style: pw.TextStyle(font: font, fontSize: 11, color: grey),
+                ),
+              ),
+            ),
+          ...section('STAYING NOW', current),
+          ...section('CHECKED OUT, UNPAID', checkedOut),
+        ],
+      ),
+    );
+
+    return pdf.save();
+  }
+
+  /// Draws one line of text with the device fonts (any script) as a sharp PNG.
+  Future<pw.MemoryImage> _drawText(String text) async {
+    const fontSize = 48.0;
+    final builder = ui.ParagraphBuilder(
+      ui.ParagraphStyle(maxLines: 1, fontSize: fontSize),
+    )
+      ..pushStyle(ui.TextStyle(color: const ui.Color(0xFF000000), fontSize: fontSize))
+      ..addText(text);
+    final paragraph = builder.build()
+      ..layout(const ui.ParagraphConstraints(width: 4000));
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawParagraph(paragraph, ui.Offset.zero);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(
+      math.max(1, paragraph.longestLine.ceil()),
+      math.max(1, paragraph.height.ceil()),
+    );
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    picture.dispose();
+    paragraph.dispose();
+    return pw.MemoryImage(png!.buffer.asUint8List());
+  }
+
+  String _stayPeriod(CashToReceiveEntry e) {
+    final fmt = DateFormat('dd-MMM-yyyy');
+    final from = fmt.format(e.checkInDate.toLocal());
+    if (!e.isCheckedOut || e.checkOutDate == null) return 'From\n$from';
+    return '$from to\n${fmt.format(e.checkOutDate!.toLocal())}';
+  }
+
+  /// "Rs." because the PDF's built-in Helvetica has no rupee sign.
+  String _rupees(double v) => 'Rs. ${_amount(v)}';
+
+  String _amount(double v) {
+    final whole = v == v.roundToDouble();
+    return NumberFormat(whole ? '#,##,##0' : '#,##,##0.00', 'en_IN').format(v);
+  }
+}
