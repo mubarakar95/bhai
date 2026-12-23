@@ -1,3 +1,5 @@
+import '../l10n/app_language.dart';
+
 /// Helper functions for validating, identifying, and formatting phone numbers.
 class PhoneHelper {
   PhoneHelper._();
@@ -58,28 +60,28 @@ class PhoneHelper {
   /// Returns null if valid, or an error description string if invalid.
   static String? validateMobileNumber(String? phone) {
     if (phone == null || phone.trim().isEmpty) {
-      return 'Mobile number is required';
+      return tr('Mobile number is required');
     }
 
     final digits = phone.trim().replaceAll(RegExp(r'\D'), '');
     if (digits.length != 10 &&
         !(digits.length == 12 && digits.startsWith('91')) &&
         !(digits.length == 11 && digits.startsWith('0'))) {
-      return 'Must be a 10-digit mobile number';
+      return tr('Must be a 10-digit mobile number');
     }
 
     final tenDigit = cleanPhoneNumber(phone.trim());
 
     if (tenDigit.length != 10) {
-      return 'Must be a 10-digit mobile number';
+      return tr('Must be a 10-digit mobile number');
     }
 
     if (!RegExp(r'^[6-9]').hasMatch(tenDigit)) {
-      return 'Mobile number must start with 6, 7, 8, or 9';
+      return tr('Mobile number must start with 6, 7, 8, or 9');
     }
 
     if (isPlaceholderPhoneNumber(tenDigit)) {
-      return 'Please enter your actual active personal mobile number';
+      return tr('Please enter your actual active personal mobile number');
     }
 
     return null;

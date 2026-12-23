@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/colors.dart';
+import '../l10n/app_language.dart';
 
 class AppConfig {
   static const String appVersion = '1.2.0';
@@ -38,9 +39,9 @@ class AppUpdateInfo {
       latestVersion: json['latest_version'] as String? ?? '1.2.0',
       latestBuildNumber: json['latest_build_number'] as int? ?? 3,
       forceUpdate: json['force_update'] as bool? ?? false,
-      title: json['title'] as String? ?? 'App Update Required',
+      title: json['title'] as String? ?? tr('App Update Required'),
       message: json['message'] as String? ??
-          'A new update is available on Google Play Store with critical improvements. Please update to continue using the application.',
+          tr('A new update is available on Google Play Store with critical improvements. Please update to continue using the application.'),
       playStoreUrl: json['play_store_url'] as String? ?? AppConfig.defaultPlayStoreUrl,
     );
   }
@@ -166,7 +167,7 @@ class AppUpdateService {
                   info.title,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textMain,
                   ),
@@ -176,7 +177,7 @@ class AppUpdateService {
                   info.message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 16,
                     color: AppColors.textSecondary,
                     height: 1.4,
                   ),
@@ -191,13 +192,13 @@ class AppUpdateService {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Installed Version',
-                        style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                      Text(
+                        tr('Installed Version'),
+                        style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                       ),
                       Text(
                         'v${AppConfig.appVersion} (${AppConfig.buildNumber})',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -212,13 +213,13 @@ class AppUpdateService {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Required Version',
-                        style: TextStyle(fontSize: 12, color: Color(0xFFB45309), fontWeight: FontWeight.w600),
+                      Text(
+                        tr('Required Version'),
+                        style: TextStyle(fontSize: 14, color: Color(0xFFB45309), fontWeight: FontWeight.w600),
                       ),
                       Text(
                         'v${info.minVersion} (${info.minBuildNumber})',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
                       ),
                     ],
                   ),
@@ -235,9 +236,9 @@ class AppUpdateService {
                       elevation: 0,
                     ),
                     icon: const Icon(Icons.shop_two_rounded, size: 20),
-                    label: const Text(
-                      'Update on Google Play',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                    label: Text(
+                      tr('Update on Google Play'),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                     ),
                     onPressed: () => openPlayStore(info.playStoreUrl),
                   ),

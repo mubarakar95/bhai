@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
 import '../services/supabase_service.dart';
 import '../services/app_update_service.dart';
+import '../l10n/app_language.dart';
 
 final dbService = SupabaseService.instance;
 final dbServiceProvider = Provider<SupabaseService>((ref) => SupabaseService.instance);
@@ -92,14 +93,14 @@ class AuthNotifier extends StateNotifier<AsyncValue<Owner?>> {
         await checkCurrentUser();
         return null;
       }
-      return 'Invalid email or password. Please try again.';
+      return tr('Invalid email or password. Please try again.');
     } catch (e) {
       final msg = e.toString();
       if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
-        return 'Network error: Unable to connect to server. Please check your internet connection.';
+        return tr('Network error: Unable to connect to server. Please check your internet connection.');
       }
       if (e is AuthException) {
-        return e.message;
+        return tr(e.message);
       }
       return msg.replaceAll('Exception: ', '');
     }
@@ -118,14 +119,14 @@ class AuthNotifier extends StateNotifier<AsyncValue<Owner?>> {
         await checkCurrentUser();
         return null;
       }
-      return 'Registration failed. Please check your inputs and try again.';
+      return tr('Registration failed. Please check your inputs and try again.');
     } catch (e) {
       final msg = e.toString();
       if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
-        return 'Network error: Unable to connect to server. Please check your internet connection.';
+        return tr('Network error: Unable to connect to server. Please check your internet connection.');
       }
       if (e is AuthException) {
-        return e.message;
+        return tr(e.message);
       }
       return msg.replaceAll('Exception: ', '');
     }
@@ -153,7 +154,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<Owner?>> {
       state = AsyncValue.error(e, stack);
       final msg = e.toString();
       if (msg.contains('SocketException') || msg.contains('Failed host lookup')) {
-        return 'Network error: Unable to connect to server. Please check your internet connection.';
+        return tr('Network error: Unable to connect to server. Please check your internet connection.');
       }
       return msg.replaceAll('Exception: ', '');
     }

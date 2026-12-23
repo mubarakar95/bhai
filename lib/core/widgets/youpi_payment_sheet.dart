@@ -166,7 +166,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                 Expanded(
                   child: Text(
                     'QR saved to Gallery! In PhonePe:\nTap Scanner (top right) ➔ Gallery icon (bottom) ➔ Pick QR',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],
@@ -252,11 +252,11 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                       children: [
                         Text(
                           'Direct UPI Payment',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                         ),
                         Text(
                           'Instant Bank Verification · Zero Fees',
-                          style: TextStyle(fontSize: 12, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
+                          style: TextStyle(fontSize: 14, color: Color(0xFF16A34A), fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -293,7 +293,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('UPI ID', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                        const Text('UPI ID', style: TextStyle(fontSize: 14, color: Colors.grey)),
                         InkWell(
                           onTap: _copyVpa,
                           borderRadius: BorderRadius.circular(6),
@@ -303,12 +303,12 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                               children: [
                                 const Text(
                                   YouPiPaymentService.defaultPayeeVpa,
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryPill),
+                                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryPill),
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
                                   _isCopied ? Icons.check_rounded : Icons.copy_rounded,
-                                  size: 14,
+                                  size: 17,
                                   color: _isCopied ? Colors.green : AppColors.primaryPill,
                                 ),
                               ],
@@ -337,13 +337,13 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                       const SizedBox(height: 10),
                       Text(
                         _statusMessage,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF166534)),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 6),
                       const Text(
                         'Verified automatically by Xiaomi MI MAX 2 Observer.',
-                        style: TextStyle(fontSize: 11, color: Color(0xFF15803D)),
+                        style: TextStyle(fontSize: 13.5, color: Color(0xFF15803D)),
                       ),
                     ],
                   ),
@@ -357,7 +357,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  child: const Text('Continue', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  child: const Text('Continue', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 ),
               ]
 
@@ -402,7 +402,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                 const Center(
                   child: Text(
                     'Point any phone camera to scan · Or use 1-tap options below',
-                    style: TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 13.5, color: Colors.grey, fontWeight: FontWeight.w500),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -426,7 +426,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                       : const Icon(Icons.photo_library_rounded, size: 20),
                   label: const Text(
                     'Save QR & Open PhonePe',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -440,10 +440,10 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                     side: const BorderSide(color: Color(0xFF5F259F)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  icon: const Icon(Icons.copy_rounded, size: 19),
                   label: const Text(
                     'Copy UPI ID & Open PhonePe',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -461,7 +461,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Open GPay', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        child: const Text('Open GPay', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -475,7 +475,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        child: const Text('Open Paytm', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        child: const Text('Open Paytm', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   ],
@@ -501,7 +501,7 @@ class _YouPiPaymentSheetState extends State<YouPiPaymentSheet> {
                       Expanded(
                         child: Text(
                           _statusMessage,
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Color(0xFF1E3A8A)),
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1E3A8A)),
                         ),
                       ),
                     ],

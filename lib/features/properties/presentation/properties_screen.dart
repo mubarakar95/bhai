@@ -8,6 +8,8 @@ import '../../../core/widgets/subscription_upgrade_dialog.dart';
 import 'add_edit_property_screen.dart';
 import 'property_detail_screen.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 
 class PropertiesScreen extends ConsumerStatefulWidget {
   const PropertiesScreen({Key? key}) : super(key: key);
@@ -31,12 +33,12 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
     final propertiesState = ref.watch(propertiesProvider);
 
     return ReplicaHeaderScaffold(
-      title: 'Property Directory',
+      title: tr('Properties'),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primaryPill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_business_rounded),
-        label: const Text('Add Property', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(tr('Add Property'), style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () {
           final properties = propertiesState.value ?? [];
           final owner = ref.read(authProvider).value;
@@ -83,8 +85,8 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search properties by name, city, address...',
-                    hintStyle: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                    hintText: tr('Search properties'),
+                    hintStyle: const TextStyle(fontSize: 15, color: AppColors.textMuted),
                     prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primaryPill, size: 22),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -95,7 +97,10 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                             },
                           )
                         : null,
+                    filled: false,
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(vertical: 14),
                   ),
@@ -137,9 +142,9 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
-                      child: const Center(
+                      child: Center(
                         child: Text(
-                          'No properties registered yet.\nTap "Add Property" above to create your first listing.',
+                          tr('No properties registered yet.\nTap "Add Property" below to add your first one.'),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -159,9 +164,9 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                           const Icon(Icons.search_off_rounded, size: 36, color: AppColors.textMuted),
                           const SizedBox(height: 10),
                           Text(
-                            'No properties found matching "$_searchQuery"',
+                            tr('No properties found matching "{0}"', [_searchQuery]),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                            style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
                           ),
                           const SizedBox(height: 10),
                           TextButton(
@@ -169,7 +174,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
-                            child: const Text('Clear Search'),
+                            child: Text(tr('Clear Search')),
                           ),
                         ],
                       ),
@@ -198,26 +203,26 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              _buildOverviewItem(
-                                label: 'Properties',
+                              Expanded(child: _buildOverviewItem(
+                                label: tr('Properties'),
                                 value: '${properties.length}',
                                 icon: Icons.business_rounded,
                                 color: AppColors.primaryPill,
-                              ),
+                              )),
                               Container(height: 24, width: 1, color: AppColors.glassBorder),
-                              _buildOverviewItem(
-                                label: 'Total Rooms',
+                              Expanded(child: _buildOverviewItem(
+                                label: tr('Rooms'),
                                 value: '$totalRoomsAll',
                                 icon: Icons.meeting_room_outlined,
                                 color: AppColors.primaryPill,
-                              ),
+                              )),
                               Container(height: 24, width: 1, color: AppColors.glassBorder),
-                              _buildOverviewItem(
-                                label: 'Accommodated',
-                                value: '$totalAccommodatedAll Guests',
+                              Expanded(child: _buildOverviewItem(
+                                label: tr('Staying'),
+                                value: '$totalAccommodatedAll',
                                 icon: Icons.people_alt_outlined,
                                 color: AppColors.verifiedGreen,
-                              ),
+                              )),
                             ],
                           ),
                         ),
@@ -282,21 +287,21 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                                           children: [
                                             Text(
                                               prop.name,
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
                                               '${prop.address}, ${prop.city}, ${prop.state}',
-                                              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                              style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             const SizedBox(height: 2),
                                             Text(
-                                              'Mob: ${prop.contactNo}',
-                                              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                                              tr('Mob: {0}', [prop.contactNo]),
+                                              style: const TextStyle(fontSize: 13.5, color: AppColors.textMuted),
                                             ),
                                             const SizedBox(height: 8),
                                             Wrap(
@@ -314,14 +319,14 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                                                   child: Row(
                                                     mainAxisSize: MainAxisSize.min,
                                                     children: [
-                                                      const Icon(Icons.meeting_room_outlined, size: 13, color: AppColors.primaryPill),
+                                                      const Icon(Icons.meeting_room_outlined, size: 16, color: AppColors.primaryPill),
                                                       const SizedBox(width: 4),
                                                       Text(
-                                                        '$roomsCount ${roomsCount == 1 ? 'Room' : 'Rooms'}',
+                                                        roomsCount == 1 ? tr('1 Room') : tr('{0} Rooms', [roomsCount]),
                                                         style: const TextStyle(
                                                           color: AppColors.primaryPill,
                                                           fontWeight: FontWeight.bold,
-                                                          fontSize: 11,
+                                                          fontSize: 13.5,
                                                         ),
                                                       ),
                                                     ],
@@ -346,24 +351,24 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                                                     children: [
                                                       Icon(
                                                         Icons.people_alt_outlined,
-                                                        size: 13,
+                                                        size: 16,
                                                         color: totalAccommodated > 0
                                                             ? AppColors.verifiedGreen
                                                             : AppColors.textSecondary,
                                                       ),
                                                       const SizedBox(width: 4),
-                                                      Text(
+                                                      Flexible(child: Text(
                                                         totalCapacity > 0
-                                                            ? '$totalAccommodated Accommodated ($totalCapacity Beds)'
-                                                            : '$totalAccommodated Accommodated',
+                                                            ? tr('{0} of {1} beds filled', [totalAccommodated, totalCapacity])
+                                                            : tr('{0} staying', [totalAccommodated]),
                                                         style: TextStyle(
                                                           color: totalAccommodated > 0
                                                               ? AppColors.verifiedGreen
                                                               : AppColors.textSecondary,
                                                           fontWeight: FontWeight.bold,
-                                                          fontSize: 11,
+                                                          fontSize: 13.5,
                                                         ),
-                                                      ),
+                                                      )),
                                                     ],
                                                   ),
                                                 ),
@@ -398,9 +403,9 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                       const Icon(Icons.error_outline_rounded, color: AppColors.alertRed, size: 36),
                       const SizedBox(height: 8),
                       Text(
-                        'Unable to load properties: $e',
+                        tr('Unable to load properties: {0}', [e]),
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.alertRed, fontSize: 13),
+                        style: const TextStyle(color: AppColors.alertRed, fontSize: 15),
                       ),
                       const SizedBox(height: 12),
                       ElevatedButton.icon(
@@ -411,14 +416,14 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                         onPressed: () {
                           ref.read(propertiesProvider.notifier).loadProperties();
                         },
-                        icon: const Icon(Icons.refresh_rounded, size: 16),
-                        label: const Text('Retry'),
+                        icon: const Icon(Icons.refresh_rounded, size: 19),
+                        label: Text(tr('Retry')),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 96), // clears the Add button
             ],
           ),
         ),
@@ -432,34 +437,30 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
     required IconData icon,
     required Color color,
   }) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: color,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: color),
+              const SizedBox(width: 6),
+              Flexible(
+                child: FitText(
+                  value,
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: color),
+                ),
               ),
-            ),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 10,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          FitText(
+            label,
+            alignment: Alignment.center,
+            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/phone_helper.dart';
+import '../../../core/l10n/app_language.dart';
 
 class UpdatePhoneNumberScreen extends ConsumerStatefulWidget {
   const UpdatePhoneNumberScreen({super.key});
@@ -44,8 +45,8 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
         });
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Mobile number updated successfully! Welcome to Bhai App.'),
+          SnackBar(
+            content: Text(tr('Mobile number updated successfully! Welcome to Bhai App.')),
             backgroundColor: AppColors.verifiedGreen,
           ),
         );
@@ -69,7 +70,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final owner = authState.value;
-    final fullName = owner?.fullName.isNotEmpty == true ? owner!.fullName : 'Property Owner';
+    final fullName = owner?.fullName.isNotEmpty == true ? owner!.fullName : tr('Property Owner');
     final email = owner?.email ?? '';
     final currentPlaceholder = owner?.mobileNo ?? '';
 
@@ -97,8 +98,8 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                       }
                     },
               icon: const Icon(Icons.logout_rounded, size: 18, color: AppColors.textSecondary),
-              label: const Text(
-                'Sign Out',
+              label: Text(
+                tr('Sign Out'),
                 style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
               ),
             ),
@@ -158,7 +159,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
 
                     // Title
                     Text(
-                      'Action Required',
+                      tr('Action Required'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: const Color(0xFFD97706),
                             fontWeight: FontWeight.w800,
@@ -168,7 +169,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Update Mobile Number',
+                      tr('Update Mobile Number'),
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                             color: AppColors.textMain,
@@ -179,7 +180,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
 
                     // Explanation
                     Text(
-                      'Welcome $fullName! Your account was migrated from our legacy system with a temporary placeholder number. Please provide your active mobile number to complete your registration and continue.',
+                      tr('Welcome {0}! Your account was migrated from our legacy system with a temporary placeholder number. Please provide your active mobile number to complete your registration and continue.', [fullName]),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: AppColors.textSecondary,
                             height: 1.45,
@@ -201,18 +202,16 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFFD97706)),
+                            const Icon(Icons.info_outline_rounded, size: 19, color: Color(0xFFD97706)),
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
-                                'Temporary placeholder: $currentPlaceholder',
+                                tr('Temporary placeholder: {0}', [currentPlaceholder]),
                                 style: const TextStyle(
                                   color: Color(0xFF92400E),
-                                  fontSize: 12,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
@@ -257,7 +256,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                         LengthLimitingTextInputFormatter(10),
                       ],
                       decoration: InputDecoration(
-                        labelText: 'Your 10-Digit Mobile Number',
+                        labelText: tr('Your mobile number'),
                         hintText: '9876543210',
                         prefixIcon: Padding(
                           padding: const EdgeInsets.only(left: 14, right: 8),
@@ -271,7 +270,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.textMain,
-                                  fontSize: 15,
+                                  fontSize: 17,
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -301,9 +300,9 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                     const SizedBox(height: 24),
 
                     // Primary Submit Button
-                    SizedBox(
-                      height: 50,
-                      child: ElevatedButton(
+                    ConstrainedBox(
+constraints: const BoxConstraints(minHeight: 56),
+child: ElevatedButton(
                         onPressed: _isLoading ? null : () => _submit(fullName),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
@@ -319,10 +318,11 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                                   strokeWidth: 2.4,
                                 ),
                               )
-                            : const Text(
-                                'Save & Continue',
+                            : Text(
+                                tr('Save & Continue'),
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                 ),
@@ -335,10 +335,10 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                     if (email.isNotEmpty)
                       Center(
                         child: Text(
-                          'Signed in as $email',
+                          tr('Signed in as {0}', [email]),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: AppColors.textMuted,
-                                fontSize: 12,
+                                fontSize: 14,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

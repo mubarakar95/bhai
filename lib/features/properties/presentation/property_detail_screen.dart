@@ -12,6 +12,8 @@ import 'room_occupants_screen.dart';
 import 'property_occupants_screen.dart';
 import '../../guests/presentation/add_guest_flow.dart';
 import '../../guests/presentation/select_previous_guest_sheet.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/utils/try_save.dart';
 
 class PropertyDetailScreen extends ConsumerStatefulWidget {
@@ -89,8 +91,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  roomToEdit == null ? 'ADD ROOM / UNIT' : 'EDIT ROOM / UNIT',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  roomToEdit == null ? tr('Add room') : tr('Edit room'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                 ),
               ),
             ],
@@ -104,37 +106,38 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 children: [
                   TextFormField(
                     controller: _roomNoController,
-                    decoration: const InputDecoration(
-                      labelText: 'Room Number / Name (e.g. 101, Hall A, Flat 3) *',
+                    decoration: InputDecoration(
+                      labelText: tr('Room number or name *'),
                       prefixIcon: Icon(Icons.tag_rounded),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: _roomCapacityController,
-                    decoration: const InputDecoration(
-                      labelText: 'Capacity (No. of Beds) *',
+                    decoration: InputDecoration(
+                      labelText: tr('Capacity (No. of Beds) *'),
                       prefixIcon: Icon(Icons.single_bed_rounded),
                     ),
                     keyboardType: TextInputType.number,
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Required';
-                      if (int.tryParse(v.trim()) == null || int.parse(v.trim()) <= 0) return 'Must be > 0';
+                      if (v == null || v.trim().isEmpty) return tr('Required');
+                      if (int.tryParse(v.trim()) == null || int.parse(v.trim()) <= 0) return tr('Must be > 0');
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: _selectedRateMode,
-                    decoration: const InputDecoration(
-                      labelText: 'Rent Calculation Type',
+                    decoration: InputDecoration(
+                      labelText: tr('Rent Calculation Type'),
                       prefixIcon: Icon(Icons.currency_rupee_rounded),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'monthly', child: Text('Monthly Rate (₹/month)')),
-                      DropdownMenuItem(value: 'daily', child: Text('Daily Rate (₹/day)')),
-                      DropdownMenuItem(value: 'hourly', child: Text('Hourly Rate (₹/hour)')),
+                    items: [
+                      DropdownMenuItem(value: 'monthly', child: FitText(tr('Monthly rent'))),
+                      DropdownMenuItem(value: 'daily', child: FitText(tr('Daily rent'))),
+                      DropdownMenuItem(value: 'hourly', child: FitText(tr('Hourly rent'))),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -149,10 +152,10 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     controller: _roomSingleRateController,
                     decoration: InputDecoration(
                       labelText: _selectedRateMode == 'monthly'
-                          ? 'Agreed Monthly Rent (₹) *'
+                          ? tr('Agreed Monthly Rent (₹) *')
                           : _selectedRateMode == 'daily'
-                              ? 'Daily Tariff Rate (₹) *'
-                              : 'Hourly Tariff Rate (₹) *',
+                              ? tr('Daily Tariff Rate (₹) *')
+                              : tr('Hourly Tariff Rate (₹) *'),
                       prefixIcon: const Icon(Icons.payments_outlined),
                     ),
                     keyboardType: TextInputType.number,
@@ -163,60 +166,52 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       }
                     },
                     validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'Required';
+                      if (v == null || v.trim().isEmpty) return tr('Required');
                       if (double.tryParse(v.trim()) == null || double.parse(v.trim()) < 0) {
-                        return 'Must be valid positive amount';
+                        return tr('Must be valid positive amount');
                       }
                       return null;
                     },
                   ),
                   if (_selectedRateMode == 'monthly') ...[
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _roomMinDaysController,
-                            decoration: const InputDecoration(
-                              labelText: 'Min Stay Days',
-                              helperText: 'Default 15',
-                              prefixIcon: Icon(Icons.calendar_today_rounded),
-                            ),
-                            keyboardType: TextInputType.number,
-                            validator: (v) {
-                              if (v != null && v.trim().isNotEmpty) {
-                                final d = int.tryParse(v.trim());
-                                if (d == null || d < 0 || d > 30) {
-                                  return '0 - 30 days';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextFormField(
-                            controller: _roomMinChargeController,
-                            decoration: const InputDecoration(
-                              labelText: 'Min Charge (₹)',
-                              helperText: 'Default: half rent',
-                              prefixIcon: Icon(Icons.shield_outlined),
-                            ),
-                            keyboardType: TextInputType.number,
-                            onChanged: (_) => minChargeEdited = true,
-                            validator: (v) {
-                              if (v != null && v.trim().isNotEmpty) {
-                                final c = double.tryParse(v.trim());
-                                if (c == null || c < 0) {
-                                  return 'Valid amount';
-                                }
-                              }
-                              return null;
-                            },
-                          ),
-                        ),
-                      ],
+                    TextFormField(
+                      controller: _roomMinDaysController,
+                      decoration: InputDecoration(
+                        labelText: tr('Fewest days to stay'),
+                        helperText: tr('Default 15'),
+                        prefixIcon: Icon(Icons.calendar_today_rounded),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) {
+                        if (v != null && v.trim().isNotEmpty) {
+                          final d = int.tryParse(v.trim());
+                          if (d == null || d < 0 || d > 30) {
+                            return tr('0 - 30 days');
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _roomMinChargeController,
+                      decoration: InputDecoration(
+                        labelText: tr('Lowest charge (₹)'),
+                        helperText: tr('Default: half rent'),
+                        prefixIcon: Icon(Icons.shield_outlined),
+                      ),
+                      keyboardType: TextInputType.number,
+                      onChanged: (_) => minChargeEdited = true,
+                      validator: (v) {
+                        if (v != null && v.trim().isNotEmpty) {
+                          final c = double.tryParse(v.trim());
+                          if (c == null || c < 0) {
+                            return tr('Valid amount');
+                          }
+                        }
+                        return null;
+                      },
                     ),
                   ],
                 ],
@@ -226,7 +221,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('CANCEL'),
+              child: Text(tr('Cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -283,7 +278,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           if (mounted) {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Room registered successfully under property.')),
+                              SnackBar(content: Text(tr('Room registered successfully under property.'))),
                             );
                             _roomNoController.clear();
                             _roomCapacityController.clear();
@@ -313,7 +308,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           if (mounted) {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Room "${updatedRoom.roomNumber}" updated successfully.')),
+                              SnackBar(content: Text(tr('Room "{0}" updated successfully.', [updatedRoom.roomNumber]))),
                             );
                             _roomNoController.clear();
                             _roomCapacityController.clear();
@@ -326,7 +321,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         setDialogState(() => isSavingRoom = false);
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error saving room: $e'), backgroundColor: AppColors.alertRed),
+                            SnackBar(content: Text(tr('Error saving room: {0}', [e])), backgroundColor: AppColors.alertRed),
                           );
                         }
                       }
@@ -337,7 +332,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       height: 18,
                       child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                     )
-                  : Text(roomToEdit == null ? 'SAVE ROOM' : 'UPDATE ROOM'),
+                  : Text(roomToEdit == null ? tr('Save room') : tr('Save changes')),
             ),
           ],
         ),
@@ -354,15 +349,15 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
-              Text('Cannot Delete Property', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(child: Text(tr('Cannot Delete Property'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Text(
-            'Cannot delete "${prop.name}" because it currently has ${activeStays.length} active checked-in guest(s).\n\nPlease check out or reassign all guests before deleting this property.',
-            style: const TextStyle(fontSize: 14),
+            tr('Cannot delete "{0}" because it currently has {1} active checked-in guest(s).\n\nPlease check out or reassign all guests before deleting this property.', [prop.name, activeStays.length]),
+            style: const TextStyle(fontSize: 16),
           ),
           actions: [
             ElevatedButton(
@@ -371,7 +366,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK'),
+              child: Text(tr('OK')),
             ),
           ],
         ),
@@ -384,20 +379,20 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Property?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text(tr('Delete Property?'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${prop.name}"?\n\nThis will remove all associated rooms and past check-in records under this property. This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          tr('Are you sure you want to delete "{0}"?\n\nThis will remove all associated rooms and past check-in records under this property. This action cannot be undone.', [prop.name]),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -414,12 +409,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               if (!deleted) return;
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Property "${prop.name}" deleted successfully.')),
+                  SnackBar(content: Text(tr('Property "{0}" deleted successfully.', [prop.name]))),
                 );
                 Navigator.pop(context); // Go back to property list
               }
             },
-            child: const Text('DELETE PROPERTY', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Delete property'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -433,15 +428,15 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
-              Text('Cannot Delete Room', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Expanded(child: Text(tr('Cannot Delete Room'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
             ],
           ),
           content: Text(
-            'Cannot delete "${room.roomNumber}" because it currently has ${room.currentOccupancy} active occupant(s).\n\nPlease check out or reassign all guests before deleting this room.',
-            style: const TextStyle(fontSize: 14),
+            tr('Cannot delete "{0}" because it currently has {1} active occupant(s).\n\nPlease check out or reassign all guests before deleting this room.', [room.roomNumber, room.currentOccupancy]),
+            style: const TextStyle(fontSize: 16),
           ),
           actions: [
             ElevatedButton(
@@ -450,7 +445,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK'),
+              child: Text(tr('OK')),
             ),
           ],
         ),
@@ -463,20 +458,20 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.delete_outline_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Room?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text(tr('Delete Room?'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${room.roomNumber}"? This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          tr('Are you sure you want to delete "{0}"? This action cannot be undone.', [room.roomNumber]),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -493,11 +488,11 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               if (!deleted) return;
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('"${room.roomNumber}" removed.')),
+                  SnackBar(content: Text(tr('"{0}" removed.', [room.roomNumber]))),
                 );
               }
             },
-            child: const Text('DELETE ROOM', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Delete room'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -542,12 +537,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Add Guest to ${property.name}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                          tr('Add Guest to {0}', [property.name]),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
                         ),
                         Text(
-                          '${property.city} • Quick check-in or new KYC',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                          tr('{0} • Quick check-in or new KYC', [property.city]),
+                          style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -604,18 +599,18 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         child: const Icon(Icons.history_rounded, color: AppColors.verifiedGreen, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Select Previous / Checked-Out Guest',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              tr('Select Previous / Checked-Out Guest'),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
-                              'Fast check-in using saved KYC, Aadhaar & photo from past stays.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              tr('Fast check-in using saved KYC, Aadhaar & photo from past stays.'),
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -659,18 +654,18 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         child: const Icon(Icons.badge_rounded, color: AppColors.primaryPill, size: 24),
                       ),
                       const SizedBox(width: 14),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Register New Guest',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              tr('Register New Guest'),
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                             ),
                             SizedBox(height: 3),
                             Text(
-                              'Verify 12-digit UID Aadhaar and complete KYC documentation.',
-                              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                              tr('Verify 12-digit UID Aadhaar and complete KYC documentation.'),
+                              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                             ),
                           ],
                         ),
@@ -710,7 +705,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           ),
           child: IconButton(
             icon: const Icon(Icons.people_alt_rounded, color: AppColors.verifiedGreen, size: 20),
-            tooltip: 'View All Property Occupants',
+            tooltip: tr('See all guests'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             onPressed: () {
@@ -731,7 +726,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           ),
           child: IconButton(
             icon: const Icon(Icons.edit_rounded, color: AppColors.primaryPill, size: 20),
-            tooltip: 'Edit Property Details',
+            tooltip: tr('Edit Property Details'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             onPressed: () {
@@ -751,7 +746,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
           ),
           child: IconButton(
             icon: const Icon(Icons.delete_outline_rounded, color: AppColors.alertRed, size: 20),
-            tooltip: 'Delete Property',
+            tooltip: tr('Delete Property'),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             onPressed: () => _confirmDeleteProperty(currentProp),
@@ -762,7 +757,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         backgroundColor: AppColors.primaryPill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_rounded),
-        label: const Text('Add Guest', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(tr('Add Guest'), style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () => _showAddGuestOptions(context, currentProp),
       ),
       body: SingleChildScrollView(
@@ -805,7 +800,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           children: [
                             Text(
                               currentProp.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                             ),
                             const SizedBox(height: 4),
                             Container(
@@ -815,9 +810,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                currentProp.propertyType.toUpperCase(),
+                                trCode(currentProp.propertyType),
                                 style: const TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.textSecondary,
                                 ),
@@ -831,12 +826,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   const Divider(height: 24, color: AppColors.glassBorder),
                   Row(
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 16, color: AppColors.primaryPill),
+                      const Icon(Icons.location_on_rounded, size: 19, color: AppColors.primaryPill),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${currentProp.address}, ${currentProp.city}, ${currentProp.state} - ${currentProp.pincode}',
-                          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
                         ),
                       ),
                     ],
@@ -844,19 +839,19 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.phone_rounded, size: 16, color: AppColors.primaryPill),
+                      const Icon(Icons.phone_rounded, size: 19, color: AppColors.primaryPill),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Contact: ${currentProp.contactNo}',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textMain),
+                          tr('Contact: {0}', [currentProp.contactNo]),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.textMain),
                         ),
                       ),
                       if (currentProp.contactNo.isNotEmpty)
                         IconButton(
                           icon: const Icon(Icons.call_rounded, size: 18, color: AppColors.primaryPill),
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                           onPressed: () => launchUrl(Uri.parse('tel:${currentProp.contactNo}')),
                         ),
                     ],
@@ -884,12 +879,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildSummaryStat('Rooms', '$totalRooms', Icons.meeting_room_outlined),
+                      _buildSummaryStat(tr('Rooms'), '$totalRooms', Icons.meeting_room_outlined),
                       Container(height: 32, width: 1, color: AppColors.glassBorder),
-                      _buildSummaryStat('Capacity', '$totalCapacity beds', Icons.single_bed_rounded),
+                      _buildSummaryStat(tr('Total beds'), '$totalCapacity', Icons.single_bed_rounded),
                       Container(height: 32, width: 1, color: AppColors.glassBorder),
                       _buildSummaryStat(
-                        'Occupants',
+                        tr('Guests'),
                         '$totalOccupancy',
                         Icons.people_alt_rounded,
                         iconColor: AppColors.verifiedGreen,
@@ -903,7 +898,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         },
                       ),
                       Container(height: 32, width: 1, color: AppColors.glassBorder),
-                      _buildSummaryStat('Available', '$availableBeds beds', Icons.check_circle_outline_rounded),
+                      _buildSummaryStat(tr('Available'), '$availableBeds', Icons.check_circle_outline_rounded),
                     ],
                   ),
                 );
@@ -914,12 +909,15 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             const SizedBox(height: 20),
 
             // Rooms Header & Action Buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
-                const Text(
-                  'Registered Rooms',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: AppColors.textMain),
+                Text(
+                  tr('Rooms'),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: AppColors.textMain),
                 ),
                 Wrap(
                   spacing: 8,
@@ -939,8 +937,8 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                           ),
                         );
                       },
-                      icon: const Icon(Icons.people_alt_rounded, size: 16),
-                      label: const Text('All Occupants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      icon: const Icon(Icons.people_alt_rounded, size: 19),
+                      label: Text(tr('See guests'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     ),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
@@ -967,7 +965,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         _showAddOrEditRoomDialog(currentProp.id);
                       },
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Add Room', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      label: Text(tr('Add Room'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                     ),
                   ],
                 ),
@@ -991,15 +989,15 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       children: [
                         Icon(Icons.meeting_room_outlined, size: 48, color: AppColors.textMuted.withOpacity(0.5)),
                         const SizedBox(height: 12),
-                        const Text(
-                          'No rooms registered yet',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        Text(
+                          tr('No rooms registered yet'),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Tap the "+ Add Room" button to register rooms and assign beds for guests.',
+                        Text(
+                          tr('Tap the "+ Add Room" button to register rooms and assign beds for guests.'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                          style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1013,12 +1011,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   itemBuilder: (context, idx) {
                     final room = rooms[idx];
                     final primaryRate = room.rentalType == 'daily'
-                        ? '₹${room.dailyRate.toStringAsFixed(0)}/day'
+                        ? tr('₹{0}/day', [room.dailyRate.toStringAsFixed(0)])
                         : room.rentalType == 'hourly'
-                            ? '₹${room.hourlyRate.toStringAsFixed(0)}/hr'
+                            ? tr('₹{0}/hr', [room.hourlyRate.toStringAsFixed(0)])
                             : (room.minimumDays > 0 && room.minimumCharge > 0
-                                ? '₹${room.monthlyRate.toStringAsFixed(0)}/mo (Min ₹${room.minimumCharge.toStringAsFixed(0)} for ≤${room.minimumDays}d)'
-                                : '₹${room.monthlyRate.toStringAsFixed(0)}/mo');
+                                ? tr('₹{0}/mo (Min ₹{1} for ≤{2}d)', [room.monthlyRate.toStringAsFixed(0), room.minimumCharge.toStringAsFixed(0), room.minimumDays])
+                                : tr('₹{0}/mo', [room.monthlyRate.toStringAsFixed(0)]));
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
@@ -1099,7 +1097,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                                   ),
                                                   child: Icon(
                                                     badgeIcon,
-                                                    size: 9,
+                                                    size: 11,
                                                     color: Colors.white,
                                                   ),
                                                 ),
@@ -1113,24 +1111,24 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                     Expanded(
                                       child: Text(
                                         room.roomNumber,
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                     IconButton(
                                       icon: const Icon(Icons.edit_outlined, size: 19, color: AppColors.primaryPill),
-                                      tooltip: 'Edit Room',
+                                      tooltip: tr('Edit Room'),
                                       padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                                       onPressed: () => _showAddOrEditRoomDialog(currentProp.id, roomToEdit: room),
                                     ),
                                     if (room.currentOccupancy < room.capacity)
                                       IconButton(
                                         icon: const Icon(Icons.person_add_alt_1_rounded, size: 20, color: AppColors.verifiedGreen),
-                                        tooltip: 'Check-in Guest to this room',
+                                        tooltip: tr('Check-in Guest to this room'),
                                         padding: EdgeInsets.zero,
-                                        constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                                         onPressed: () {
                                           Navigator.push(
                                             context,
@@ -1145,48 +1143,40 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                                       ),
                                     IconButton(
                                       icon: const Icon(Icons.delete_outline_rounded, size: 19, color: AppColors.alertRed),
-                                      tooltip: 'Delete Room',
+                                      tooltip: tr('Delete Room'),
                                       padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                                       onPressed: () => _confirmDeleteRoom(currentProp.id, room),
                                     ),
                                   ],
                                 ),
                                 const Divider(height: 18, color: AppColors.glassBorder),
+                                Text(
+                                  tr('Capacity: {0} beds • {1}', [room.capacity, primaryRate]),
+                                  style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                                ),
+                                const SizedBox(height: 8),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        'Capacity: ${room.capacity} beds • $primaryRate',
-                                        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.primaryPill.withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Text(
-                                            '${room.currentOccupancy}/${room.capacity} Occ',
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 12,
-                                              color: AppColors.primaryPill,
-                                            ),
+                                    Flexible(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryPill.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          tr('{0} of {1} filled', [room.currentOccupancy, room.capacity]),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: AppColors.primaryPill,
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
-                                        const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
-                                      ],
+                                      ),
                                     ),
+                                    const SizedBox(width: 4),
+                                    const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textSecondary),
                                   ],
                                 ),
                               ],
@@ -1199,7 +1189,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) => Center(child: Text('Error loading rooms: $e')),
+              error: (e, s) => Center(child: Text(tr('Error loading rooms: {0}', [e]))),
             ),
           ],
         ),
@@ -1220,24 +1210,27 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textMain),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.textMain),
         ),
-        Text(
+        FitText(
           label,
-          style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+          alignment: Alignment.center,
+          style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
         ),
       ],
     );
     if (onTap != null) {
-      return InkWell(
+      return Expanded(child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           child: content,
         ),
-      );
+      ));
     }
-    return content;
+    return Expanded(
+      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: content),
+    );
   }
 }

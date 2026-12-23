@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../constants/colors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
+import '../l10n/app_language.dart';
 
 class ReplicaHeaderScaffold extends ConsumerStatefulWidget {
   final String title;
@@ -104,21 +105,21 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                 const Icon(Icons.notifications_active_rounded, color: AppColors.primaryPill),
                 const SizedBox(width: 8),
                 Text(
-                  'Pending Alerts & Active Stays',
+                  tr('Guests staying now'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 Text(
-                  '${activeStays.length} Active',
+                  '${activeStays.length}',
                   style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPill),
                 ),
               ],
             ),
             const SizedBox(height: 12),
             if (activeStays.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('No active guest stays or pending payment alerts.', textAlign: TextAlign.center),
+                child: Text(tr('No guests are staying now.'), textAlign: TextAlign.center),
               )
             else
               ConstrainedBox(
@@ -129,8 +130,8 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
                     final stay = activeStays[index];
-                    final guestName = stay.person?.name ?? 'Guest #${stay.personId.substring(0, 4)}';
-                    final roomNo = stay.room?.roomNumber ?? 'Room';
+                    final guestName = stay.person?.name ?? tr('Guest #{0}', [stay.personId.substring(0, 4)]);
+                    final roomNo = stay.room?.roomNumber ?? tr('Room');
                     return ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const CircleAvatar(
@@ -138,14 +139,14 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                         child: Icon(Icons.person_outline, color: Colors.white, size: 20),
                       ),
                       title: Text(guestName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      subtitle: Text('Room: $roomNo • Rate: ₹${stay.agreedRate.toStringAsFixed(0)}'),
+                      subtitle: Text(tr('Room: {0} • Rate: ₹{1}', [roomNo, stay.agreedRate.toStringAsFixed(0)])),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: AppColors.verifiedBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text('ACTIVE', style: TextStyle(color: AppColors.verifiedGreen, fontSize: 10, fontWeight: FontWeight.bold)),
+                        child: Text(tr('Staying'), style: TextStyle(color: AppColors.verifiedGreen, fontSize: 13, fontWeight: FontWeight.bold)),
                       ),
                     );
                   },
@@ -265,10 +266,9 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 17,
+                                          fontSize: 19,
                                           fontWeight: FontWeight.bold,
-                                          letterSpacing: 0.3,
-                                        ),
+                                          ),
                                       ),
                                     ),
                                   ],
@@ -313,7 +313,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                                 '$alertCount',
                                                 style: const TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 9,
+                                                  fontSize: 12.5,
                                                   fontWeight: FontWeight.bold,
                                                   height: 1,
                                                 ),
@@ -395,10 +395,18 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                           onTap: widget.onBackPressed ?? () => Navigator.pop(context),
                                           behavior: HitTestBehavior.opaque,
                                           child: Container(
-                                            padding: const EdgeInsets.all(4),
-                                            child: const Icon(
-                                              Icons.arrow_back_ios_new_rounded,
-                                              size: 18,
+                                            width: 48,
+                                            height: 48,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                              border: Border.all(color: AppColors.glassBorder),
+                                            ),
+                                            child: Icon(
+                                              Icons.arrow_back_rounded,
+                                              semanticLabel: tr('Back'),
+                                              size: 26,
                                               color: AppColors.textMain,
                                             ),
                                           ),
@@ -412,7 +420,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                                 widget.title,
                                                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                                                       fontWeight: FontWeight.bold,
-                                                      fontSize: 18,
+                                                      fontSize: 20,
                                                       color: AppColors.textMain,
                                                     ),
                                               ),
@@ -432,14 +440,14 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                   : Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Column(
+                                        Expanded(child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               widget.title,
                                               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                                     fontWeight: FontWeight.w800,
-                                                    fontSize: 24,
+                                                    fontSize: 28,
                                                     color: AppColors.textMain,
                                                   ),
                                             ),
@@ -451,7 +459,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
                                               ),
                                             ],
                                           ],
-                                        ),
+                                        )),
                                         if (widget.actions != null) Row(children: widget.actions!),
                                       ],
                                     ),

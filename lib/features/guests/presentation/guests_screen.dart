@@ -2,7 +2,6 @@ import 'dart:math';
 import '../../../core/services/supabase_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
@@ -15,6 +14,8 @@ import 'edit_guest_screen.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../properties/presentation/add_edit_property_screen.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/utils/try_save.dart';
 
 class GuestsScreen extends ConsumerStatefulWidget {
@@ -42,12 +43,12 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
     final properties = ref.watch(propertiesProvider).value ?? [];
 
     return ReplicaHeaderScaffold(
-      title: 'All Guest Records',
+      title: tr('Guests'),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primaryPill,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add_rounded),
-        label: const Text('Add New Guest', style: TextStyle(fontWeight: FontWeight.bold)),
+        label: Text(tr('Add New Guest'), style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () {
           Navigator.push(
             context,
@@ -78,7 +79,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search by Name, Aadhaar, or Mobile...',
+                    hintText: tr('Search name or mobile'),
                     prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primaryPill),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -114,13 +115,13 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            'All Guests',
+                            tr('All Guests'),
                             style: TextStyle(
                               color: (!_filterBlacklistedOnly && _selectedPropertyFilterId == null)
                                   ? Colors.white
                                   : AppColors.neutralPillText,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 15,
                             ),
                           ),
                         ),
@@ -141,16 +142,16 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                             children: [
                               Icon(
                                 Icons.warning_rounded,
-                                size: 14,
+                                size: 17,
                                 color: _filterBlacklistedOnly ? Colors.white : AppColors.alertRed,
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                'Blacklisted Only',
+                                tr('Blacklisted'),
                                 style: TextStyle(
                                   color: _filterBlacklistedOnly ? Colors.white : AppColors.alertRed,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                  fontSize: 15,
                                 ),
                               ),
                             ],
@@ -183,7 +184,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                                 children: [
                                   Icon(
                                     Icons.business_rounded,
-                                    size: 13,
+                                    size: 16,
                                     color: isSelected ? Colors.white : AppColors.primaryPill,
                                   ),
                                   const SizedBox(width: 5),
@@ -192,7 +193,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                                     style: TextStyle(
                                       color: isSelected ? Colors.white : AppColors.neutralPillText,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 13,
+                                      fontSize: 15,
                                     ),
                                   ),
                                 ],
@@ -324,11 +325,11 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                   },
                   child: filtered.isEmpty
                       ? ListView(
-                          children: const [
+                          children: [
                             SizedBox(height: 120),
                             Center(
                               child: Text(
-                                'No guests match the search filters.\nSwipe down to refresh from Cloud.',
+                                tr('No guests match the search filters.\nSwipe down to refresh from Cloud.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: AppColors.textSecondary),
                               ),
@@ -336,7 +337,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                           ],
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), // clears the Add button
                           itemCount: filtered.length,
                   itemBuilder: (context, index) {
                     final stay = filtered[index];
@@ -406,7 +407,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                                     isBlacklistedByThisOwner
                                         ? Icons.warning_rounded
                                         : (stay.status == 'active' ? Icons.home_rounded : Icons.history_rounded),
-                                    size: 11,
+                                    size: 13,
                                     color: Colors.white,
                                   ),
                                 ),
@@ -416,7 +417,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                         ),
                         title: Text(
                           guest.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,27 +433,42 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                                   border: Border.all(color: AppColors.alertRed.withOpacity(0.4)),
                                 ),
                                 child: Text(
-                                  'BLACKLISTED: ${guest.blacklistReason ?? "Violation of rules"}',
+                                  tr('Reason: {0}', [guest.blacklistReason ?? tr("Violation of rules")]),
                                   style: const TextStyle(
                                     color: AppColors.alertRed,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                    letterSpacing: 0.2,
-                                  ),
+                                    fontSize: 13.5,
+                                    ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ],
                             Text(
-                              'Aadhaar: ${guest.aadhaarNo} • Mob: ${guest.mobileNo}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              tr('Mobile: {0}', [guest.mobileNo]),
+                              style: const TextStyle(color: AppColors.textSecondary),
                             ),
                             Text(
-                              'Police Circle: ${guest.policeStationCircle.isNotEmpty ? guest.policeStationCircle : "Not Specified"}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              tr('Aadhaar: {0}', [guest.aadhaarNo]),
+                              style: const TextStyle(color: AppColors.textSecondary),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              isBlacklistedByThisOwner
+                                  ? tr('Blacklisted')
+                                  : stay.status == 'active'
+                                      ? tr('Staying now')
+                                      : stay.status == 'registered'
+                                          ? tr('Not staying yet')
+                                          : tr('Left'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: isBlacklistedByThisOwner
+                                    ? AppColors.alertRed
+                                    : stay.status == 'active'
+                                        ? AppColors.verifiedGreen
+                                        : AppColors.textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -472,7 +488,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
               );
             },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, s) => Center(child: Text('Error loading guest records: $e')),
+              error: (e, s) => Center(child: Text(tr('Error loading guest records: {0}', [e]))),
             ),
           ),
         ],
@@ -522,7 +538,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not launch phone dialer for $phoneNumber')),
+          SnackBar(content: Text(tr('Could not launch phone dialer for {0}', [phoneNumber]))),
         );
       }
     }
@@ -537,13 +553,13 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       final launched = await launchUrl(url, mode: LaunchMode.externalApplication);
       if (!launched && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open WhatsApp app.')),
+          SnackBar(content: Text(tr('Could not open WhatsApp app.'))),
         );
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to open WhatsApp: $e')),
+          SnackBar(content: Text(tr('Failed to open WhatsApp: {0}', [e]))),
         );
       }
     }
@@ -556,18 +572,17 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.block_rounded, color: AppColors.alertRed, size: 28),
               SizedBox(width: 10),
               Expanded(
-                child: Text('Cannot Delete Blacklisted Guest', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                child: Text(tr('Cannot Delete Blacklisted Guest'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
               ),
             ],
           ),
           content: Text(
-            'Guest "${guest.name}" is currently blacklisted.\n\n'
-            'A blacklisted guest profile cannot be deleted. If you need to delete this profile, you must first remove their blacklist status (un-blacklist) and then proceed with deletion.',
-            style: const TextStyle(fontSize: 14, height: 1.4),
+            tr('Guest "{0}" is currently blacklisted.\n\nA blacklisted guest profile cannot be deleted. If you need to delete this profile, you must first remove their blacklist status (un-blacklist) and then proceed with deletion.', [guest.name]),
+            style: const TextStyle(fontSize: 16, height: 1.4),
           ),
           actions: [
             ElevatedButton(
@@ -577,7 +592,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 shape: const StadiumBorder(),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(tr('OK'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -590,20 +605,20 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: const [
+          children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
             SizedBox(width: 10),
-            Text('Delete Guest Profile?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            Expanded(child: Text(tr('Delete Guest Profile?'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
           ],
         ),
         content: Text(
-          'Are you sure you want to delete "${guest.name}"?\n\nThis will permanently delete this guest\'s identity record and remove all associated stay and payment ledger history. This action cannot be undone.',
-          style: const TextStyle(fontSize: 14),
+          tr('Are you sure you want to delete "{0}"?\n\nThis will permanently delete this guest\'s identity record and remove all associated stay and payment ledger history. This action cannot be undone.', [guest.name]),
+          style: const TextStyle(fontSize: 16),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: Text(tr('Cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -617,19 +632,19 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 await ref.read(staysProvider.notifier).deleteGuest(guest.id);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Guest profile "${guest.name}" deleted successfully.')),
+                    SnackBar(content: Text(tr('Guest profile "{0}" deleted successfully.', [guest.name]))),
                   );
                   Navigator.pop(context);
                 }
               } catch (e) {
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Failed to delete guest profile: $e'), backgroundColor: AppColors.alertRed),
+                    SnackBar(content: Text(tr('Failed to delete guest profile: {0}', [e])), backgroundColor: AppColors.alertRed),
                   );
                 }
               }
             },
-            child: const Text('DELETE GUEST', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(tr('Delete guest'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -645,19 +660,19 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         builder: (ctx, setDlgState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.edit_calendar_rounded, color: AppColors.primaryPill),
               SizedBox(width: 8),
-              Text('EDIT CHECK-IN DATE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              Expanded(child: Text(tr('Change check-in date'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
             ],
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Update the registered check-in date for this active stay. Dues and stay duration will automatically recalculate.',
-                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              Text(
+                tr('Update the registered check-in date for this active stay. Dues and stay duration will automatically recalculate.'),
+                style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
               ListTile(
@@ -668,7 +683,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 ),
                 leading: const Icon(Icons.login_rounded, color: AppColors.primaryPill),
                 title: Text(
-                  DateFormat('dd MMMM yyyy').format(selectedDate),
+                  trDate('dd MMMM yyyy', selectedDate),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 trailing: const Icon(Icons.calendar_today_rounded, size: 20),
@@ -685,7 +700,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                     initialDate: initialDate,
                     firstDate: firstDate,
                     lastDate: lastDate,
-                    helpText: 'Select Check-in Date',
+                    helpText: tr('Select Check-in Date'),
                   );
                   if (picked != null) {
                     setDlgState(() {
@@ -706,7 +721,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('CANCEL'),
+              child: Text(tr('Cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -726,15 +741,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 ref.invalidate(billingSummaryProvider(widget.stay.id));
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Check-in date updated successfully!'),
+                    SnackBar(
+                      content: Text(tr('Check-in date updated successfully!')),
                       backgroundColor: AppColors.verifiedGreen,
                     ),
                   );
                   Navigator.pop(context); // Close detail screen so it refreshes cleanly
                 }
               },
-              child: const Text('SAVE'),
+              child: Text(tr('Save')),
             ),
           ],
         ),
@@ -753,10 +768,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         builder: (ctx, setDlgState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.currency_rupee_rounded, color: AppColors.primaryPill),
               SizedBox(width: 8),
-              Text('EDIT RENT / TARIFF', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              Expanded(child: Text(tr('Change rent'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
             ],
           ),
           content: Form(
@@ -765,15 +780,16 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<RentalBillingType>(
+                  isExpanded: true,
                   value: selectedType,
-                  decoration: const InputDecoration(
-                    labelText: 'Billing Frequency',
+                  decoration: InputDecoration(
+                    labelText: tr('Billing Frequency'),
                     prefixIcon: Icon(Icons.calendar_month_rounded),
                   ),
-                  items: const [
-                    DropdownMenuItem(value: RentalBillingType.monthly, child: Text('Monthly Rate')),
-                    DropdownMenuItem(value: RentalBillingType.daily, child: Text('Daily Rate')),
-                    DropdownMenuItem(value: RentalBillingType.hourly, child: Text('Hourly Rate')),
+                  items: [
+                    DropdownMenuItem(value: RentalBillingType.monthly, child: FitText(tr('Monthly Rate'))),
+                    DropdownMenuItem(value: RentalBillingType.daily, child: FitText(tr('Daily Rate'))),
+                    DropdownMenuItem(value: RentalBillingType.hourly, child: FitText(tr('Hourly Rate'))),
                   ],
                   onChanged: (val) {
                     if (val != null) setDlgState(() => selectedType = val);
@@ -783,12 +799,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 TextFormField(
                   controller: rateController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Agreed Rent (₹) *',
-                    hintText: 'Enter 0 for free / no rent',
+                  decoration: InputDecoration(
+                    labelText: tr('Agreed Rent (₹) *'),
+                    hintText: tr('Enter 0 for free / no rent'),
                     prefixIcon: Icon(Icons.payments_rounded),
                   ),
-                  validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                 ),
               ],
             ),
@@ -796,7 +812,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('CANCEL'),
+              child: Text(tr('Cancel')),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -819,15 +835,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 ref.invalidate(billingSummaryProvider(widget.stay.id));
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Rent tariff updated successfully!'),
+                    SnackBar(
+                      content: Text(tr('Rent tariff updated successfully!')),
                       backgroundColor: AppColors.verifiedGreen,
                     ),
                   );
                   Navigator.pop(context); // Close detail screen so it refreshes cleanly
                 }
               },
-              child: const Text('SAVE'),
+              child: Text(tr('Save')),
             ),
           ],
         ),
@@ -839,7 +855,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
     final properties = ref.read(propertiesProvider).value ?? [];
     if (properties.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No properties available for transfer.')),
+        SnackBar(content: Text(tr('No properties available for transfer.'))),
       );
       return;
     }
@@ -863,10 +879,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           return AlertDialog(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             title: Row(
-              children: const [
-                Icon(Icons.swap_horiz_rounded, color: AppColors.brandBlue),
+              children: [
+                Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
                 SizedBox(width: 8),
-                Text('TRANSFER ROOM', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                Expanded(child: Text(tr('Move to another room'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
               ],
             ),
             content: Form(
@@ -876,17 +892,18 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Select the destination property and room. Occupancy counters and rent tariff will update automatically.',
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                    Text(
+                      tr('Choose the new property and room. The rent will change to match the new room.'),
+                      style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 14),
 
                     // Target Property Dropdown
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       value: selectedPropId,
-                      decoration: const InputDecoration(
-                        labelText: 'Target Property *',
+                      decoration: InputDecoration(
+                        labelText: tr('Property *'),
                         prefixIcon: Icon(Icons.business_rounded),
                       ),
                       items: properties.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name))).toList(),
@@ -907,19 +924,20 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // Target Room Dropdown
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       value: selectedRoomId,
-                      decoration: const InputDecoration(
-                        labelText: 'Destination Room *',
+                      decoration: InputDecoration(
+                        labelText: tr('New room *'),
                         prefixIcon: Icon(Icons.meeting_room_rounded),
                       ),
-                      validator: (v) => v == null || v.isEmpty ? 'Please select a room' : null,
+                      validator: (v) => v == null || v.isEmpty ? tr('Please select a room') : null,
                       items: availableRooms.map((r) {
                         final isFull = r.currentOccupancy >= r.capacity;
                         return DropdownMenuItem<String>(
                           value: isFull ? null : r.id,
                           enabled: !isFull,
                           child: Text(
-                            '${r.roomNumber} (${r.currentOccupancy}/${r.capacity} beds)${isFull ? " - FULL" : ""}',
+                            tr('{0} ({1}/{2} beds){3}', [r.roomNumber, r.currentOccupancy, r.capacity, isFull ? tr(" - FULL") : ""]),
                             style: TextStyle(
                               color: isFull ? AppColors.textMuted : AppColors.textMain,
                               fontWeight: isFull ? FontWeight.normal : FontWeight.bold,
@@ -950,15 +968,16 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // Billing Frequency
                     DropdownButtonFormField<RentalBillingType>(
+                      isExpanded: true,
                       value: selectedType,
-                      decoration: const InputDecoration(
-                        labelText: 'Billing Frequency',
+                      decoration: InputDecoration(
+                        labelText: tr('Billing Frequency'),
                         prefixIcon: Icon(Icons.calendar_month_rounded),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: RentalBillingType.monthly, child: Text('Monthly Rate')),
-                        DropdownMenuItem(value: RentalBillingType.daily, child: Text('Daily Rate')),
-                        DropdownMenuItem(value: RentalBillingType.hourly, child: Text('Hourly Rate')),
+                      items: [
+                        DropdownMenuItem(value: RentalBillingType.monthly, child: FitText(tr('Monthly Rate'))),
+                        DropdownMenuItem(value: RentalBillingType.daily, child: FitText(tr('Daily Rate'))),
+                        DropdownMenuItem(value: RentalBillingType.hourly, child: FitText(tr('Hourly Rate'))),
                       ],
                       onChanged: (val) {
                         if (val != null) {
@@ -987,11 +1006,11 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                     TextFormField(
                       controller: rateController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Agreed Rent (₹) *',
+                      decoration: InputDecoration(
+                        labelText: tr('Agreed Rent (₹) *'),
                         prefixIcon: Icon(Icons.currency_rupee_rounded),
                       ),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
                     const SizedBox(height: 12),
 
@@ -1002,10 +1021,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         borderRadius: BorderRadius.circular(14),
                         side: const BorderSide(color: AppColors.glassBorder),
                       ),
-                      leading: const Icon(Icons.calendar_today_rounded, color: AppColors.brandBlue, size: 20),
+                      leading: const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 20),
                       title: Text(
-                        'Transfer Date: ${DateFormat('dd MMM yyyy').format(transferDate)}',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        tr('Transfer Date: {0}', [trDate('dd MMM yyyy', transferDate)]),
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                       trailing: const Icon(Icons.edit_calendar_rounded, size: 18),
                       onTap: () async {
@@ -1035,9 +1054,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                       },
                     ),
                     const SizedBox(height: 10),
-                    const Text(
-                      'Rent up to this date stays at the old price. The new rent applies after it.',
-                      style: TextStyle(fontSize: 16, color: AppColors.textMain),
+                    Text(
+                      tr('Rent up to this date stays at the old price. The new rent applies after it.'),
+                      style: const TextStyle(fontSize: 16, color: AppColors.textMain),
                     ),
                   ],
                 ),
@@ -1046,11 +1065,11 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('CANCEL'),
+                child: Text(tr('Cancel')),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.brandBlue,
+                  backgroundColor: AppColors.primary,
                   shape: const StadiumBorder(),
                 ),
                 onPressed: () async {
@@ -1079,15 +1098,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Resident transferred to new room successfully!'),
+                      SnackBar(
+                        content: Text(tr('Resident transferred to new room successfully!')),
                         backgroundColor: AppColors.verifiedGreen,
                       ),
                     );
                     Navigator.pop(context); // Close detail so it re-renders cleanly
                   }
                 },
-                child: const Text('CONFIRM TRANSFER'),
+                child: Text(tr('Move guest')),
               ),
             ],
           );
@@ -1102,10 +1121,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('Camp Details'),
-          content: Text('Camp details for property ID "${widget.stay.propertyId}" could not be found locally.'),
+          title: Text(tr('Camp Details')),
+          content: Text(tr('Camp details for property ID "{0}" could not be found locally.', [widget.stay.propertyId])),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(tr('OK'))),
           ],
         ),
       );
@@ -1158,12 +1177,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         children: [
                           Text(
                             camp.name,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textMain),
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${camp.propertyType.toUpperCase()} Accommodation',
-                            style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                            trCode(camp.propertyType),
+                            style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -1215,17 +1234,17 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         ),
                         child: Column(
                           children: [
-                            _buildCampRow(Icons.location_on_rounded, 'Address', '${camp.address}, ${camp.city}, ${camp.state} - ${camp.pincode}'),
+                            _buildCampRow(Icons.location_on_rounded, tr('Address'), '${camp.address}, ${camp.city}, ${camp.state} - ${camp.pincode}'),
                             const Divider(height: 16, color: AppColors.glassBorder),
-                            _buildCampRow(Icons.phone_rounded, 'Contact No', camp.contactNo.isNotEmpty ? camp.contactNo : 'Not provided'),
+                            _buildCampRow(Icons.phone_rounded, tr('Contact No'), camp.contactNo.isNotEmpty ? camp.contactNo : tr('Not provided')),
                             const Divider(height: 16, color: AppColors.glassBorder),
-                            _buildCampRow(Icons.category_rounded, 'Property Category', camp.propertyType),
+                            _buildCampRow(Icons.category_rounded, tr('Property Category'), camp.propertyType),
                             if (room != null) ...[
                               const Divider(height: 16, color: AppColors.glassBorder),
                               _buildCampRow(
                                 Icons.meeting_room_rounded,
-                                'Allocated Room Details',
-                                '${room.roomNumber} • ${room.currentOccupancy}/${room.capacity} beds occupied (${room.rentalType.toUpperCase()} rate: ₹${(room.rentalType == 'daily' ? room.dailyRate : room.rentalType == 'hourly' ? room.hourlyRate : room.monthlyRate).toStringAsFixed(0)})',
+                                tr('Room details'),
+                                tr('{0} • {1}/{2} beds occupied ({3} rate: ₹{4})', [room.roomNumber, room.currentOccupancy, room.capacity, trCode(room.rentalType), (room.rentalType == 'daily' ? room.dailyRate : room.rentalType == 'hourly' ? room.hourlyRate : room.monthlyRate).toStringAsFixed(0)]),
                               ),
                             ],
                           ],
@@ -1244,7 +1263,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
                                 icon: const Icon(Icons.call_rounded, size: 18),
-                                label: const Text('CALL CAMP', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                                label: Text(tr('Call'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                 onPressed: () => _makeCall(camp.contactNo),
                               ),
                             ),
@@ -1259,7 +1278,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                               icon: const Icon(Icons.edit_rounded, size: 18),
-                              label: const Text('EDIT CAMP', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                              label: Text(tr('Edit'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                               onPressed: () {
                                 Navigator.pop(ctx);
                                 Navigator.push(
@@ -1294,9 +1313,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
+              Text(label, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.textSecondary)),
               const SizedBox(height: 2),
-              Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain)),
+              Text(value, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textMain)),
             ],
           ),
         ),
@@ -1309,8 +1328,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
     final guest = dbService.getCachedPersonById(widget.stay.personId) ?? widget.stay.person;
     if (guest == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Guest Profile Details')),
-        body: const Center(child: Text('Guest record not found.')),
+        appBar: AppBar(title: Text(tr('Guest Profile Details'))),
+        body: Center(child: Text(tr('Guest record not found.'))),
       );
     }
     final billingVal = ref.watch(billingSummaryProvider(widget.stay.id));
@@ -1341,7 +1360,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               actions: [
                 IconButton(
                   icon: const Icon(Icons.edit_rounded),
-                  tooltip: 'Edit Guest Profile',
+                  tooltip: tr('Edit Guest Profile'),
                   onPressed: () {
                     Navigator.push(
                       context,
@@ -1353,7 +1372,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline_rounded),
-                  tooltip: 'Delete Guest Profile',
+                  tooltip: tr('Delete Guest Profile'),
                   onPressed: () => _confirmDeleteGuest(context, guest),
                 ),
               ],
@@ -1369,7 +1388,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        fontSize: 18,
                         color: Colors.white,
                         shadows: [
                           Shadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 1.5)),
@@ -1379,19 +1398,19 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                     const SizedBox(height: 2),
                     // Verified Status Badge displayed directly below Person Name (scaled down relative to 16px name text)
                     guest.isBlacklisted
-                        ? const StatusBadge(
-                            label: 'CRITICAL: BLACKLISTED',
+                        ? StatusBadge(
+                            label: tr('BLACKLISTED'),
                             icon: Icons.dangerous_rounded,
                             backgroundColor: AppColors.alertRed,
-                            fontSize: 10,
+                            fontSize: 13,
                             iconSize: 11,
                             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           )
-                        : const StatusBadge(
-                            label: 'VERIFIED ID RECORDED',
+                        : StatusBadge(
+                            label: tr('ID SAVED'),
                             icon: Icons.verified_user_rounded,
                             backgroundColor: AppColors.verifiedGreen,
-                            fontSize: 10,
+                            fontSize: 13,
                             iconSize: 11,
                             padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           ),
@@ -1401,7 +1420,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                   fit: StackFit.expand,
                   children: [
                     GestureDetector(
-                      onTap: () => _showPhotoLightbox(context, guest.personPhoto, 'FULL GUEST PHOTO'),
+                      onTap: () => _showPhotoLightbox(context, guest.personPhoto, tr('Guest photo')),
                       child: Hero(
                         tag: 'guest_photo_${guest.id}',
                         child: AppImageHelper.buildImage(
@@ -1471,9 +1490,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               ),
                               onPressed: () => _makeCall(guest.mobileNo),
                               icon: const Icon(Icons.call_rounded, size: 18),
-                              label: const FittedBox(
+                              label: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('CALL GUEST', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                child: Text(tr('Call'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               ),
                             ),
                           ),
@@ -1490,9 +1509,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               ),
                               onPressed: () => _openWhatsApp(guest.mobileNo),
                               icon: const Icon(Icons.chat_rounded, size: 18),
-                              label: const FittedBox(
+                              label: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text('WHATSAPP', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                                child: Text(tr('WhatsApp'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               ),
                             ),
                           ),
@@ -1514,18 +1533,17 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              children: const [
+                              children: [
                                 Icon(Icons.dangerous_rounded, color: AppColors.alertRed, size: 28),
                                 SizedBox(width: 10),
                                 Expanded(
                                   child: Text(
-                                    'CRITICAL: BLACKLISTED GUEST RECORD',
+                                    tr('Warning: blacklisted guest'),
                                     style: TextStyle(
                                       color: AppColors.alertRed,
                                       fontWeight: FontWeight.w900,
-                                      fontSize: 14.5,
-                                      letterSpacing: 0.3,
-                                    ),
+                                      fontSize: 16.5,
+                                      ),
                                   ),
                                 ),
                               ],
@@ -1548,11 +1566,11 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          'Reason: ${guest.blacklistReason?.isNotEmpty == true ? guest.blacklistReason! : "Violation of conduct standards / unpaid dues"}',
+                                          tr('Reason: {0}', [guest.blacklistReason?.isNotEmpty == true ? guest.blacklistReason! : tr("Violation of conduct standards / unpaid dues")]),
                                           style: const TextStyle(
                                             color: AppColors.alertRed,
                                             fontWeight: FontWeight.w800,
-                                            fontSize: 13,
+                                            fontSize: 15,
                                           ),
                                         ),
                                       ),
@@ -1561,32 +1579,32 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                   const Divider(height: 20, color: AppColors.glassBorder),
                                   _buildCampRow(
                                     Icons.person_pin_rounded,
-                                    'Blacklisted By Landlord / User',
+                                    tr('Blacklisted By Landlord / User'),
                                     _blacklistingOwner != null && _blacklistingOwner!.fullName.isNotEmpty
                                         ? '${_blacklistingOwner!.fullName}${_blacklistingOwner!.businessName != null && _blacklistingOwner!.businessName!.isNotEmpty ? " (${_blacklistingOwner!.businessName})" : ""}'
-                                        : 'Registered Property Landlord',
+                                        : tr('Registered Property Landlord'),
                                   ),
                                   const SizedBox(height: 8),
                                   _buildCampRow(
                                     Icons.phone_in_talk_rounded,
-                                    'Landlord Phone Number',
+                                    tr('Landlord Phone Number'),
                                     _blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty
                                         ? _blacklistingOwner!.mobileNo
-                                        : 'Contact on file',
+                                        : tr('Contact on file'),
                                   ),
                                   if (guest.blacklistedAt != null) ...[
                                     const SizedBox(height: 8),
                                     _buildCampRow(
                                       Icons.calendar_month_rounded,
-                                      'Date Flagged',
-                                      DateFormat('dd MMMM yyyy, hh:mm a').format(guest.blacklistedAt!.toLocal()),
+                                      tr('Date Flagged'),
+                                      trDate('dd MMMM yyyy, hh:mm a', guest.blacklistedAt!.toLocal()),
                                     ),
                                   ],
                                   if (guest.policeStationCircle.isNotEmpty) ...[
                                     const SizedBox(height: 8),
                                     _buildCampRow(
                                       Icons.local_police_rounded,
-                                      'Origin Police Circle',
+                                      tr('Origin Police Circle'),
                                       guest.policeStationCircle,
                                     ),
                                   ],
@@ -1595,10 +1613,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             ),
                             if (_blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty) ...[
                               const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 44,
-                                child: ElevatedButton.icon(
+                              ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.alertRed,
                                     foregroundColor: Colors.white,
@@ -1608,8 +1625,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                   onPressed: () => _makeCall(_blacklistingOwner!.mobileNo),
                                   icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
                                   label: Text(
-                                    'CALL REPORTING LANDLORD (${_blacklistingOwner!.mobileNo})',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    tr('CALL REPORTING LANDLORD ({0})', [_blacklistingOwner!.mobileNo]),
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                   ),
                                 ),
                               ),
@@ -1625,13 +1642,13 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(Icons.lock_rounded, color: Colors.amber.shade900, size: 16),
+                                  Icon(Icons.lock_rounded, color: Colors.amber.shade900, size: 19),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      'Only the original landlord who blacklisted this individual (${_blacklistingOwner?.fullName ?? "original reporting user"}${_blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty ? " - ${_blacklistingOwner!.mobileNo}" : ""}) has permission to remove their blacklist status.',
+                                      tr('Only the original landlord who blacklisted this individual ({0}{1}) has permission to remove their blacklist status.', [_blacklistingOwner?.fullName ?? tr("original reporting user"), _blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty ? " - ${_blacklistingOwner!.mobileNo}" : ""]),
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 14,
                                         color: Colors.amber.shade900,
                                         fontWeight: FontWeight.w600,
                                         height: 1.3,
@@ -1649,7 +1666,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // 1. Official Identity Verification Card (Enhanced Typography)
                     OfficialCard(
-                      title: 'OFFICIAL IDENTITY VERIFICATION CARD',
+                      title: tr('Guest details'),
                       borderColor: guest.isBlacklisted ? AppColors.alertRed : AppColors.primaryPill,
                       backgroundColor: Colors.white.withOpacity(0.95),
                       child: Column(
@@ -1657,7 +1674,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         children: [
                           if (guest.aadhaarCardPhoto != null && guest.aadhaarCardPhoto!.isNotEmpty) ...[
                             GestureDetector(
-                              onTap: () => _showPhotoLightbox(context, guest.aadhaarCardPhoto!, 'AADHAAR CARD PHOTO'),
+                              onTap: () => _showPhotoLightbox(context, guest.aadhaarCardPhoto!, tr('Aadhaar card photo')),
                               child: Container(
                                 width: double.infinity,
                                 height: 170,
@@ -1679,13 +1696,13 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                   ),
                                   errorWidget: Container(
                                     color: AppColors.neutralPill.withOpacity(0.3),
-                                    child: const Center(
+                                    child: Center(
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(Icons.badge_rounded, size: 48, color: AppColors.textSecondary),
                                           SizedBox(height: 6),
-                                          Text('Aadhaar Document Recorded', style: TextStyle(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
+                                          Text(tr('Aadhaar Document Recorded'), style: TextStyle(fontSize: 14, color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
                                         ],
                                       ),
                                     ),
@@ -1694,15 +1711,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               ),
                             ),
                           ],
-                          _buildDetailField('Full Name', guest.name),
-                          _buildDetailField('Aadhaar No', guest.aadhaarNo),
-                          _buildDetailField('Mobile No', guest.mobileNo),
-                          _buildDetailField('Father\'s Name', guest.fatherName),
-                          if (guest.motherName != null) _buildDetailField('Mother\'s Name', guest.motherName!),
-                          _buildDetailField('Origin Police Circle', guest.policeStationCircle),
-                          _buildDetailField('DOB', DateFormat('dd-MMM-yyyy').format(guest.dob)),
+                          _buildDetailField(tr('Full Name'), guest.name),
+                          _buildDetailField(tr('Aadhaar No'), guest.aadhaarNo),
+                          _buildDetailField(tr('Mobile No'), guest.mobileNo),
+                          _buildDetailField(tr('Father\'s Name'), guest.fatherName),
+                          if (guest.motherName != null) _buildDetailField(tr('Mother\'s Name'), guest.motherName!),
+                          _buildDetailField(tr('Origin Police Circle'), guest.policeStationCircle),
+                          _buildDetailField(tr('DOB'), trDate('dd-MMM-yyyy', guest.dob)),
                           _buildDetailField(
-                            'Full Address',
+                            tr('Full Address'),
                             '${guest.address}, ${guest.city}, ${guest.state} - ${guest.pincode}',
                           ),
                         ],
@@ -1714,7 +1731,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // 1.5. Current Stay Record & Dates Card (Checked IN / OUT Dates)
                     OfficialCard(
-                      title: 'CURRENT STAY RECORD & DATES',
+                      title: tr('Stay details'),
                       borderColor: AppColors.primaryPill,
                       backgroundColor: Colors.white.withOpacity(0.95),
                       child: Column(
@@ -1726,14 +1743,13 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text(
-                                      'STAY STATUS',
+                                    Text(
+                                      tr('Status'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 11,
+                                        fontSize: 13.5,
                                         color: AppColors.primaryPill,
-                                        letterSpacing: 0.5,
-                                      ),
+                                        ),
                                     ),
                                     const SizedBox(height: 6),
                                     FittedBox(
@@ -1741,10 +1757,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                       alignment: Alignment.centerLeft,
                                       child: StatusBadge(
                                         label: widget.stay.status == 'active'
-                                            ? 'ACTIVE GUEST'
+                                            ? tr('Staying')
                                             : (widget.stay.status == 'blacklisted'
-                                                ? 'BLACKLISTED'
-                                                : (widget.stay.status == 'registered' ? 'REGISTERED' : 'CHECKED OUT')),
+                                                ? tr('BLACKLISTED')
+                                                : (widget.stay.status == 'registered' ? tr('REGISTERED') : tr('CHECKED OUT'))),
                                         icon: widget.stay.status == 'active'
                                             ? Icons.check_circle_rounded
                                             : (widget.stay.status == 'blacklisted'
@@ -1766,14 +1782,13 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text(
-                                        'ALLOCATED ROOM',
+                                      Text(
+                                        tr('Room'),
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 11,
+                                          fontSize: 13.5,
                                           color: AppColors.primaryPill,
-                                          letterSpacing: 0.5,
-                                        ),
+                                          ),
                                       ),
                                       const SizedBox(height: 6),
                                       Container(
@@ -1785,12 +1800,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(Icons.meeting_room_rounded, size: 14, color: AppColors.primaryPill),
+                                            const Icon(Icons.meeting_room_rounded, size: 17, color: AppColors.primaryPill),
                                             const SizedBox(width: 4),
                                             Flexible(
                                               child: Text(
                                                 widget.stay.room!.roomNumber,
-                                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.primaryPill),
+                                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryPill),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                               ),
@@ -1810,39 +1825,39 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             children: [
                               Expanded(
                                 child: _buildDetailField(
-                                  'CHECKED IN DATE & TIME',
-                                  DateFormat('dd MMMM yyyy, hh:mm a').format(widget.stay.checkInDate.toLocal()),
+                                  tr('Checked in'),
+                                  trDate('dd MMMM yyyy, hh:mm a', widget.stay.checkInDate.toLocal()),
                                 ),
                               ),
                               if (widget.stay.status == 'active')
                                 IconButton(
                                   icon: const Icon(Icons.edit_calendar_rounded, color: AppColors.primaryPill, size: 22),
-                                  tooltip: 'Edit Check-In Date',
+                                  tooltip: tr('Edit Check-In Date'),
                                   onPressed: () => _showEditCheckInDateDialog(context),
                                 ),
                             ],
                           ),
                           _buildDetailField(
-                            'CHECKED OUT DATE & TIME',
+                            tr('Checked out'),
                             widget.stay.checkOutDate != null
-                                ? DateFormat('dd MMMM yyyy, hh:mm a').format(widget.stay.checkOutDate!.toLocal())
-                                : 'Currently Staying (Active Booking)',
+                                ? trDate('dd MMMM yyyy, hh:mm a', widget.stay.checkOutDate!.toLocal())
+                                : tr('Currently Staying (Active Booking)'),
                           ),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: _buildDetailField(
-                                  'BILLING TARIFF & FREQUENCY',
+                                  tr('Rent'),
                                   widget.stay.agreedRate > 0
-                                      ? '₹${widget.stay.agreedRate.toStringAsFixed(0)} per ${widget.stay.rentalTypeUsed.toString().split('.').last.toUpperCase()}'
-                                      : '₹0 (Default / No Rent Set)',
+                                      ? '₹${widget.stay.agreedRate.toStringAsFixed(0)} ${trCode(widget.stay.rentalTypeUsed.name)}'
+                                      : tr('₹0 (Default / No Rent Set)'),
                                 ),
                               ),
                               if (widget.stay.status == 'active')
                                 IconButton(
                                   icon: const Icon(Icons.edit_note_rounded, color: AppColors.primaryPill, size: 24),
-                                  tooltip: 'Edit Tariff / Rent',
+                                  tooltip: tr('Change rent'),
                                   onPressed: () => _showEditRentDialog(context),
                                 ),
                             ],
@@ -1856,7 +1871,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // 1.6 Camp & Property Details Card (with View Camp Details Option)
                     OfficialCard(
-                      title: 'CAMP & PROPERTY DETAILS',
+                      title: tr('Property'),
                       borderColor: AppColors.primaryPill,
                       backgroundColor: Colors.white.withOpacity(0.95),
                       child: Column(
@@ -1886,8 +1901,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            camp?.name ?? 'Assigned Camp / Property',
-                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                            camp?.name ?? tr('Assigned Camp / Property'),
+                                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                                           ),
                                         ),
                                         if (camp != null) ...[
@@ -1899,9 +1914,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                               borderRadius: BorderRadius.circular(8),
                                             ),
                                             child: Text(
-                                              camp.propertyType.toUpperCase(),
+                                              trCode(camp.propertyType),
                                               style: const TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.bold,
                                                 color: AppColors.primaryPill,
                                               ),
@@ -1914,8 +1929,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                     Text(
                                       camp != null
                                           ? '${camp.address}, ${camp.city}, ${camp.state} - ${camp.pincode}'
-                                          : 'Property ID: ${widget.stay.propertyId}',
-                                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                          : tr('Property ID: {0}', [widget.stay.propertyId]),
+                                      style: const TextStyle(fontSize: 14, color: AppColors.textSecondary),
                                     ),
                                   ],
                                 ),
@@ -1927,25 +1942,24 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             children: [
                               Expanded(
                                 child: _buildDetailField(
-                                  'ALLOCATED ROOM',
+                                  tr('Room'),
                                   room != null
                                       ? room.roomNumber
                                       : (widget.stay.room != null
                                           ? widget.stay.room!.roomNumber
-                                          : (widget.stay.roomId.isNotEmpty ? widget.stay.roomId : 'Not Allocated / Prior Record')),
+                                          : (widget.stay.roomId.isNotEmpty ? widget.stay.roomId : tr('No room'))),
                                 ),
                               ),
                               if (camp != null && camp.contactNo.isNotEmpty)
                                 Expanded(
-                                  child: _buildDetailField('CAMP CONTACT', camp.contactNo),
+                                  child: _buildDetailField(tr('Property phone'), camp.contactNo),
                                 ),
                             ],
                           ),
                           const SizedBox(height: 12),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 44,
-                            child: ElevatedButton.icon(
+                          ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryPill,
                                 foregroundColor: Colors.white,
@@ -1953,9 +1967,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                 elevation: 0,
                               ),
                               icon: const Icon(Icons.travel_explore_rounded, size: 18),
-                              label: const Text(
-                                'VIEW CAMP DETAILS',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                              label: Text(
+                                tr('See property details'),
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, ),
                               ),
                               onPressed: () => _showCampDetailsModal(context, camp, room),
                             ),
@@ -1969,8 +1983,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
 
                     // 2. Financial Settlement & Payment History Button Card
                     Text(
-                      'FINANCIAL SETTLEMENT LEDGER',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 16),
+                      tr('Money'),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
                     const SizedBox(height: 8),
                     billingVal.when(
@@ -1995,15 +2009,17 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    isPending ? 'PENDING BALANCE' : 'PAID IN FULL',
-                                    style: TextStyle(
-                                      color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
-                                      fontSize: 12,
-                                      letterSpacing: 0.5,
-                                      fontWeight: FontWeight.bold,
+                                  Expanded(
+                                    child: Text(
+                                      isPending ? tr('Guest has to pay') : tr('Paid in full'),
+                                      style: TextStyle(
+                                        color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                                     decoration: BoxDecoration(
@@ -2011,10 +2027,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
-                                      isPending ? 'PAYMENT DUE' : 'CLEAR',
+                                      isPending ? tr('Not paid') : tr('Paid'),
                                       style: TextStyle(
                                         color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
-                                        fontSize: 10.5,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -2040,12 +2056,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               ),
                               if (!isPending && pendingAmount < 0) ...[
                                 const SizedBox(height: 2),
-                                const Align(
+                                Align(
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    'Excess Advance Credit Paid',
+                                    tr('Excess Advance Credit Paid'),
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
                                       color: AppColors.verifiedGreen,
                                     ),
@@ -2067,21 +2083,21 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          const Text(
-                                            'RATE',
-                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                                          Text(
+                                            tr('Rent'),
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                                           ),
                                           const SizedBox(height: 3),
                                           FittedBox(
                                             fit: BoxFit.scaleDown,
                                             child: Text(
                                               '₹${widget.stay.agreedRate.toStringAsFixed(0)}',
-                                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain),
+                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textMain),
                                             ),
                                           ),
                                           Text(
-                                            '/${widget.stay.rentalTypeUsed.toString().split('.').last}',
-                                            style: const TextStyle(fontSize: 9.5, color: AppColors.textMuted),
+                                            '/${trCode(widget.stay.rentalTypeUsed.name)}',
+                                            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
                                           ),
                                         ],
                                       ),
@@ -2090,21 +2106,23 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          const Text(
-                                            'TOTAL DUE',
-                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                                          Text(
+                                            tr('Total rent'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
                                           ),
                                           const SizedBox(height: 3),
                                           FittedBox(
                                             fit: BoxFit.scaleDown,
                                             child: Text(
                                               '₹${max(0.0, billing.totalAmountDue).toStringAsFixed(0)}',
-                                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMain),
+                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.textMain),
                                             ),
                                           ),
-                                          const Text(
-                                            'Cumulative',
-                                            style: TextStyle(fontSize: 9.5, color: AppColors.textMuted),
+                                          Text(
+                                            tr('Cumulative'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                                           ),
                                         ],
                                       ),
@@ -2113,21 +2131,23 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                     Expanded(
                                       child: Column(
                                         children: [
-                                          const Text(
-                                            'TOTAL PAID',
-                                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: AppColors.verifiedGreen),
+                                          Text(
+                                            tr('Total paid'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.verifiedGreen),
                                           ),
                                           const SizedBox(height: 3),
                                           FittedBox(
                                             fit: BoxFit.scaleDown,
                                             child: Text(
                                               '₹${billing.totalPaid.toStringAsFixed(0)}',
-                                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.verifiedGreen),
+                                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.verifiedGreen),
                                             ),
                                           ),
-                                          const Text(
-                                            'Settled',
-                                            style: TextStyle(fontSize: 9.5, color: AppColors.textMuted),
+                                          Text(
+                                            tr('Settled'),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                                           ),
                                         ],
                                       ),
@@ -2157,12 +2177,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                           ),
                                           child: Row(
                                             children: [
-                                              const Icon(Icons.info_outline_rounded, size: 15, color: AppColors.primaryPill),
+                                              const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.primaryPill),
                                               const SizedBox(width: 6),
                                               Expanded(
                                                 child: Text(
-                                                  'Minimum Tariff Applied: ₹${room.minimumCharge.toStringAsFixed(0)} (Stay: $stayDays days ≤ ${room.minimumDays} days threshold)',
-                                                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryPill),
+                                                  tr('Minimum Tariff Applied: ₹{0} (Stay: {1} days ≤ {2} days threshold)', [room.minimumCharge.toStringAsFixed(0), stayDays, room.minimumDays]),
+                                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.primaryPill),
                                                 ),
                                               ),
                                             ],
@@ -2179,10 +2199,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               // Dedicated View Payment History & Checkout Row
                               Column(
                                 children: [
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: 48,
-                                    child: OutlinedButton.icon(
+                                  ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: OutlinedButton.icon(
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor: AppColors.primaryPill,
                                         side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
@@ -2197,54 +2216,51 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                         );
                                       },
                                       icon: const Icon(Icons.history_rounded, size: 20),
-                                      label: const Text(
-                                        'VIEW PAYMENT HISTORY',
-                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                      label: Text(
+                                        tr('See all payments'),
+                                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                       ),
                                     ),
                                   ),
                                   if (widget.stay.status == 'active') ...[
                                     const SizedBox(height: 10),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 48,
-                                      child: ElevatedButton.icon(
+                                    ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.brandBlue,
+                                          backgroundColor: AppColors.primary,
                                           shape: const StadiumBorder(),
                                         ),
                                         onPressed: () => _showTransferRoomDialog(context),
                                         icon: const Icon(Icons.swap_horiz_rounded, size: 20),
-                                        label: const Text(
-                                          'TRANSFER TO ANOTHER ROOM',
-                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                        label: Text(
+                                          tr('Move to another room'),
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
                                       ),
                                     ),
                                     const SizedBox(height: 10),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 48,
-                                      child: ElevatedButton.icon(
+                                    ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.alertRed,
                                           shape: const StadiumBorder(),
                                         ),
                                         onPressed: () => _triggerCheckoutSettlement(context, billing.pendingAmount),
                                         icon: const Icon(Icons.exit_to_app_rounded, size: 20),
-                                        label: const Text(
-                                          'CHECK-OUT GUEST',
-                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                        label: Text(
+                                          tr('Check out guest'),
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
                                       ),
                                     ),
                                   ],
                                   if (widget.stay.status != 'active') ...[
                                     const SizedBox(height: 10),
-                                    SizedBox(
-                                      width: double.infinity,
-                                      height: 48,
-                                      child: ElevatedButton.icon(
+                                    ConstrainedBox(
+constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.verifiedGreen,
                                           shape: const StadiumBorder(),
@@ -2261,9 +2277,9 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                           }
                                         },
                                         icon: const Icon(Icons.login_rounded, size: 20),
-                                        label: const Text(
-                                          'CHECK-IN GUEST / RE-ADMIT',
-                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                        label: Text(
+                                          tr('Check in again'),
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                                         ),
                                       ),
                                     ),
@@ -2275,19 +2291,19 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         );
                       },
                       loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, s) => Text('Error loading billing summary: $e'),
+                      error: (e, s) => Text(tr('Error loading billing summary: {0}', [e])),
                     ),
                     const SizedBox(height: 20),
 
                     // 3. Cross-Property Stay History
                     Text(
-                      'CROSS-PROPERTY STAY HISTORY',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 16),
+                      tr('Past stays'),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Documented stays for this Aadhaar across platform listings.',
-                      style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                    Text(
+                      tr('Documented stays for this Aadhaar across platform listings.'),
+                      style: TextStyle(fontSize: 15, color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 8),
                     historyVal.when(
@@ -2300,7 +2316,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: AppColors.glassBorder),
                             ),
-                            child: const Center(child: Text('No other stays documented.')),
+                            child: Center(child: Text(tr('No other stays documented.'))),
                           );
                         }
 
@@ -2322,17 +2338,22 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               return ListTile(
                                 title: Text(
                                   '${hist.propertyName} - ${hist.roomNumber}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                                 ),
-                                subtitle: Text(
-                                  'In: ${DateFormat('dd-MMM-yyyy').format(hist.checkInDate)}'
-                                  ' • Out: ${hist.checkOutDate != null ? DateFormat('dd-MMM-yyyy').format(hist.checkOutDate!) : 'Active'}',
-                                  style: const TextStyle(fontSize: 13),
-                                ),
-                                trailing: StatusBadge(
-                                  label: hist.status.toUpperCase(),
-                                  icon: isActive ? Icons.check_circle_rounded : Icons.history_rounded,
-                                  backgroundColor: isActive ? AppColors.verifiedGreen : AppColors.primaryPill,
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      tr('In: {0} • Out: {1}', [trDate('dd-MMM-yyyy', hist.checkInDate), hist.checkOutDate != null ? trDate('dd-MMM-yyyy', hist.checkOutDate!) : tr('Active')]),
+                                      style: const TextStyle(fontSize: 15),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    StatusBadge(
+                                      label: trCode(hist.status),
+                                      icon: isActive ? Icons.check_circle_rounded : Icons.history_rounded,
+                                      backgroundColor: isActive ? AppColors.verifiedGreen : AppColors.primaryPill,
+                                    ),
+                                  ],
                                 ),
                               );
                             },
@@ -2340,7 +2361,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         );
                       },
                       loading: () => const Center(child: CircularProgressIndicator()),
-                      error: (e, s) => Text('Error loading history: $e'),
+                      error: (e, s) => Text(tr('Error loading history: {0}', [e])),
                     ),
                     const SizedBox(height: 32),
 
@@ -2362,10 +2383,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             : (isOriginalOwner ? Icons.check_circle_rounded : Icons.lock_rounded);
 
                         final String btnLabel = !isBlacklisted
-                            ? 'FLAG / BLACKLIST GUEST'
+                            ? tr('Blacklist guest')
                             : (isOriginalOwner
-                                ? 'REMOVE BLACKLIST STATUS'
-                                : 'LOCKED: FLAGGED BY ${_blacklistingOwner?.fullName.toUpperCase() ?? "ANOTHER OWNER"}');
+                                ? tr('Remove from blacklist')
+                                : tr('Blacklisted by {0}', [_blacklistingOwner?.fullName ?? tr("another owner")]));
 
                         return Center(
                           child: Container(
@@ -2386,22 +2407,20 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                       builder: (ctx) => AlertDialog(
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                                         title: Row(
-                                          children: const [
+                                          children: [
                                             Icon(Icons.lock_rounded, color: AppColors.alertRed),
                                             SizedBox(width: 8),
-                                            Text('Blacklist Removal Locked'),
+                                            Text(tr('Blacklist Removal Locked')),
                                           ],
                                         ),
                                         content: Text(
-                                          'This individual was blacklisted by ${_blacklistingOwner?.fullName ?? "another property landlord"}'
-                                          '${_blacklistingOwner?.mobileNo != null && _blacklistingOwner!.mobileNo.isNotEmpty ? " (Phone: ${_blacklistingOwner!.mobileNo})" : ""}.\n\n'
-                                          'Only the original landlord who recorded this report has authorization to remove the blacklist status.',
+                                          tr('This individual was blacklisted by {0}{1}.\n\nOnly the original landlord who recorded this report has authorization to remove the blacklist status.', [_blacklistingOwner?.fullName ?? tr("another property landlord"), _blacklistingOwner?.mobileNo != null && _blacklistingOwner!.mobileNo.isNotEmpty ? tr(' (Phone: {0})', [_blacklistingOwner!.mobileNo]) : ""]),
                                         ),
                                         actions: [
                                           if (_blacklistingOwner?.mobileNo != null && _blacklistingOwner!.mobileNo.isNotEmpty)
                                             TextButton.icon(
-                                              icon: const Icon(Icons.call_rounded, size: 16),
-                                              label: Text('CALL ${_blacklistingOwner!.mobileNo}'),
+                                              icon: const Icon(Icons.call_rounded, size: 19),
+                                              label: Text(tr('CALL {0}', [_blacklistingOwner!.mobileNo])),
                                               onPressed: () {
                                                 Navigator.pop(ctx);
                                                 _makeCall(_blacklistingOwner!.mobileNo);
@@ -2409,7 +2428,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                             ),
                                           TextButton(
                                             onPressed: () => Navigator.pop(ctx),
-                                            child: const Text('OK'),
+                                            child: Text(tr('OK')),
                                           ),
                                         ],
                                       ),
@@ -2426,7 +2445,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   btnLabel,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, ),
                                 ),
                               ),
                             ),
@@ -2456,8 +2475,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             size: 20,
                           ),
                           label: Text(
-                            guest.isBlacklisted ? 'DELETE LOCKED (GUEST BLACKLISTED)' : 'DELETE GUEST PROFILE',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 0.5),
+                            guest.isBlacklisted ? tr('Cannot delete (blacklisted)') : tr('Delete guest'),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, ),
                           ),
                         ),
                       ),
@@ -2482,7 +2501,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             AppBar(
-              title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 16)),
+              title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 18)),
               backgroundColor: Colors.transparent,
               elevation: 0,
               leading: const CloseButton(color: Colors.white),
@@ -2522,15 +2541,16 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setLocal) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('VERIFY SETTLEMENT BALANCE'),
+          title: Text(tr('Check the balance')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Final checkout calculation (rent for the stay minus everything already paid, advance and deposit included):'),
+                Text(tr('Final checkout calculation (rent for the stay minus everything already paid, advance and deposit included):')),
                 const SizedBox(height: 12),
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: pendingAmount > 0
@@ -2538,13 +2558,14 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         : AppColors.verifiedGreen.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Wrap(
+                    spacing: 12,
+                    alignment: WrapAlignment.spaceBetween,
                     children: [
                       Text(
                         pendingAmount > 0
-                            ? 'DUE FROM GUEST:'
-                            : (pendingAmount < 0 ? 'REFUND TO GUEST:' : 'ALL SETTLED:'),
+                            ? tr('Guest has to pay:')
+                            : (pendingAmount < 0 ? tr('You have to return:') : tr('All paid:')),
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
@@ -2552,7 +2573,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: pendingAmount > 0 ? AppColors.alertRed : AppColors.verifiedGreen,
-                          fontSize: 18,
+                          fontSize: 20,
                         ),
                       ),
                     ],
@@ -2569,12 +2590,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.primaryPill),
+                        const Icon(Icons.info_outline_rounded, size: 19, color: AppColors.primaryPill),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Minimum Stay Tariff Applied: ₹${room.minimumCharge.toStringAsFixed(0)} (Stay: $stayDays days ≤ ${room.minimumDays} days threshold)',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.primaryPill),
+                            tr('Minimum Stay Tariff Applied: ₹{0} (Stay: {1} days ≤ {2} days threshold)', [room.minimumCharge.toStringAsFixed(0), stayDays, room.minimumDays]),
+                            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.primaryPill),
                           ),
                         ),
                       ],
@@ -2585,24 +2606,25 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                 if (pendingAmount != 0) ...[
                   Text(
                     pendingAmount > 0
-                        ? 'Tap COLLECTED once the guest has paid this amount - it is recorded in the ledger.'
-                        : 'Tap REFUNDED once you have handed this amount back - it is recorded in the ledger.',
-                    style: const TextStyle(fontSize: 13),
+                        ? tr('Tap "Money received" only after the guest has paid you. The app will save it.')
+                        : tr('Tap "Money returned" only after you have given the money back. The app will save it.'),
+                    style: const TextStyle(fontSize: 15),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: settleMode,
-                    decoration: const InputDecoration(labelText: 'Payment mode'),
-                    items: const [
-                      DropdownMenuItem(value: 'cash', child: Text('CASH')),
-                      DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                      DropdownMenuItem(value: 'bank_transfer', child: Text('BANK TRANSFER')),
-                      DropdownMenuItem(value: 'card', child: Text('CARD')),
+                    decoration: InputDecoration(labelText: tr('Payment mode')),
+                    items: [
+                      DropdownMenuItem(value: 'cash', child: FitText(tr('Cash'))),
+                      DropdownMenuItem(value: 'upi', child: FitText(tr('UPI'))),
+                      DropdownMenuItem(value: 'bank_transfer', child: FitText(tr('Bank transfer'))),
+                      DropdownMenuItem(value: 'card', child: FitText(tr('Card'))),
                     ],
                     onChanged: (v) => setLocal(() => settleMode = v ?? 'cash'),
                   ),
                 ] else
-                  const Text('Nothing is owed either way.'),
+                  Text(tr('Nothing is owed either way.')),
               ],
             ),
           ),
@@ -2610,12 +2632,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('CANCEL'),
+              child: Text(tr('Cancel')),
             ),
             if (pendingAmount != 0)
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx, 'later'),
-                child: Text(pendingAmount > 0 ? 'CHECK OUT, UNPAID' : 'CHECK OUT, REFUND LATER'),
+                child: Text(pendingAmount > 0 ? tr('Check out, not paid yet') : tr('Check out, return later')),
               ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -2625,8 +2647,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               onPressed: () => Navigator.pop(dialogCtx, 'settle'),
               child: Text(
                 pendingAmount > 0
-                    ? 'COLLECTED & CHECK OUT'
-                    : (pendingAmount < 0 ? 'REFUNDED & CHECK OUT' : 'CONFIRM CHECK-OUT'),
+                    ? tr('Money received, check out')
+                    : (pendingAmount < 0 ? tr('Money returned, check out') : tr('Check out')),
               ),
             ),
           ],
@@ -2666,8 +2688,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         recorded = await trySave(
           context,
           () => ref.read(paymentsProvider(stayId).notifier).addPayment(payment),
-          failedMessage: 'The guest is checked out, but the payment was not saved. '
-              'Please record it again from Payments.',
+          failedMessage: tr('The guest is checked out, but the payment was not saved. Please record it again from Payments.'),
         );
         if (!recorded) {
           ref.invalidate(billingSummaryProvider(stayId));
@@ -2681,10 +2702,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(recorded
-              ? 'Checked out. Settlement recorded in the ledger.'
+              ? tr('Checked out. The payment is saved.')
               : (choice == 'later' && pendingAmount != 0
-                  ? 'Checked out. Balance of ₹${pendingAmount.abs().toStringAsFixed(2)} left open - record it later from Payments.'
-                  : 'Checked out. Nothing was owed.')),
+                  ? tr('Checked out. Balance of ₹{0} left open - record it later from Payments.', [pendingAmount.abs().toStringAsFixed(2)])
+                  : tr('Checked out. Nothing was owed.'))),
         ),
       );
       Navigator.pop(context);
@@ -2703,22 +2724,23 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         builder: (context, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          title: const Text('CRITICAL: FLAG GUEST PLATFORM-WIDE'),
+          title: Text(tr('Blacklist this guest for all owners')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'This action flag-reports the guest across the entire network. All owners will see this warning. Use only for valid reasons.',
-                  style: TextStyle(color: AppColors.alertRed, fontSize: 13, fontWeight: FontWeight.bold),
+                Text(
+                  tr('This action flag-reports the guest across the entire network. All owners will see this warning. Use only for valid reasons.'),
+                  style: TextStyle(color: AppColors.alertRed, fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<ReportCategory>(
+                  isExpanded: true,
                   value: selectedCategory,
                   items: ReportCategory.values
                       .map((val) => DropdownMenuItem(
                             value: val,
-                            child: Text(val.toString().split('.').last.replaceAll('_', ' ').toUpperCase()),
+                            child: FitText(trCode(val.name)),
                           ))
                       .toList(),
                   onChanged: isProcessing
@@ -2728,23 +2750,23 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             setDialogState(() => selectedCategory = val);
                           }
                         },
-                  decoration: const InputDecoration(labelText: 'Report Severity Category'),
+                  decoration: InputDecoration(labelText: tr('Report Severity Category')),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: reasonController,
                   enabled: !isProcessing,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Detailed Reason / Offense Description',
-                    hintText: 'e.g. Damage to room, unpaid balance of ₹4000, rule violation, etc.',
+                  decoration: InputDecoration(
+                    labelText: tr('Detailed Reason / Offense Description'),
+                    hintText: tr('e.g. Damage to room, unpaid balance of ₹4000, rule violation, etc.'),
                   ),
                 ),
                 if (isProcessing) ...[
                   const SizedBox(height: 16),
                   const Center(child: CircularProgressIndicator()),
                   const SizedBox(height: 8),
-                  const Text('Processing blacklist update...', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                  Text(tr('Processing blacklist update...'), style: TextStyle(fontSize: 14, color: AppColors.textSecondary)),
                 ],
               ],
             ),
@@ -2754,7 +2776,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               : [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('CANCEL'),
+                    child: Text(tr('Cancel')),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: AppColors.alertRed, shape: const StadiumBorder()),
@@ -2780,8 +2802,8 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           ref.invalidate(billingSummaryProvider(widget.stay.id));
                           Navigator.pop(context); // Return to previous screen
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Guest has been blacklisted and reported platform-wide.'),
+                            SnackBar(
+                              content: Text(tr('Guest has been blacklisted and reported platform-wide.')),
                               backgroundColor: AppColors.alertRed,
                             ),
                           );
@@ -2791,14 +2813,14 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Error updating blacklist: $e'),
+                              content: Text(tr('Error updating blacklist: {0}', [e])),
                               backgroundColor: AppColors.alertRed,
                             ),
                           );
                         }
                       }
                     },
-                    child: const Text('CONFIRM BLACKLIST'),
+                    child: Text(tr('Blacklist guest')),
                   ),
                 ],
         ),
@@ -2818,22 +2840,21 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         builder: (context) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: Row(
-            children: const [
+            children: [
               Icon(Icons.lock_rounded, color: AppColors.alertRed),
               SizedBox(width: 8),
-              Expanded(child: Text('ACTION RESTRICTED', style: TextStyle(fontWeight: FontWeight.bold))),
+              Expanded(child: Text(tr('Not allowed'), style: TextStyle(fontWeight: FontWeight.bold))),
             ],
           ),
           content: Text(
-            'This guest was blacklisted by another property owner (${guest.blacklistedBy}).\n\n'
-            'Only the original owner who flagged this guest has the authority to remove their blacklist status.',
+            tr('This guest was blacklisted by another property owner ({0}).\n\nOnly the original owner who flagged this guest has the authority to remove their blacklist status.', [guest.blacklistedBy]),
             style: const TextStyle(height: 1.4),
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(shape: const StadiumBorder()),
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: Text(tr('OK')),
             ),
           ],
         ),
@@ -2845,10 +2866,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('REMOVE BLACKLIST STATUS'),
-        content: Text('Are you sure you want to remove the blacklisted status for ${guest.name}?'),
+        title: Text(tr('Remove from blacklist')),
+        content: Text(tr('Are you sure you want to remove the blacklisted status for {0}?', [guest.name])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('CANCEL')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.verifiedGreen, shape: const StadiumBorder()),
             onPressed: () async {
@@ -2862,18 +2883,18 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                   ref.read(staysProvider.notifier).loadStays();
                   ref.invalidate(guestStayHistoryProvider(guest.id));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Blacklist status removed successfully.')),
+                    SnackBar(content: Text(tr('Blacklist status removed successfully.'))),
                   );
                 }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error removing blacklist: $e'), backgroundColor: AppColors.alertRed),
+                    SnackBar(content: Text(tr('Error removing blacklist: {0}', [e])), backgroundColor: AppColors.alertRed),
                   );
                 }
               }
             },
-            child: const Text('REMOVE BLACKLIST'),
+            child: Text(tr('Remove from blacklist')),
           ),
         ],
       ),
@@ -2890,19 +2911,18 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            label.toUpperCase(),
+            label,
             style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 11,
-              color: AppColors.primaryPill,
-              letterSpacing: 0.5,
+              fontWeight: FontWeight.w600,
+              fontSize: 15,
+              color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: 3),
           SelectableText(
             value.isEmpty ? '—' : value,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 17,
               fontWeight: FontWeight.w600,
               color: AppColors.textMain,
               height: 1.35,

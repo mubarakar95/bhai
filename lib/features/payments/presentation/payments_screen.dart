@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_providers.dart';
 
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/fit_text.dart';
 import '../../../core/utils/try_save.dart';
 
 class PaymentsScreen extends ConsumerWidget {
@@ -16,13 +17,13 @@ class PaymentsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ReplicaHeaderScaffold(
-      title: '${stay.person?.name ?? "Guest"} Ledger',
+      title: '${stay.person?.name ?? tr("Guest")}',
       showBackButton: true,
       actions: [
         // Also allowed after checkout, so late-collected dues / deferred refunds can be recorded.
         IconButton(
             icon: const Icon(Icons.add_card_rounded, color: AppColors.primaryPill),
-            tooltip: 'Record Payment',
+            tooltip: tr('Add payment'),
             onPressed: () {
               showDialog(
                 context: context,
@@ -58,24 +59,26 @@ class PaymentsScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 16,
+                          runSpacing: 12,
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'CURRENT PENDING BALANCE',
+                                  isPending ? tr('Guest has to pay') : billing.pendingAmount < 0 ? tr('You have to return') : tr('All paid'),
                                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                                         color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 11,
-                                        letterSpacing: 0.5,
-                                      ),
+                                        fontSize: 13.5,
+                                        ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  '₹${billing.pendingAmount.toStringAsFixed(2)}',
+                                  '₹${billing.pendingAmount.abs().toStringAsFixed(2)}',
                                   style: TextStyle(
                                     fontSize: 32,
                                     fontWeight: FontWeight.w800,
@@ -85,11 +88,11 @@ class PaymentsScreen extends ConsumerWidget {
                               ],
                             ),
                             Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Total Due: ₹${billing.totalAmountDue.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                                Text(tr('Total rent: ₹{0}', [billing.totalAmountDue.toStringAsFixed(2)]), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 2),
-                                Text('Total Paid: ₹${billing.totalPaid.toStringAsFixed(2)}', style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                                Text(tr('Total paid: ₹{0}', [billing.totalPaid.toStringAsFixed(2)]), style: const TextStyle(fontSize: 15, color: AppColors.textSecondary)),
                               ],
                             ),
                           ],
@@ -97,7 +100,7 @@ class PaymentsScreen extends ConsumerWidget {
                       );
                     },
                     loading: () => const Center(child: CircularProgressIndicator()),
-                    error: (e, s) => Text('Error calculating billing: $e'),
+                    error: (e, s) => Text(tr('Error calculating billing: {0}', [e])),
                   ),
               const SizedBox(height: 20),
 
@@ -107,13 +110,11 @@ class PaymentsScreen extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'TRANSACTIONS REGISTER',
+                      tr('Payments'),
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppColors.primaryPill,
-                            letterSpacing: 0.5,
-                          ),
-                      overflow: TextOverflow.ellipsis,
+                            ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -130,7 +131,7 @@ class PaymentsScreen extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('RECORD PAYMENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      label: Text(tr('Add payment'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                     ),
                 ],
               ),
@@ -170,11 +171,11 @@ class PaymentsListWidget extends ConsumerWidget {
     return paymentsState.when(
       data: (payments) {
         if (payments.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
               padding: EdgeInsets.all(24),
               child: Text(
-                'No recorded payment transactions found for this stay.',
+                tr('No recorded payment transactions found for this stay.'),
                 style: TextStyle(fontStyle: FontStyle.italic, color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
               ),
@@ -203,46 +204,37 @@ class PaymentsListWidget extends ConsumerWidget {
                   size: 20,
                 ),
               ),
-              title: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              title: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
                 children: [
                   Text(
-                    '${payment.paymentType.toString().split('.').last.toUpperCase()} (${payment.paymentMode.toUpperCase()})',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    trCode(payment.paymentType.name),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                   ),
                   Text(
                     '${isRefund ? "-" : "+"} ₹${payment.amount.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      fontSize: 16,
+                      fontSize: 18,
                       color: isRefund ? AppColors.alertRed : AppColors.verifiedGreen,
                     ),
                   ),
                 ],
               ),
-              subtitle: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      payment.notes ?? 'No notes provided',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                  ),
-                  Text(
-                    DateFormat('dd-MMM-yyyy hh:mm a').format(payment.paidAt),
-                    style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-                  ),
-                ],
+              subtitle: Text(
+                [
+                  '${trDate('d MMM yyyy, h:mm a', payment.paidAt)} • ${trCode(payment.paymentMode)}',
+                  if (payment.notes != null && payment.notes!.isNotEmpty) payment.notes!,
+                ].join('\n'),
+                style: const TextStyle(fontSize: 15, color: AppColors.textSecondary),
               ),
             );
           },
         );
       },
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, s) => Center(child: Text('Error loading payments: $e')),
+      error: (e, s) => Center(child: Text(tr('Error loading payments: {0}', [e]))),
     );
   }
 }
@@ -301,7 +293,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Transaction recorded successfully.')),
+        SnackBar(content: Text(tr('Transaction recorded successfully.'))),
       );
     }
   }
@@ -312,10 +304,10 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       title: Row(
-        children: const [
+        children: [
           Icon(Icons.payments_rounded, color: AppColors.primaryPill),
           SizedBox(width: 10),
-          Text('RECORD TRANSACTION', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          Expanded(child: Text(tr('Add payment'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20))),
         ],
       ),
       content: Form(
@@ -326,11 +318,12 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<PaymentCategory>(
+                isExpanded: true,
                 value: _selectedType,
                 items: PaymentCategory.values
                     .map((type) => DropdownMenuItem(
                           value: type,
-                          child: Text(type.toString().split('.').last.toUpperCase()),
+                          child: FitText(trCode(type.name)),
                         ))
                     .toList(),
                 onChanged: (val) {
@@ -338,31 +331,32 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
                     setState(() => _selectedType = val);
                   }
                 },
-                decoration: const InputDecoration(labelText: 'Transaction Type', prefixIcon: Icon(Icons.category_rounded)),
+                decoration: InputDecoration(labelText: tr('Transaction Type'), prefixIcon: Icon(Icons.category_rounded)),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _amountController,
-                decoration: const InputDecoration(
-                  labelText: 'Transaction Amount (₹) *',
+                decoration: InputDecoration(
+                  labelText: tr('Amount (₹) *'),
                   prefixIcon: Icon(Icons.currency_rupee_rounded),
                   hintText: 'e.g. 5000',
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 validator: (value) {
-                  if (value == null || value.trim().isEmpty) return 'Required';
+                  if (value == null || value.trim().isEmpty) return tr('Required');
                   final amt = double.tryParse(value.trim());
-                  if (amt == null || amt <= 0) return 'Must be a positive number';
+                  if (amt == null || amt <= 0) return tr('Must be a positive number');
                   return null;
                 },
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 value: _selectedMode,
                 items: _modes
                     .map((mode) => DropdownMenuItem(
                           value: mode,
-                          child: Text(mode.toUpperCase().replaceAll('_', ' ')),
+                          child: FitText(trCode(mode)),
                         ))
                     .toList(),
                 onChanged: (val) {
@@ -370,15 +364,15 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
                     setState(() => _selectedMode = val);
                   }
                 },
-                decoration: const InputDecoration(labelText: 'Payment Mode', prefixIcon: Icon(Icons.account_balance_wallet_rounded)),
+                decoration: InputDecoration(labelText: tr('Payment Mode'), prefixIcon: Icon(Icons.account_balance_wallet_rounded)),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _notesController,
-                decoration: const InputDecoration(
-                  labelText: 'Notes / Description',
+                decoration: InputDecoration(
+                  labelText: tr('Notes / Description'),
                   prefixIcon: Icon(Icons.note_alt_rounded),
-                  hintText: 'e.g. Rent for Sept 2026',
+                  hintText: tr('e.g. Rent for Sept 2026'),
                 ),
               ),
             ],
@@ -388,7 +382,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('CANCEL'),
+          child: Text(tr('Cancel')),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
@@ -396,7 +390,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
             shape: const StadiumBorder(),
           ),
           onPressed: _submit,
-          child: const Text('SAVE RECORD'),
+          child: Text(tr('Save payment')),
         ),
       ],
     );

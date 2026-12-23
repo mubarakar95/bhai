@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/phone_helper.dart';
+import '../../language/presentation/language_options.dart';
+import '../../../core/l10n/app_language.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({Key? key}) : super(key: key);
@@ -83,6 +85,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final language = ref.watch(appLanguageProvider) ?? AppLanguage.english;
     return Container(
       decoration: AppColors.backgroundGradient,
       child: Scaffold(
@@ -114,6 +117,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            onPressed: () => showLanguageSheet(context, ref),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              side: const BorderSide(color: AppColors.primary),
+                              minimumSize: const Size(48, 48),
+                              shape: const StadiumBorder(),
+                            ),
+                            icon: const Icon(Icons.language_rounded, size: 24),
+                            label: Text(
+                              language.nativeName,
+                              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         // App Logo Header
                         Center(
                           child: Container(
@@ -134,7 +155,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 'assets/logo.png',
                                 fit: BoxFit.cover,
                                 errorBuilder: (context, error, stackTrace) => Container(
-                                  color: AppColors.brandBlue,
+                                  color: AppColors.primary,
                                   child: const Icon(Icons.house_rounded, color: Colors.white, size: 36),
                                 ),
                               ),
@@ -154,7 +175,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         const SizedBox(height: 4),
                         Center(
                           child: Text(
-                            'Property & Guest Management',
+                            tr('Property & Guest Management'),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                   color: AppColors.textSecondary,
                                 ),
@@ -189,22 +210,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         if (!_isLogin) ...[
                           TextFormField(
                             controller: _nameController,
-                            decoration: const InputDecoration(labelText: 'Full Name', prefixIcon: Icon(Icons.person_outline_rounded)),
+                            decoration: InputDecoration(labelText: tr('Full Name'), prefixIcon: Icon(Icons.person_outline_rounded)),
                             validator: (value) =>
-                                value == null || value.isEmpty ? 'Required' : null,
+                                value == null || value.isEmpty ? tr('Required') : null,
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _businessController,
-                            decoration: const InputDecoration(labelText: 'Business / PG Name', prefixIcon: Icon(Icons.business_outlined)),
+                            decoration: InputDecoration(labelText: tr('Business / PG Name'), prefixIcon: Icon(Icons.business_outlined)),
                             validator: (value) =>
-                                value == null || value.isEmpty ? 'Required' : null,
+                                value == null || value.isEmpty ? tr('Required') : null,
                           ),
                           const SizedBox(height: 12),
                           TextFormField(
                             controller: _mobileController,
-                            decoration: const InputDecoration(
-                              labelText: 'Mobile Number',
+                            decoration: InputDecoration(
+                              labelText: tr('Mobile Number'),
                               hintText: '9876543210',
                               prefixText: '+91 ',
                               prefixIcon: Icon(Icons.phone_outlined),
@@ -220,18 +241,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ],
                         TextFormField(
                           controller: _emailController,
-                          decoration: const InputDecoration(labelText: 'Email Address', prefixIcon: Icon(Icons.email_outlined)),
+                          decoration: InputDecoration(labelText: tr('Email Address'), prefixIcon: Icon(Icons.email_outlined)),
                           keyboardType: TextInputType.emailAddress,
                           validator: (value) =>
-                              value == null || !value.contains('@') ? 'Invalid email' : null,
+                              value == null || !value.contains('@') ? tr('Invalid email') : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _passwordController,
-                          decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline_rounded)),
+                          decoration: InputDecoration(labelText: tr('Password'), prefixIcon: Icon(Icons.lock_outline_rounded)),
                           obscureText: true,
                           validator: (value) => value == null || value.length < 6
-                              ? 'Password must be at least 6 characters'
+                              ? tr('Password must be at least 6 characters')
                               : null,
                         ),
                         const SizedBox(height: 24),
@@ -242,17 +263,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   child: CircularProgressIndicator(color: AppColors.primaryPill),
                                 ),
                               )
-                            : SizedBox(
-                                height: 50,
-                                child: ElevatedButton(
+                            : ConstrainedBox(
+constraints: const BoxConstraints(minHeight: 56),
+child: ElevatedButton(
                                   onPressed: _submit,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primaryPill,
                                     shape: const StadiumBorder(),
                                   ),
                                   child: Text(
-                                    _isLogin ? 'Sign In' : 'Create Account',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                    _isLogin ? tr('Sign In') : tr('Create Account'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                                   ),
                                 ),
                               ),
@@ -264,9 +286,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               _errorMessage = null;
                             });
                           },
-                          child: Text(_isLogin
-                              ? 'New Owner? Register Business Here'
-                              : 'Existing Owner? Sign In Here'),
+                          child: Text(
+                              textAlign: TextAlign.center,
+                              _isLogin
+                              ? tr('New here? Create account')
+                              : tr('Existing Owner? Sign In Here')),
                         ),
                       ],
                     ),

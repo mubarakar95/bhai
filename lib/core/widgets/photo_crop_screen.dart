@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import '../constants/colors.dart';
 import '../utils/image_optimizer.dart';
+import '../l10n/app_language.dart';
 
 enum CropShape { circle, rectangle }
 
@@ -80,7 +81,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to crop photo: $e'),
+            content: Text(tr('Failed to crop photo: {0}', [e])),
             backgroundColor: AppColors.alertRed,
           ),
         );
@@ -115,17 +116,17 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
           onPressed: () => Navigator.pop(context, null),
         ),
         title: Text(
-          widget.title,
-          style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+          tr(widget.title),
+          style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            tooltip: 'Rotate 90°',
+            tooltip: tr('Rotate 90°'),
             icon: const Icon(Icons.rotate_90_degrees_cw_rounded, color: Colors.white),
             onPressed: _rotateClockwise,
           ),
           IconButton(
-            tooltip: 'Reset',
+            tooltip: tr('Reset'),
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             onPressed: _resetZoom,
           ),
@@ -143,14 +144,14 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                 color: Colors.white.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.pinch_rounded, color: Colors.white70, size: 16),
+                  Icon(Icons.pinch_rounded, color: Colors.white70, size: 19),
                   SizedBox(width: 8),
                   Text(
-                    'Pinch to zoom • Drag to adjust position',
-                    style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+                    tr('Pinch to zoom • Drag to adjust position'),
+                    style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -217,7 +218,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => Navigator.pop(context, null),
-                    child: const Text('CANCEL', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: Text(tr('Cancel'), style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -239,7 +240,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                           )
                         : const Icon(Icons.crop_rounded, size: 20),
                     label: Text(
-                      _isProcessing ? 'CROPPING...' : 'DONE & USE PHOTO',
+                      _isProcessing ? tr('Cropping...') : tr('Use this photo'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),

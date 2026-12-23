@@ -116,7 +116,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         mainAxisSize: isMobile ? MainAxisSize.min : MainAxisSize.max,
         children: [
           Text(
-            'Reports Control Desk',
+            'Choose what to include',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -169,7 +169,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             icon: const Icon(Icons.login_rounded, size: 18),
             label: Text(
               _checkInDateRange == null
-                  ? 'CHECK-IN DATE RANGE'
+                  ? 'Check-in dates'
                   : 'Check-in: ${_formatDate(_checkInDateRange!.start)} - ${_formatDate(_checkInDateRange!.end)}',
               overflow: TextOverflow.ellipsis,
             ),
@@ -185,7 +185,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     _pdfBytes = null;
                   });
                 },
-                child: const Text('Clear Check-in Range', style: TextStyle(color: AppColors.alertRed, fontSize: 11)),
+                child: const Text('Clear Check-in Range', style: TextStyle(color: AppColors.alertRed, fontSize: 13.5)),
               ),
             ),
           ],
@@ -215,7 +215,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             icon: const Icon(Icons.logout_rounded, size: 18),
             label: Text(
               _checkOutDateRange == null
-                  ? 'CHECK-OUT DATE RANGE'
+                  ? 'Check-out dates'
                   : 'Check-out: ${_formatDate(_checkOutDateRange!.start)} - ${_formatDate(_checkOutDateRange!.end)}',
               overflow: TextOverflow.ellipsis,
             ),
@@ -231,7 +231,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     _pdfBytes = null;
                   });
                 },
-                child: const Text('Clear Check-out Range', style: TextStyle(color: AppColors.alertRed, fontSize: 11)),
+                child: const Text('Clear Check-out Range', style: TextStyle(color: AppColors.alertRed, fontSize: 13.5)),
               ),
             ),
           ],
@@ -240,7 +240,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           // Blacklist Toggle
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Blacklisted Guests Only', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            title: const Text('Blacklisted Guests Only', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             activeColor: AppColors.alertRed,
             value: _filterBlacklistedOnly,
             onChanged: (val) {
@@ -253,7 +253,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
           if (!isMobile) const Spacer() else const SizedBox(height: 20),
           SizedBox(
-            height: 50,
+            height: 56,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
@@ -270,7 +270,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     )
                   : const Icon(Icons.picture_as_pdf_rounded),
               label: const Text(
-                'GENERATE & DOWNLOAD REPORT',
+                'Make report',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
@@ -305,7 +305,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 4),
-                    const Text('Adjust filters and tap Generate to preview and download PDF.', style: TextStyle(fontSize: 13), textAlign: TextAlign.center),
+                    const Text('Adjust filters and tap "Make report" to see the PDF.', style: TextStyle(fontSize: 15), textAlign: TextAlign.center),
                   ],
                 ),
               ),
@@ -315,7 +315,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('Official Guest Registration Reports'),
+        title: const Text('Make a report'),
       ),
       body: isMobile
           ? SingleChildScrollView(
