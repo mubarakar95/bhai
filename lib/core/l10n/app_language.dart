@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -98,8 +97,9 @@ String trCode(String code) => tr(_codeLabels[code] ?? code.replaceAll('_', ' '))
 
 /// Formats [date] with month names in the chosen language.
 String trDate(String pattern, DateTime date) {
-  final code = _current.code;
-  return DateFormat(pattern, code).format(date);
+  // English is built in; the other languages need [loadSavedLanguage] first.
+  final locale = _current == AppLanguage.english ? null : _current.code;
+  return DateFormat(pattern, locale).format(date);
 }
 
 /// Loads month names and the saved language. Call before the first frame, so

@@ -154,9 +154,11 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                     children: [
                       Icon(Icons.location_on_rounded, size: 18, color: AppColors.alertRed),
                       SizedBox(width: 6),
-                      Text(
-                        tr('Kollam, Kerala, India'),
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textMain),
+                      Expanded(
+                        child: Text(
+                          tr('Kollam, Kerala, India'),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textMain),
+                        ),
                       ),
                     ],
                   ),

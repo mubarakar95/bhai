@@ -347,7 +347,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          FitText(label, style: textTheme.titleMedium),
+          // Same height in both cards, however much the words had to shrink.
+          SizedBox(
+            height: MediaQuery.textScalerOf(context).scale(28),
+            child: FitText(label, style: textTheme.titleMedium),
+          ),
         ],
       ),
     );

@@ -23,14 +23,17 @@ Set<String> _placeholders(String text) =>
 
 /// Every text passed straight to tr() or trIn() in the app's code.
 Set<String> _textsInCode() {
-  final call = RegExp(
-    r"""\b(?:tr\(|trIn\([\w.]+,)\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""",
-  );
+  const literal = r"""(?:'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")""";
+  final call = RegExp('\\b(?:tr\\(|trIn\\([\\w.]+,)\\s*($literal(?:\\s*$literal)*)');
   final texts = <String>{};
   for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
     if (!file.path.endsWith('.dart') || file.path.contains('/l10n/')) continue;
     for (final match in call.allMatches(file.readAsStringSync())) {
-      texts.add((match[1] ?? match[2])!
+      // Long texts are written as several pieces, which Dart joins.
+      final pieces = RegExp(literal).allMatches(match[1]!).map((m) => m[0]!);
+      texts.add(pieces
+          .map((p) => p.substring(1, p.length - 1))
+          .join()
           .replaceAll(r'\n', '\n')
           .replaceAllMapped(RegExp(r'\\(.)'), (m) => m[1]!));
     }

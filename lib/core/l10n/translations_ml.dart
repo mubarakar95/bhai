@@ -26,7 +26,7 @@ const Map<String, String> translationsMl = {
   'Existing Owner? Sign In Here': 'അക്കൗണ്ട് ഉണ്ടോ? ഇവിടെ കയറാം',
   'Today\'s accounts have been calculated.': 'ഇന്നത്തെ കണക്കുകൾ തയ്യാറായി.',
   'Home': 'ഹോം',
-  'Guests': 'താമസക്കാർ',
+  'Guests': 'ആളുകൾ',
   'Properties': 'കെട്ടിടങ്ങൾ',
   'Settings': 'സെറ്റിങ്സ്',
   'About Us': 'ഞങ്ങളെക്കുറിച്ച്',
