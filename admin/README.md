@@ -12,8 +12,13 @@ to Supabase. `vendor/` holds supabase-js 2.121.0 and the Nunito font.
 1. Apply `supabase/migrations/20261225000000_payments_and_bills_panel.sql`.
 2. Let the administrator in, in the Supabase SQL editor:
    `insert into public.panel_admins (user_id) select id from auth.users where email = '...';`
-3. Put this folder on a static web host with https, on its own address. They sign in with
+3. Deploy the function that makes accounts for new customers:
+   `supabase functions deploy admin-add-customer`. It needs no secrets set by hand.
+4. Put this folder on a static web host with https, on its own address. They sign in with
    their Bhai App email and password.
+
+Adding a customer makes their sign-in account on the free plan, also while sign-ups are closed
+in the app. No email is sent: the panel shows the email and password once, to send on WhatsApp.
 
 Nobody else can use it: every function checks `panel_admins` in the database, so opening the
 page or knowing its address gives nothing.
@@ -29,5 +34,6 @@ page or knowing its address gives nothing.
 ## Check it
 
 - Database: `supabase/tests/payments_and_bills_panel_test.sql`, on a throwaway database.
+- Adding customers: `deno test -A supabase/functions/admin-add-customer`. Uses a pretend server.
 - Page: `python3 -m http.server -d admin 8000`, then open http://localhost:8000.
   This uses the live database.
