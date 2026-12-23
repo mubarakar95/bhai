@@ -6,6 +6,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class ContactUsScreen extends ConsumerStatefulWidget {
   const ContactUsScreen({Key? key}) : super(key: key);
@@ -111,17 +112,17 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
       title: tr('Contact Us'),
       showBackButton: true,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(styled(20, 14)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Developer Info Card
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(22),
+              padding: EdgeInsets.all(styled(22, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(styled(28, 14)),
                 border: Border.all(color: AppColors.glassBorder),
                 boxShadow: const [
                   BoxShadow(
@@ -170,12 +171,12 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
             // Website Tappable Glass Card
             InkWell(
               onTap: () => _launchWebsite(context),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(styled(24, 14)),
               child: Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(styled(18, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(styled(24, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
                 child: Row(
@@ -213,14 +214,14 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
 
             // Interactive Message Form Card
             Container(
-              padding: const EdgeInsets.all(22),
+              padding: EdgeInsets.all(styled(22, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(styled(28, 14)),
                 border: Border.all(color: AppColors.glassBorder),
                 boxShadow: const [
                   BoxShadow(
@@ -299,7 +300,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                       ),
                       validator: (v) => v == null || v.trim().isEmpty ? tr('Required') : null,
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     SizedBox(
                       width: double.infinity,
@@ -307,7 +308,7 @@ class _ContactUsScreenState extends ConsumerState<ContactUsScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         onPressed: _isSending ? null : _sendMessage,

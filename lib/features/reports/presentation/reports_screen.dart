@@ -7,6 +7,7 @@ import '../../../core/models/models.dart';
 import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/services/pdf_service.dart';
+import '../../../core/constants/app_style.dart';
 
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({Key? key}) : super(key: key);
@@ -98,11 +99,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final isMobile = MediaQuery.of(context).size.width < 700;
 
     Widget controlsPanel = Container(
-      margin: isMobile ? const EdgeInsets.all(16) : const EdgeInsets.all(20),
-      padding: const EdgeInsets.all(20),
+      margin: isMobile ? EdgeInsets.all(styled(16, 12)) : EdgeInsets.all(styled(20, 14)),
+      padding: EdgeInsets.all(styled(20, 14)),
       decoration: BoxDecoration(
         color: AppColors.glassCard,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(styled(28, 14)),
         border: Border.all(color: AppColors.glassBorder),
         boxShadow: const [
           BoxShadow(
@@ -149,8 +150,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           // Check-in Date range picker
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              shape: const StadiumBorder(),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               final picked = await showDateRangePicker(
@@ -195,8 +196,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           // Check-out Date range picker
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              shape: const StadiumBorder(),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               final picked = await showDateRangePicker(
@@ -252,13 +253,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             },
           ),
 
-          if (!isMobile) const Spacer() else const SizedBox(height: 20),
+          if (!isMobile) const Spacer() else SizedBox(height: styled(20, 14)),
           SizedBox(
             height: 56,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: stays.isEmpty || _isGenerating
                   ? null
@@ -295,7 +296,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             )
           : Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(styled(24, 14)),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

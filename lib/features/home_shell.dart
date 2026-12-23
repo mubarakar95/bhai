@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/constants/app_style.dart';
 import '../core/constants/colors.dart';
 import '../core/models/subscription_plan.dart';
 import '../core/providers/app_providers.dart';
@@ -111,6 +112,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
             mainAxisSize: MainAxisSize.min,
             children: [
               const OnlineStorageBar(),
+              if (isYouthStyle)
+                _buildYouthMenu(currentIndex)
+              else
               SafeArea(
             top: false,
             child: Container(
@@ -142,6 +146,45 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Flat, regular-height menu of the youth style.
+  Widget _buildYouthMenu(int currentIndex) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: AppColors.glassBorder)),
+      ),
+      child: NavigationBar(
+        height: 60,
+        elevation: 0,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.primary.withValues(alpha: 0.14),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 13.5,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+            color: isSelected ? AppColors.primary : AppColors.textSecondary,
+          );
+        }),
+        selectedIndex: currentIndex,
+        onDestinationSelected: (index) => ref.read(homeNavIndexProvider.notifier).state = index,
+        destinations: [
+          for (final (icon, label) in [
+            (Icons.home_rounded, tr('Home')),
+            (Icons.people_alt_rounded, tr('Guests')),
+            (Icons.business_rounded, tr('Properties')),
+            (Icons.tune_rounded, tr('Settings')),
+          ])
+            NavigationDestination(
+              icon: Icon(icon, size: 23, color: AppColors.textSecondary),
+              selectedIcon: Icon(icon, size: 23, color: AppColors.primary),
+              label: label,
+            ),
+        ],
       ),
     );
   }

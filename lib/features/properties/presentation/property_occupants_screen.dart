@@ -10,6 +10,7 @@ import '../../guests/presentation/add_guest_flow.dart';
 import '../../guests/presentation/guests_screen.dart';
 import '../../guests/presentation/select_previous_guest_sheet.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
 
 class PropertyOccupantsScreen extends ConsumerStatefulWidget {
   final Property property;
@@ -91,7 +92,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: styled(20, 14)),
 
               // Option 1: Select Previous / Checked-Out Guest
               InkWell(
@@ -122,12 +123,12 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                     );
                   }
                 },
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(styled(16, 12)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -177,12 +178,12 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(styled(16, 12)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -300,16 +301,16 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
         onPressed: () => _showAddGuestOptions(context, widget.property),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(styled(16, 12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Property Occupancy Metric Strip
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(styled(24, 14)),
                 border: Border.all(color: AppColors.glassBorder),
                 boxShadow: const [
                   BoxShadow(
@@ -352,7 +353,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: TextField(
@@ -414,7 +415,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                 padding: const EdgeInsets.all(36),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(styled(24, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
                 child: Column(
@@ -464,7 +465,7 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
                       color: AppColors.glassCard,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(styled(22, 14)),
                       border: Border.all(
                         color: isBlacklisted
                             ? AppColors.alertRed.withOpacity(0.4)
@@ -481,9 +482,9 @@ class _PropertyOccupantsScreenState extends ConsumerState<PropertyOccupantsScree
                     ),
                     child: Material(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(styled(22, 14)),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(styled(22, 14)),
                         onTap: () {
                           Navigator.push(
                             context,

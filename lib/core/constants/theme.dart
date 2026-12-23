@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'app_style.dart';
 import 'colors.dart';
 
 ThemeData getAppTheme() {
@@ -18,7 +19,7 @@ ThemeData getAppTheme() {
       elevation: 0,
       shape: RoundedRectangleBorder(
         side: const BorderSide(color: AppColors.glassBorder, width: 1),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(styled(24, 16)),
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -41,19 +42,30 @@ ThemeData getAppTheme() {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        shape: const StadiumBorder(),
-        minimumSize: const Size(48, 48), // easy to tap
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        shape: buttonShape(),
+        minimumSize: Size(48, styled(48, 42)), // easy to tap
+        padding: EdgeInsets.symmetric(horizontal: styled(24, 18), vertical: styled(12, 8)),
         textStyle: GoogleFonts.nunito(
           fontSize: 17,
           fontWeight: FontWeight.bold,
         ),
       ),
     ),
+    outlinedButtonTheme: isYouthStyle
+        ? OutlinedButtonThemeData(
+            style: OutlinedButton.styleFrom(shape: buttonShape(), minimumSize: const Size(48, 42)),
+          )
+        : null,
+    floatingActionButtonTheme: isYouthStyle
+        ? const FloatingActionButtonThemeData(
+            extendedSizeConstraints: BoxConstraints.tightFor(height: 48),
+            extendedPadding: EdgeInsets.symmetric(horizontal: 16),
+          )
+        : null,
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
-        shape: const StadiumBorder(),
+        shape: buttonShape(),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         textStyle: GoogleFonts.nunito(
           fontSize: 16,
@@ -64,17 +76,17 @@ ThemeData getAppTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      contentPadding: EdgeInsets.symmetric(horizontal: styled(20, 14), vertical: styled(16, 12)),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(styled(16, 12)),
         borderSide: const BorderSide(color: AppColors.inputBorder, width: 1.2),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(styled(16, 12)),
         borderSide: const BorderSide(color: AppColors.inputBorder, width: 1.2),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(styled(16, 12)),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
       labelStyle: GoogleFonts.nunito(fontSize: 17, color: AppColors.textSecondary),

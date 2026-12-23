@@ -16,9 +16,11 @@ import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../properties/presentation/add_edit_property_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/date_of_birth_field.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../plans/presentation/premium_plans_screen.dart';
 import '../../../core/utils/try_save.dart';
+import '../../../core/constants/app_style.dart';
 
 class GuestsScreen extends ConsumerStatefulWidget {
   const GuestsScreen({Key? key}) : super(key: key);
@@ -63,10 +65,10 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
           // Glass Filter & Search Bar
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(styled(16, 12)),
             decoration: BoxDecoration(
               color: AppColors.glassCard,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(styled(28, 14)),
               border: Border.all(color: AppColors.glassBorder),
               boxShadow: const [
                 BoxShadow(
@@ -114,7 +116,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                             color: (!_filterBlacklistedOnly && _selectedPropertyFilterId == null)
                                 ? AppColors.primaryPill
                                 : AppColors.neutralPill,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(styled(20, 14)),
                           ),
                           child: Text(
                             tr('All Guests'),
@@ -138,7 +140,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
                             color: _filterBlacklistedOnly ? AppColors.primaryPill : AppColors.neutralPill,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(styled(20, 14)),
                           ),
                           child: Row(
                             children: [
@@ -179,7 +181,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               decoration: BoxDecoration(
                                 color: isSelected ? AppColors.primaryPill : AppColors.neutralPill,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(styled(20, 14)),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -352,7 +354,7 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
                       margin: const EdgeInsets.only(bottom: 10),
                       decoration: BoxDecoration(
                         color: AppColors.glassCard,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(styled(24, 14)),
                         border: Border.all(color: AppColors.glassBorder),
                         boxShadow: const [
                           BoxShadow(
@@ -572,7 +574,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.block_rounded, color: AppColors.alertRed, size: 28),
@@ -591,7 +593,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK'), style: TextStyle(fontWeight: FontWeight.bold)),
@@ -605,7 +607,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
@@ -626,7 +628,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -660,7 +662,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
           title: Row(
             children: [
               Icon(Icons.edit_calendar_rounded, color: AppColors.primaryPill),
@@ -728,7 +730,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () async {
                 Navigator.pop(ctx);
@@ -768,7 +770,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlgState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
           title: Row(
             children: [
               Icon(Icons.currency_rupee_rounded, color: AppColors.primaryPill),
@@ -819,7 +821,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () async {
                 if (!formKey.currentState!.validate()) return;
@@ -879,7 +881,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
           final availableRooms = rooms.where((r) => r.id != widget.stay.roomId).toList();
 
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
             title: Row(
               children: [
                 Icon(Icons.swap_horiz_rounded, color: AppColors.primary),
@@ -1072,7 +1074,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  shape: const StadiumBorder(),
+                  shape: buttonShape(),
                 ),
                 onPressed: () async {
                   if (!formKey.currentState!.validate()) return;
@@ -1122,7 +1124,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Text(tr('Camp Details')),
           content: Text(tr('Camp details for property ID "{0}" could not be found locally.', [widget.stay.propertyId])),
           actions: [
@@ -1199,7 +1201,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
               const Divider(height: 1),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(styled(20, 14)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1209,7 +1211,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           height: 180,
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(styled(20, 14)),
                             border: Border.all(color: AppColors.glassBorder),
                           ),
                           clipBehavior: Clip.antiAlias,
@@ -1228,10 +1230,10 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           ),
                         ),
                       Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: EdgeInsets.all(styled(16, 12)),
                         decoration: BoxDecoration(
                           color: AppColors.neutralPill.withOpacity(0.4),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(styled(20, 14)),
                           border: Border.all(color: AppColors.glassBorder),
                         ),
                         child: Column(
@@ -1252,7 +1254,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: styled(20, 14)),
                       Row(
                         children: [
                           if (camp.contactNo.isNotEmpty) ...[
@@ -1261,7 +1263,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: AppColors.primaryPill,
                                   side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
-                                  shape: const StadiumBorder(),
+                                  shape: buttonShape(),
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                 ),
                                 icon: const Icon(Icons.call_rounded, size: 18),
@@ -1276,7 +1278,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryPill,
                                 foregroundColor: Colors.white,
-                                shape: const StadiumBorder(),
+                                shape: buttonShape(),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                               icon: const Icon(Icons.edit_rounded, size: 18),
@@ -1469,7 +1471,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: AppColors.glassCard,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(styled(24, 14)),
                         border: Border.all(color: AppColors.glassBorder),
                         boxShadow: const [
                           BoxShadow(
@@ -1487,7 +1489,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryPill,
                                 foregroundColor: Colors.white,
-                                shape: const StadiumBorder(),
+                                shape: buttonShape(),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                               onPressed: () => _makeCall(guest.mobileNo),
@@ -1506,7 +1508,7 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF25D366),
                                 foregroundColor: Colors.white,
-                                shape: const StadiumBorder(),
+                                shape: buttonShape(),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                               onPressed: () => _openWhatsApp(guest.mobileNo),
@@ -1520,15 +1522,15 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     if (guest.isBlacklisted) ...[
                       // 0. Official Blacklist Record & Landlord Contact Card
                       Container(
-                        padding: const EdgeInsets.all(18),
+                        padding: EdgeInsets.all(styled(18, 14)),
                         decoration: BoxDecoration(
                           color: AppColors.alertRed.withOpacity(0.08),
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(styled(24, 14)),
                           border: Border.all(color: AppColors.alertRed, width: 1.5),
                         ),
                         child: Column(
@@ -1616,12 +1618,12 @@ class _GuestDetailScreenState extends ConsumerState<GuestDetailScreen> {
                             if (_blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.alertRed,
                                     foregroundColor: Colors.white,
-                                    shape: const StadiumBorder(),
+                                    shape: buttonShape(),
                                     elevation: 0,
                                   ),
                                   onPressed: () => _makeCall(_blacklistingOwner!.mobileNo),
@@ -1663,7 +1665,7 @@ child: ElevatedButton.icon(
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: styled(20, 14)),
                     ],
 
                     // 1. Official Identity Verification Card (Enhanced Typography)
@@ -1719,7 +1721,7 @@ child: ElevatedButton.icon(
                           _buildDetailField(tr('Father\'s Name'), guest.fatherName),
                           if (guest.motherName != null) _buildDetailField(tr('Mother\'s Name'), guest.motherName!),
                           _buildDetailField(tr('Origin Police Circle'), guest.policeStationCircle),
-                          _buildDetailField(tr('DOB'), trDate('dd-MMM-yyyy', guest.dob)),
+                          _buildDetailField(tr('DOB'), formatDateOfBirth(guest.dob)),
                           _buildDetailField(
                             tr('Full Address'),
                             '${guest.address}, ${guest.city}, ${guest.state} - ${guest.pincode}',
@@ -1727,7 +1729,7 @@ child: ElevatedButton.icon(
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
 
 
@@ -1867,7 +1869,7 @@ child: ElevatedButton.icon(
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
 
 
@@ -1960,12 +1962,12 @@ child: ElevatedButton.icon(
                           ),
                           const SizedBox(height: 12),
                           ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryPill,
                                 foregroundColor: Colors.white,
-                                shape: const StadiumBorder(),
+                                shape: buttonShape(),
                                 elevation: 0,
                               ),
                               icon: const Icon(Icons.travel_explore_rounded, size: 18),
@@ -1979,7 +1981,7 @@ child: ElevatedButton.icon(
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
 
 
@@ -1996,10 +1998,10 @@ child: ElevatedButton.icon(
                         final pendingAmount = billing.pendingAmount;
 
                         return Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: EdgeInsets.all(styled(20, 14)),
                           decoration: BoxDecoration(
                             color: AppColors.glassCard,
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(styled(24, 14)),
                             border: Border.all(
                               color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
                               width: 1.5,
@@ -2202,12 +2204,12 @@ child: ElevatedButton.icon(
                               Column(
                                 children: [
                                   ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: OutlinedButton.icon(
                                       style: OutlinedButton.styleFrom(
                                         foregroundColor: AppColors.primaryPill,
                                         side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
-                                        shape: const StadiumBorder(),
+                                        shape: buttonShape(),
                                       ),
                                       onPressed: () {
                                         Navigator.push(
@@ -2227,11 +2229,11 @@ child: OutlinedButton.icon(
                                   if (widget.stay.status == 'active') ...[
                                     const SizedBox(height: 10),
                                     ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.primary,
-                                          shape: const StadiumBorder(),
+                                          shape: buttonShape(),
                                         ),
                                         onPressed: () => _showTransferRoomDialog(context),
                                         icon: const Icon(Icons.swap_horiz_rounded, size: 20),
@@ -2243,11 +2245,11 @@ child: ElevatedButton.icon(
                                     ),
                                     const SizedBox(height: 10),
                                     ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.alertRed,
-                                          shape: const StadiumBorder(),
+                                          shape: buttonShape(),
                                         ),
                                         onPressed: () => _triggerCheckoutSettlement(context, billing.pendingAmount),
                                         icon: const Icon(Icons.exit_to_app_rounded, size: 20),
@@ -2261,11 +2263,11 @@ child: ElevatedButton.icon(
                                   if (widget.stay.status != 'active') ...[
                                     const SizedBox(height: 10),
                                     ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: AppColors.verifiedGreen,
-                                          shape: const StadiumBorder(),
+                                          shape: buttonShape(),
                                         ),
                                         onPressed: () {
                                           final guest = dbService.getCachedPersonById(widget.stay.personId) ?? widget.stay.person;
@@ -2295,7 +2297,7 @@ child: ElevatedButton.icon(
                       loading: () => const Center(child: CircularProgressIndicator()),
                       error: (e, s) => Text(tr('Error loading billing summary: {0}', [e])),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     // 3. Cross-Property Stay History
                     Text(
@@ -2312,10 +2314,10 @@ child: ElevatedButton.icon(
                       data: (historyList) {
                         if (historyList.isEmpty) {
                           return Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(styled(16, 12)),
                             decoration: BoxDecoration(
                               color: AppColors.glassCard,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(styled(20, 14)),
                               border: Border.all(color: AppColors.glassBorder),
                             ),
                             child: Center(child: Text(tr('No other stays documented.'))),
@@ -2325,7 +2327,7 @@ child: ElevatedButton.icon(
                         return Container(
                           decoration: BoxDecoration(
                             color: AppColors.glassCard,
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(styled(24, 14)),
                             border: Border.all(color: AppColors.glassBorder),
                           ),
                           child: ListView.separated(
@@ -2399,7 +2401,7 @@ child: ElevatedButton.icon(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: btnBg,
                                 foregroundColor: Colors.white,
-                                shape: const StadiumBorder(),
+                                shape: buttonShape(),
                               ),
                               onPressed: () {
                                 if (isBlacklisted) {
@@ -2407,7 +2409,7 @@ child: ElevatedButton.icon(
                                     showDialog(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
                                         title: Row(
                                           children: [
                                             Icon(Icons.lock_rounded, color: AppColors.alertRed),
@@ -2469,7 +2471,7 @@ child: ElevatedButton.icon(
                               color: guest.isBlacklisted ? const Color(0xFFCBD5E1) : AppColors.alertRed,
                               width: 1.5,
                             ),
-                            shape: const StadiumBorder(),
+                            shape: buttonShape(),
                           ),
                           onPressed: () => _confirmDeleteGuest(context, guest),
                           icon: Icon(
@@ -2542,7 +2544,7 @@ child: ElevatedButton.icon(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
         builder: (dialogCtx, setLocal) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Text(tr('Check the balance')),
           content: SingleChildScrollView(
             child: Column(
@@ -2644,7 +2646,7 @@ child: ElevatedButton.icon(
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: pendingAmount > 0 ? AppColors.alertRed : AppColors.verifiedGreen,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(dialogCtx, 'settle'),
               child: Text(
@@ -2729,7 +2731,7 @@ child: ElevatedButton.icon(
       barrierDismissible: false,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           title: Text(tr('Blacklist this guest for all owners')),
           content: SingleChildScrollView(
@@ -2786,7 +2788,7 @@ child: ElevatedButton.icon(
                     child: Text(tr('Cancel')),
                   ),
                   ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.alertRed, shape: const StadiumBorder()),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.alertRed, shape: buttonShape()),
                     onPressed: () async {
                       String reason = reasonController.text.trim();
                       if (reason.isEmpty) {
@@ -2845,7 +2847,7 @@ child: ElevatedButton.icon(
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.lock_rounded, color: AppColors.alertRed),
@@ -2859,7 +2861,7 @@ child: ElevatedButton.icon(
           ),
           actions: [
             ElevatedButton(
-              style: ElevatedButton.styleFrom(shape: const StadiumBorder()),
+              style: ElevatedButton.styleFrom(shape: buttonShape()),
               onPressed: () => Navigator.pop(context),
               child: Text(tr('OK')),
             ),
@@ -2872,13 +2874,13 @@ child: ElevatedButton.icon(
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Text(tr('Remove from blacklist')),
         content: Text(tr('Are you sure you want to remove the blacklisted status for {0}?', [guest.name])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Cancel'))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.verifiedGreen, shape: const StadiumBorder()),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.verifiedGreen, shape: buttonShape()),
             onPressed: () async {
               try {
                 await dbService.unblacklistGuest(guest.id);

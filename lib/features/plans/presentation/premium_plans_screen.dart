@@ -8,6 +8,7 @@ import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/phone_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
+import '../../../core/constants/app_style.dart';
 
 /// Payments are taken on this WhatsApp number until the payment gateway is ready.
 const _whatsAppNumber = '919656399452';
@@ -68,7 +69,7 @@ class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Text(
           tr('Could not open WhatsApp app.'),
           textAlign: TextAlign.center,
@@ -84,7 +85,7 @@ class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              style: ElevatedButton.styleFrom(minimumSize: Size.fromHeight(styled(52, 44))),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             ),
@@ -117,7 +118,7 @@ class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
                       : tr('You have Premium until {0}. After that, new records are saved only on this phone.',
                           [trDate('dd MMM yyyy', end.toLocal())]),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: styled(20, 14)),
             Text(
               tr('What you get with Premium'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain),
@@ -164,10 +165,10 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = isFree ? const Color(0xFF7C2D12) : const Color(0xFF14532D);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(styled(16, 12)),
       decoration: BoxDecoration(
         color: isFree ? const Color(0xFFFEF3C7) : AppColors.verifiedBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(styled(20, 14)),
       ),
       child: Row(
         children: [
@@ -228,10 +229,10 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(styled(18, 14)),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(styled(24, 14)),
         border: Border.all(color: AppColors.glassBorder, width: 1.5),
       ),
       child: Column(
@@ -263,7 +264,7 @@ class _PlanCard extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0B7A4B),
               foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(56),
+              minimumSize: Size.fromHeight(styled(56, 44)),
             ),
             onPressed: onBuy,
             icon: const Icon(Icons.chat_rounded, size: 24),

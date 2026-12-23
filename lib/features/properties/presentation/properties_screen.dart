@@ -8,6 +8,7 @@ import 'property_detail_screen.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class PropertiesScreen extends ConsumerStatefulWidget {
   const PropertiesScreen({Key? key}) : super(key: key);
@@ -46,7 +47,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(styled(16, 12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -56,7 +57,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(styled(24, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                   boxShadow: const [
                     BoxShadow(
@@ -86,7 +87,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    contentPadding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                   ),
                   onChanged: (val) {
                     setState(() => _searchQuery = val.trim().toLowerCase());
@@ -120,10 +121,10 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
 
                   if (properties.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: EdgeInsets.all(styled(24, 14)),
                       decoration: BoxDecoration(
                         color: AppColors.glassCard,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(styled(24, 14)),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
                       child: Center(
@@ -137,10 +138,10 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
 
                   if (filteredProperties.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(28),
+                      padding: EdgeInsets.all(styled(28, 14)),
                       decoration: BoxDecoration(
                         color: AppColors.glassCard,
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(styled(24, 14)),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
                       child: Column(
@@ -174,7 +175,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           decoration: BoxDecoration(
                             color: AppColors.glassCard,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(styled(20, 14)),
                             border: Border.all(color: AppColors.glassBorder),
                             boxShadow: const [
                               BoxShadow(
@@ -229,7 +230,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                             margin: const EdgeInsets.only(bottom: 14),
                             decoration: BoxDecoration(
                               color: AppColors.glassCard,
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(styled(24, 14)),
                               border: Border.all(color: AppColors.glassBorder),
                               boxShadow: const [
                                 BoxShadow(
@@ -241,9 +242,9 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                             ),
                             child: Material(
                               color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(styled(24, 14)),
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(styled(24, 14)),
                                 onTap: () {
                                   Navigator.push(
                                     context,
@@ -253,7 +254,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                                   );
                                 },
                                 child: Padding(
-                                  padding: const EdgeInsets.all(16),
+                                  padding: EdgeInsets.all(styled(16, 12)),
                                   child: Row(
                                     children: [
                                       Container(
@@ -376,10 +377,10 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, s) => Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(styled(20, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.alertRed.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.alertRed.withOpacity(0.3)),
                   ),
                   child: Column(
@@ -395,7 +396,7 @@ class _PropertiesScreenState extends ConsumerState<PropertiesScreen> {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
-                          shape: const StadiumBorder(),
+                          shape: buttonShape(),
                         ),
                         onPressed: () {
                           ref.read(propertiesProvider.notifier).loadProperties();

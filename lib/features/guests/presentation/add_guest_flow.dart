@@ -13,7 +13,9 @@ import '../../../core/widgets/photo_crop_screen.dart';
 import '../../../core/widgets/free_plan_reminder.dart';
 import 'select_previous_guest_sheet.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/widgets/date_of_birth_field.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class AddGuestFlow extends ConsumerStatefulWidget {
   final String? initialPropertyId;
@@ -189,7 +191,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -298,7 +300,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
         contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
         actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -387,7 +389,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primaryPill,
                             side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
-                            shape: const StadiumBorder(),
+                            shape: buttonShape(),
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                           ),
                           onPressed: () => _makeCall(owner.mobileNo),
@@ -457,7 +459,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -868,7 +870,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: AppColors.glassCard,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(styled(24, 14)),
         border: Border.all(color: AppColors.glassBorder),
       ),
       child: Row(
@@ -934,10 +936,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(styled(20, 14)),
             decoration: BoxDecoration(
               color: AppColors.glassCard,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(styled(24, 14)),
               border: Border.all(color: AppColors.glassBorder),
             ),
             child: Form(
@@ -974,7 +976,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: styled(20, 14)),
 
                   TextFormField(
                     controller: _aadhaarController,
@@ -1017,7 +1019,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryPill,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       onPressed: _isVerifyingAadhaar ? null : _verifyAadhaar,
@@ -1055,7 +1057,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: EdgeInsets.symmetric(vertical: styled(14, 10), horizontal: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
                   backgroundColor: AppColors.primaryPill.withOpacity(0.06),
@@ -1076,10 +1078,10 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
             // 1. Blacklist Alert
             if (_existingPerson != null && _existingPerson!.isBlacklisted) ...[
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(styled(18, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.alertRed.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(styled(22, 14)),
                   border: Border.all(color: AppColors.alertRed, width: 1.5),
                 ),
                 child: Column(
@@ -1109,12 +1111,12 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                     if (_blacklistingOwner != null && _blacklistingOwner!.mobileNo.isNotEmpty) ...[
                       const SizedBox(height: 12),
                       ConstrainedBox(
-constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 56),
+constraints: BoxConstraints(minWidth: double.infinity, minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.alertRed,
                             foregroundColor: Colors.white,
-                            shape: const StadiumBorder(),
+                            shape: buttonShape(),
                             elevation: 0,
                           ),
                           onPressed: () => _makeCall(_blacklistingOwner!.mobileNo),
@@ -1135,10 +1137,10 @@ child: ElevatedButton.icon(
             // 2. Active Stay in Another Property Alert
             if (_activeStayInOtherProperty != null) ...[
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(styled(18, 14)),
                 decoration: BoxDecoration(
                   color: Colors.amber.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(styled(22, 14)),
                   border: Border.all(color: Colors.orange.shade800, width: 1.5),
                 ),
                 child: Column(
@@ -1174,10 +1176,10 @@ child: ElevatedButton.icon(
             // 3. Status Summary Card (Existing vs New)
             if (_existingPerson != null) ...[
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(styled(18, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.verifiedBg,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(styled(22, 14)),
                   border: Border.all(color: AppColors.verifiedGreen.withOpacity(0.5)),
                 ),
                 child: Row(
@@ -1226,10 +1228,10 @@ child: ElevatedButton.icon(
               ),
             ] else ...[
               Container(
-                padding: const EdgeInsets.all(18),
+                padding: EdgeInsets.all(styled(18, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(styled(22, 14)),
                   border: Border.all(color: AppColors.primary.withOpacity(0.3)),
                 ),
                 child: Row(
@@ -1261,14 +1263,14 @@ child: ElevatedButton.icon(
               ),
             ],
 
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryPill,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
                 onPressed: _proceedToProfileStep,
@@ -1296,10 +1298,10 @@ child: ElevatedButton.icon(
           children: [
             // Photos Section with Zoom & Crop
             Container(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(styled(18, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(styled(24, 14)),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: Column(
@@ -1401,10 +1403,10 @@ child: ElevatedButton.icon(
 
             // Profile Fields
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(styled(20, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(styled(24, 14)),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: Column(
@@ -1442,33 +1444,9 @@ child: ElevatedButton.icon(
                   ),
                   const SizedBox(height: 12),
 
-                  // Date of Birth Picker
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: const BorderSide(color: AppColors.glassBorder),
-                    ),
-                    leading: const Icon(Icons.cake_rounded, color: AppColors.primaryPill),
-                    title: Text(
-                      _dob == null ? tr('Date of Birth *') : tr('DOB: {0}', [trDate('dd MMM yyyy', _dob!)]),
-                      style: TextStyle(
-                        fontWeight: _dob != null ? FontWeight.bold : FontWeight.normal,
-                        color: _dob != null ? AppColors.textMain : AppColors.textSecondary,
-                      ),
-                    ),
-                    trailing: const Icon(Icons.calendar_today_rounded, size: 20),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: _dob ?? DateTime(1995, 1, 1),
-                        firstDate: DateTime(1940),
-                        lastDate: DateTime.now().subtract(const Duration(days: 365 * 14)),
-                      );
-                      if (picked != null) {
-                        setState(() => _dob = picked);
-                      }
-                    },
+                  DateOfBirthField(
+                    value: _dob,
+                    onChanged: (date) => setState(() => _dob = date),
                   ),
                   const SizedBox(height: 12),
 
@@ -1559,7 +1537,7 @@ child: ElevatedButton.icon(
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: styled(20, 14)),
 
             // Step 1 Actions
             Row(
@@ -1567,7 +1545,7 @@ child: ElevatedButton.icon(
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => setState(() => _currentStep = 0),
@@ -1581,7 +1559,7 @@ child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _proceedToAllocationStep,
@@ -1590,7 +1568,7 @@ child: ElevatedButton.icon(
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
           ],
         ),
       ),
@@ -1666,10 +1644,10 @@ child: ElevatedButton.icon(
             const SizedBox(height: 14),
 
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(styled(20, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(styled(24, 14)),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: Column(
@@ -1900,7 +1878,7 @@ child: ElevatedButton.icon(
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: styled(20, 14)),
 
             // Step 2 Actions
             Row(
@@ -1908,7 +1886,7 @@ child: ElevatedButton.icon(
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => setState(() => _currentStep = 1),
@@ -1922,7 +1900,7 @@ child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _proceedToPaymentStep,
@@ -1931,7 +1909,7 @@ child: ElevatedButton.icon(
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
           ],
         ),
       ),
@@ -2005,10 +1983,10 @@ child: ElevatedButton.icon(
             const SizedBox(height: 14),
 
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(styled(20, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(styled(24, 14)),
                 border: Border.all(color: AppColors.glassBorder),
               ),
               child: Column(
@@ -2087,7 +2065,7 @@ child: ElevatedButton.icon(
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
 
             // Step 3 Actions
             Row(
@@ -2095,7 +2073,7 @@ child: ElevatedButton.icon(
                 Expanded(
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
                     onPressed: () => setState(() => _currentStep = 2),
@@ -2109,7 +2087,7 @@ child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.verifiedGreen,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
                     onPressed: _isSubmitting ? null : _submitAll,
@@ -2128,7 +2106,7 @@ child: ElevatedButton.icon(
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: styled(24, 14)),
           ],
         ),
       ),

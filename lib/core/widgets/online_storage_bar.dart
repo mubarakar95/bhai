@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/plans/presentation/premium_plans_screen.dart';
+import '../constants/app_style.dart';
 import '../l10n/app_language.dart';
 import '../models/subscription_plan.dart';
 import '../providers/app_providers.dart';
@@ -29,14 +30,14 @@ class OnlineStorageBar extends ConsumerWidget {
             MaterialPageRoute(builder: (_) => const PremiumPlansScreen()),
           ),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: BoxConstraints(minHeight: styled(52, 44)),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: Color(0xFFF59E0B))),
             ),
             child: Row(
               children: [
-                Icon(isFree ? Icons.cloud_off_rounded : Icons.schedule_rounded, color: ink, size: 26),
+                Icon(isFree ? Icons.cloud_off_rounded : Icons.schedule_rounded, color: ink, size: styled(26, 20)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -49,7 +50,7 @@ class OnlineStorageBar extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(Icons.info_rounded, color: ink, size: 28),
+                Icon(Icons.info_rounded, color: ink, size: styled(28, 20)),
               ],
             ),
           ),

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/constants/app_style.dart';
 
 class PdfReportViewerScreen extends StatelessWidget {
   final Uint8List pdfBytes;
@@ -41,7 +42,7 @@ class PdfReportViewerScreen extends StatelessWidget {
           canChangePageFormat: false,
           canChangeOrientation: false,
           pdfFileName: fileName,
-          previewPageMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          previewPageMargin: EdgeInsets.symmetric(horizontal: 12, vertical: styled(16, 10)),
           loadingWidget: const Center(
             child: CircularProgressIndicator(color: AppColors.primaryPill),
           ),

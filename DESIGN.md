@@ -105,3 +105,16 @@ Because this app handles official guest records, identity verification details, 
 ### Avatars & Media
 - **Guest Photos**: Circular avatars with a thin green ring for verified guests or red ring for blacklisted guests.
 - **Photo Viewer**: Edge-to-edge full-screen viewer with dark scrim overlay and translucent rounded close button.
+
+## Two styles
+
+The phone app has two looks, chosen on a new phone after the language and later in
+Settings > App style (`lib/core/constants/app_style.dart`):
+
+- **Elderly**: everything above. It is also the look until somebody chooses.
+- **Youth**: same colours, text at 0.9 of the elderly size, buttons 42 to 44 px high
+  with 12 px corners, cards with 14 to 16 px corners, a slim white title bar, a flat
+  menu and its own home screen (`youth_home.dart`).
+
+Write sizes for a new screen as `styled(elderly, youth)`, and button outlines as
+`buttonShape()`. Text gets smaller by itself. The desktop web app has no styles.

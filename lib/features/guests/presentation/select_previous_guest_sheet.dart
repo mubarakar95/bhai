@@ -5,6 +5,7 @@ import '../../../core/models/models.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
 
 /// Modal bottom sheet to search and select a previously registered or
 /// checked-out guest to re-allocate into a property/room without re-doing KYC.
@@ -75,7 +76,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
         context: context,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Container(
@@ -136,7 +137,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.alertRed,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(tr('Continue anyway'), style: TextStyle(fontWeight: FontWeight.bold)),
@@ -168,7 +169,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
       final proceed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Container(
@@ -198,7 +199,7 @@ class _SelectPreviousGuestSheetState extends ConsumerState<SelectPreviousGuestSh
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(tr('Continue')),

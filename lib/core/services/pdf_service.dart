@@ -409,7 +409,7 @@ class PdfService {
                               style: pw.TextStyle(
                                   font: fontBody, fontSize: 8.5)),
                           pw.Text(
-                              'DOB: ${DateFormat('dd-MMM-yyyy').format(guest.dob)}',
+                              'DOB: ${DateFormat('dd/MM/yyyy').format(guest.dob)}',
                               style: pw.TextStyle(
                                   font: fontBody, fontSize: 8.5)),
                           pw.Text('Mobile: ${guest.mobileNo}',
