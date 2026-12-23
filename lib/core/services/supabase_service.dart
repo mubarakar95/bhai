@@ -760,7 +760,24 @@ class SupabaseService {
     }
   }
 
-  Future<void> _saveOfflineDataToDisk() async {
+  Future<void>? _saveRunning;
+  Future<void>? _saveWaiting;
+
+  /// Saves the cache and the upload queue. Only one save runs at a time: two writing the
+  /// same file together left it unreadable, which lost every change not yet uploaded.
+  /// Calls made during a save share the next one, which includes their changes.
+  Future<void> _saveOfflineDataToDisk() {
+    final running = _saveRunning;
+    if (running != null) {
+      return _saveWaiting ??= running.then((_) {
+        _saveWaiting = null;
+        return _saveOfflineDataToDisk();
+      });
+    }
+    return _saveRunning = _writeOfflineData().whenComplete(() => _saveRunning = null);
+  }
+
+  Future<void> _writeOfflineData() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/offline_db.json');
@@ -817,7 +834,11 @@ class SupabaseService {
         'rejected_sync': rejectedSyncItems,
       };
 
-      await file.writeAsString(jsonEncode(data));
+      // Written beside the real file and swapped in, so closing the app midway keeps the
+      // last good copy.
+      final temp = File('${file.path}.tmp');
+      await temp.writeAsString(jsonEncode(data), flush: true);
+      await temp.rename(file.path);
     } catch (e) {
       debugPrint('Error saving offline cache to disk: $e');
     }

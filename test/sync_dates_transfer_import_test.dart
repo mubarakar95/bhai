@@ -220,6 +220,22 @@ void main() {
       expect(db.rejectedSyncItems, isEmpty);
     });
 
+    test('saves that overlap never leave a broken offline file', () async {
+      final saves = <Future<void>>[];
+      for (var i = 0; i < 300; i++) {
+        saves.add(db.discardRejectedSync());
+        // Long and short contents in turn: overlapping writes left the end of a long one.
+        db.rejectedSyncItems.add({'table': 'x', 'note': 'x' * (i.isEven ? 200000 : 10)});
+        await Future<void>.delayed(Duration.zero);
+        if (i % 10 == 9) {
+          await Future.wait(saves);
+          saves.clear();
+          final saved = jsonDecode(offlineFile.readAsStringSync()) as Map;
+          expect((saved['rejected_sync'] as List).single['note'], hasLength(10));
+        }
+      }
+    });
+
     test('a change waits behind older ones it may depend on', () async {
       replies['POST properties'] = (503, {'code': '503', 'message': 'down'});
       final p = await db.addProperty(newProperty('Offline house'));
