@@ -3,10 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
-import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
-import '../../../core/widgets/subscription_upgrade_dialog.dart';
+import '../../../core/widgets/free_plan_reminder.dart';
 import 'add_edit_property_screen.dart';
 import 'room_occupants_screen.dart';
 import 'property_occupants_screen.dart';
@@ -276,7 +275,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
 
                           await ref.read(roomsProvider(propertyId).notifier).addRoom(newRoom);
                           if (mounted) {
-                            Navigator.pop(context);
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
+                            remindFreeOwner(navigator, ref.read(authProvider).value);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(tr('Room registered successfully under property.'))),
                             );
@@ -948,20 +949,6 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       ),
                       onPressed: () {
-                        final currentRooms = ref.read(roomsProvider(currentProp.id)).value?.length ?? 0;
-                        final owner = ref.read(authProvider).value;
-                        final check = SubscriptionPlanConfig.checkCanAddRoom(
-                          owner: owner,
-                          currentRoomCount: currentRooms,
-                        );
-                        if (!check.canAdd) {
-                          SubscriptionUpgradeDialog.show(
-                            context,
-                            limitWarningTitle: 'Room Limit Reached',
-                            limitWarningMessage: check.reason,
-                          );
-                          return;
-                        }
                         _showAddOrEditRoomDialog(currentProp.id);
                       },
                       icon: const Icon(Icons.add_rounded, size: 18),

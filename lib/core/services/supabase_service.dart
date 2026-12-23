@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import '../models/models.dart';
+import '../models/subscription_plan.dart';
 import '../utils/image_optimizer.dart';
 import '../l10n/app_language.dart';
 
@@ -51,6 +52,19 @@ class SupabaseService {
   DateTime? _lastStaysSync;
   final Map<String, DateTime> _lastRoomsSync = {};
   final Map<String, DateTime> _lastPaymentsSync = {};
+
+  /// Whether this owner's records may be saved online. Free owners keep everything on the
+  /// phone: their changes wait in the upload queue and are sent if they buy a plan. The
+  /// server applies the same rule (has_active_plan), so this is not the security check.
+  bool get isOnlineStorageAllowed =>
+      _useMock || _cachedOwner == null || !SubscriptionPlanConfig.isFreeTier(_cachedOwner);
+
+  /// The free owner whose online records have all been copied to this phone. From then on
+  /// the phone is the only up-to-date copy, so it is never refreshed from the server.
+  String? _phoneOnlyOwnerId;
+
+  bool get _isPhoneOnly =>
+      !isOnlineStorageAllowed && _phoneOnlyOwnerId != null && _phoneOnlyOwnerId == currentOwnerId;
 
   int get pendingSyncCount => _pendingSyncQueue.length;
   List<Person> get allCachedPersons => _useMock ? List.unmodifiable(_mockPersons) : List.unmodifiable(_cachedPersons);
@@ -666,16 +680,23 @@ class SupabaseService {
 
   // --- Offline-First Persistence & Sync Engine ---
 
+  /// Points saved photo paths at the app's folder as it is now. An iPhone gives the app a
+  /// new folder on every update, and the photos move with it.
+  @visibleForTesting
+  static String withCurrentPhotoFolder(String json, String folder) => json.replaceAll(
+      RegExp(r'"/[^"]*/offline_photos/'), '"$folder/offline_photos/');
+
   Future<void> _loadOfflineDataFromDisk() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/offline_db.json');
       if (!await file.exists()) return;
 
-      final content = await file.readAsString();
+      final content = withCurrentPhotoFolder(await file.readAsString(), dir.path);
       if (content.trim().isEmpty) return;
 
       final data = jsonDecode(content) as Map<String, dynamic>;
+      _phoneOnlyOwnerId = data['phone_only_owner'] as String?;
 
       if (data['cached_owner'] != null) {
         _cachedOwner = Owner.fromJson(Map<String, dynamic>.from(data['cached_owner']));
@@ -833,6 +854,7 @@ class SupabaseService {
         'payments': payJson,
         'pending_sync': _pendingSyncQueue,
         'rejected_sync': rejectedSyncItems,
+        'phone_only_owner': _phoneOnlyOwnerId,
       };
 
       // Written beside the real file and swapped in, so closing the app midway keeps the
@@ -901,13 +923,18 @@ class SupabaseService {
   bool _syncFlushInProgress = false;
 
   Future<int> _processPendingSyncQueue() async {
-    if (_useMock || _pendingSyncQueue.isEmpty || _syncFlushInProgress) return 0;
+    if (_useMock ||
+        !isOnlineStorageAllowed ||
+        _pendingSyncQueue.isEmpty ||
+        _syncFlushInProgress) {
+      return 0;
+    }
     _syncFlushInProgress = true;
     int syncedCount = 0;
     var changed = false;
 
     try {
-      while (_pendingSyncQueue.isNotEmpty) {
+      while (_pendingSyncQueue.isNotEmpty && isOnlineStorageAllowed) {
         final item = _pendingSyncQueue.first;
         final table = item['table'] as String;
         final action = item['action'] as String;
@@ -920,6 +947,7 @@ class SupabaseService {
         }
 
         try {
+          await _uploadPhonePhotos(table, data);
           if (action == 'insert') {
             // Idempotent: a row that already reached the server is not an error.
             await Supabase.instance.client
@@ -954,6 +982,33 @@ class SupabaseService {
     return syncedCount;
   }
 
+  /// Photos taken while records stay on the phone are saved as file paths. Uploads them
+  /// and puts their web addresses in [data], so other devices can show them too.
+  Future<void> _uploadPhonePhotos(String table, Map<String, dynamic> data) async {
+    if (table != 'persons') return;
+    const buckets = {'person_photo': 'person-photos', 'aadhaar_card_photo': 'aadhaar-photos'};
+    for (final MapEntry(key: field, value: bucket) in buckets.entries) {
+      final path = data[field];
+      if (path is! String || !path.startsWith('/')) continue;
+      final file = File(path);
+      if (!await file.exists()) continue;
+      try {
+        data[field] = await _uploadPhoto(bucket, file);
+      } on StorageException catch (e) {
+        // A refused photo must not hold back the guest's record.
+        if ((int.tryParse(e.statusCode ?? '') ?? 500) >= 500) rethrow;
+        debugPrint('Photo not accepted by $bucket: $e');
+      }
+    }
+  }
+
+  Future<String> _uploadPhoto(String bucket, File file) async {
+    final path = '${currentOwnerId ?? 'global'}/${file.path.split('/').last}';
+    final storage = Supabase.instance.client.storage.from(bucket);
+    await storage.upload(path, file, fileOptions: const FileOptions(upsert: true));
+    return storage.getPublicUrl(path);
+  }
+
   /// Uploads everything waiting. Returns how many changes reached the server.
   Future<int> syncPendingData() async {
     return await _processPendingSyncQueue();
@@ -986,6 +1041,10 @@ class SupabaseService {
     required Future<T> Function() send,
     required void Function() undo,
   }) async {
+    if (!isOnlineStorageAllowed) {
+      _queuePendingSync(table: table, action: action, id: id, data: data);
+      return null;
+    }
     if (_pendingSyncQueue.isNotEmpty) {
       await _processPendingSyncQueue();
       if (_pendingSyncQueue.isNotEmpty) {
@@ -1278,6 +1337,8 @@ class SupabaseService {
           Supabase.instance.client.auth.currentSession?.user;
       if (user == null) return null;
 
+      await _restoreSignedOutRecords(user.id);
+
       final meta = user.userMetadata ?? {};
       String? cachedAvatar = meta['avatar_url'] as String?;
 
@@ -1319,7 +1380,13 @@ class SupabaseService {
             businessAddress: owner.businessAddress ?? meta['business_address'] as String?,
           );
           _cachedOwner = finalOwner;
+          if (isOnlineStorageAllowed) _phoneOnlyOwnerId = null;
           await _saveOfflineDataToDisk();
+          if (isOnlineStorageAllowed) {
+            unawaited(_processPendingSyncQueue());
+          } else {
+            unawaited(_copyOnlineRecordsToPhone(finalOwner.id));
+          }
           try {
             final prefs = await SharedPreferences.getInstance();
             await prefs.setString('persisted_owner_id', finalOwner.id);
@@ -1353,6 +1420,144 @@ class SupabaseService {
       }
     }
   }
+
+  Future<void>? _copyRunning;
+
+  /// Runs once when an owner is on the free plan: brings down everything they saved online
+  /// before, so nothing is missing when the phone becomes the only copy. The online copy
+  /// is left as it is. Tried again on the next start if the internet fails.
+  Future<void> _copyOnlineRecordsToPhone(String ownerId) {
+    if (_phoneOnlyOwnerId == ownerId) return Future.value();
+    return _copyRunning ??= _runCopyToPhone(ownerId).whenComplete(() => _copyRunning = null);
+  }
+
+  Future<void> _runCopyToPhone(String ownerId) async {
+    try {
+      final client = Supabase.instance.client;
+      Future<List<Map<String, dynamic>>> all(
+          PostgrestFilterBuilder<PostgrestList> Function() query) async {
+        const pageSize = 1000; // PostgREST caps a response at 1000 rows
+        final rows = <Map<String, dynamic>>[];
+        for (var from = 0;; from += pageSize) {
+          final page = await query().order('id', ascending: true).range(from, from + pageSize - 1);
+          rows.addAll(page);
+          if (page.length < pageSize) return rows;
+        }
+      }
+
+      final properties =
+          await all(() => client.from('properties').select().eq('owner_id', ownerId));
+      final rooms = await all(() => client.from('rooms').select());
+      final persons = await all(() => client.from('persons').select());
+      final stays = await all(() => client.from('stays').select().eq('owner_id', ownerId));
+      final payments = await all(() => client.from('payments').select());
+
+      // The plan may have been renewed, or the owner signed out, while this was loading.
+      if (isOnlineStorageAllowed || currentOwnerId != ownerId) return;
+
+      // Changes made on this phone win over the online copy.
+      final mergedProperties = _mergePending<Property>('properties',
+          properties.map(Property.fromJson).toList(), _cachedProperties, (p) => p.id);
+      final propertyIds = mergedProperties.map((p) => p.id).toSet();
+      final mergedRooms = _mergePending<Room>('rooms', rooms.map(Room.fromJson).toList(),
+              _cachedRooms.values.expand((list) => list).toList(), (r) => r.id)
+          .where((r) => propertyIds.contains(r.propertyId))
+          .toList();
+      final roomIds = mergedRooms.map((r) => r.id).toSet();
+      final mergedPersons = _mergePending<Person>(
+          'persons', persons.map(Person.fromJson).toList(), _cachedPersons, (p) => p.id);
+      final personById = {for (final p in mergedPersons) p.id: p};
+      // Deleting a property, room or guest also deletes its stays, which only the server
+      // does by itself.
+      final mergedStays = _mergePending<Stay>(
+              'stays', stays.map(Stay.fromJson).toList(), _cachedStays, (s) => s.id)
+          .where((s) => roomIds.contains(s.roomId) && personById.containsKey(s.personId))
+          .toList();
+      final paymentsByStay = <String, List<Payment>>{};
+      for (final json in payments) {
+        final payment = Payment.fromJson(json);
+        paymentsByStay.putIfAbsent(payment.stayId, () => []).add(payment);
+      }
+
+      _cachedProperties
+        ..clear()
+        ..addAll(mergedProperties);
+      _cachedPersons
+        ..clear()
+        ..addAll(mergedPersons);
+      _cachedStays
+        ..clear()
+        ..addAll(mergedStays);
+      final mergedPayments = {
+        for (final s in mergedStays)
+          s.id: _mergePendingPayments(s.id, paymentsByStay[s.id] ?? const [])
+            ..sort((a, b) => b.paidAt.compareTo(a.paidAt)),
+      };
+      _cachedPayments
+        ..clear()
+        ..addAll(mergedPayments);
+      _cachedRooms.clear();
+      for (final id in propertyIds) {
+        _cachedRooms[id] = reconcileRoomsWithActiveStays(
+            mergedRooms.where((r) => r.propertyId == id).toList(),
+            propertyId: id);
+      }
+      _phoneOnlyOwnerId = ownerId;
+      await _saveOfflineDataToDisk();
+    } catch (e) {
+      debugPrint('Online records not copied to the phone yet: $e');
+    }
+  }
+
+  Future<File> _signedOutRecordsFile(String ownerId) async {
+    final dir = await getApplicationDocumentsDirectory();
+    return File('${dir.path}/signed_out_$ownerId.json');
+  }
+
+  Future<void> _putRecordsAside(String ownerId) async {
+    await _saveOfflineDataToDisk();
+    final dir = await getApplicationDocumentsDirectory();
+    await File('${dir.path}/offline_db.json').copy((await _signedOutRecordsFile(ownerId)).path);
+  }
+
+  void _clearRecords() {
+    _cachedOwner = null;
+    _cachedProperties.clear();
+    _cachedRooms.clear();
+    _cachedPersons.clear();
+    _cachedStays.clear();
+    _cachedPayments.clear();
+    _pendingSyncQueue.clear();
+    rejectedSyncItems.clear();
+    _signedUrlCache.clear();
+    _phoneOnlyOwnerId = null;
+  }
+
+  Future<void>? _restoreRunning;
+
+  /// Brings back the records a free owner left on this phone when signing out.
+  Future<void> _restoreSignedOutRecords(String ownerId) =>
+      _restoreRunning ??= () async {
+        try {
+          // Somebody else's sign-in ended without signing out: keep what only this phone has.
+          final other = _cachedOwner;
+          if (other != null && other.id != ownerId) {
+            if (!isOnlineStorageAllowed || _pendingSyncQueue.isNotEmpty) {
+              await _putRecordsAside(other.id);
+            }
+            _clearRecords();
+            await _saveOfflineDataToDisk();
+          }
+          final saved = await _signedOutRecordsFile(ownerId);
+          if (!await saved.exists()) return;
+          final dir = await getApplicationDocumentsDirectory();
+          await saved.rename('${dir.path}/offline_db.json');
+          await _loadOfflineDataFromDisk();
+        } catch (e) {
+          debugPrint('Could not bring back records kept at sign-out: $e');
+        }
+      }()
+          .whenComplete(() => _restoreRunning = null);
 
   Future<Owner?> getOwnerById(String ownerId) async {
     if (ownerId.trim().isEmpty) return null;
@@ -1493,7 +1698,7 @@ class SupabaseService {
       final fileName = 'avatar_${ownerId}_${DateTime.now().millisecondsSinceEpoch}.$ext';
       final localFile = await file.copy('${appDir.path}/$fileName');
 
-      if (!_useMock) {
+      if (!_useMock && isOnlineStorageAllowed) {
         try {
           // Storage policy: writes are only allowed inside your own <uid>/ folder.
           final storagePath = '$ownerId/$fileName';
@@ -1605,7 +1810,16 @@ class SupabaseService {
         await prefs.remove('persisted_mock_owner_id');
       } catch (_) {}
     } else {
-      if (!force && _pendingSyncQueue.isNotEmpty) {
+      final ownerId = currentOwnerId;
+      final keepOnPhone = !force && !isOnlineStorageAllowed && ownerId != null;
+      if (keepOnPhone) {
+        // This phone holds the only copy, so it is put aside instead of wiped.
+        await _putRecordsAside(ownerId);
+      } else if (force && ownerId != null) {
+        final kept = await _signedOutRecordsFile(ownerId);
+        if (await kept.exists()) await kept.delete();
+      }
+      if (!force && !keepOnPhone && _pendingSyncQueue.isNotEmpty) {
         try {
           await _processPendingSyncQueue().timeout(const Duration(seconds: 10));
         } catch (_) {}
@@ -1615,15 +1829,7 @@ class SupabaseService {
         }
       }
       await Supabase.instance.client.auth.signOut();
-      _cachedOwner = null;
-      _cachedProperties.clear();
-      _cachedRooms.clear();
-      _cachedPersons.clear();
-      _cachedStays.clear();
-      _cachedPayments.clear();
-      _pendingSyncQueue.clear();
-      rejectedSyncItems.clear();
-      _signedUrlCache.clear();
+      _clearRecords();
       await _saveOfflineDataToDisk();
       await _deleteLocalPhotoCache();
       try {
@@ -1639,10 +1845,23 @@ class SupabaseService {
   Future<void> _deleteLocalPhotoCache() async {
     try {
       final appDir = await getApplicationDocumentsDirectory();
+      // Photos of free owners who signed out on this phone exist nowhere else.
+      final kept = StringBuffer();
+      for (final f in appDir.listSync().whereType<File>()) {
+        if (f.path.split('/').last.startsWith('signed_out_')) kept.write(await f.readAsString());
+      }
+      final keptRecords = kept.toString();
+      bool isKept(String name) => keptRecords.contains(name);
+
       final dir = Directory('${appDir.path}/offline_photos');
-      if (await dir.exists()) await dir.delete(recursive: true);
+      if (await dir.exists()) {
+        for (final f in dir.listSync(recursive: true).whereType<File>()) {
+          if (!isKept(f.path.split('/').last)) await f.delete();
+        }
+      }
       for (final f in appDir.listSync()) {
         final name = f.path.split('/').last;
+        if (isKept(name)) continue;
         if (f is File && (name.startsWith('avatar_') || name.startsWith('owner_avatar_'))) {
           await f.delete();
         }
@@ -1770,6 +1989,7 @@ class SupabaseService {
         _backgroundSyncProperties(ownerId);
         return List.from(cachedForOwner);
       }
+      if (_isPhoneOnly) return [];
 
       try {
         final res = await Supabase.instance.client
@@ -1793,6 +2013,7 @@ class SupabaseService {
   }
 
   void _backgroundSyncProperties(String ownerId) {
+    if (_isPhoneOnly) return;
     if (_lastPropertiesSync != null &&
         DateTime.now().difference(_lastPropertiesSync!).inMinutes < 3) {
       return; // Throttled to minimize Supabase reads
@@ -2023,6 +2244,7 @@ class SupabaseService {
         _backgroundSyncRooms(propertyId);
         return reconcileRoomsWithActiveStays(List.from(cached), propertyId: propertyId);
       }
+      if (_isPhoneOnly) return [];
 
       try {
         final res = await Supabase.instance.client
@@ -2046,6 +2268,7 @@ class SupabaseService {
   }
 
   void _backgroundSyncRooms(String propertyId) {
+    if (_isPhoneOnly) return;
     final lastSync = _lastRoomsSync[propertyId];
     if (lastSync != null && DateTime.now().difference(lastSync).inMinutes < 3) {
       return;
@@ -2229,8 +2452,8 @@ class SupabaseService {
       return matches.isNotEmpty ? matches.first : null;
     } else {
       // 1. Exact-match lookup through the server RPC (the guest registry is shared
-      //    between owners, but is not directly readable table-wide).
-      try {
+      //    between owners, but is not directly readable table-wide). Premium only.
+      if (isOnlineStorageAllowed) try {
         final res = await Supabase.instance.client
             .rpc('lookup_person', params: {'p_aadhaar': clean});
         final rows = res as List;
@@ -2298,7 +2521,8 @@ class SupabaseService {
     }
 
     // 2. Query the server for real-time blacklist status (parameters are bound by
-    //    the RPC; no user input is interpolated into a filter string).
+    //    the RPC; no user input is interpolated into a filter string). Premium only.
+    if (!isOnlineStorageAllowed) return null;
     try {
       final res = await Supabase.instance.client.rpc('check_blacklist', params: {
         'p_aadhaar': cleanAadhaar.isEmpty ? null : cleanAadhaar,
@@ -2738,6 +2962,7 @@ class SupabaseService {
     if (_useMock) {
       return getCachedBlacklistedPersons();
     }
+    if (!isOnlineStorageAllowed) return getCachedBlacklistedPersons();
     try {
       final res = await Supabase.instance.client.rpc('list_blacklisted');
       final list = (res as List)
@@ -2949,6 +3174,7 @@ class SupabaseService {
       }
       return history;
     } else {
+      if (!isOnlineStorageAllowed) return _stayHistoryOnPhone(personId);
       try {
         final res = await Supabase.instance.client
             .rpc('get_guest_stay_history', params: {'p_person_id': personId});
@@ -2960,6 +3186,26 @@ class SupabaseService {
         return [];
       }
     }
+  }
+
+  /// Stays of a guest with this owner, newest first, from this phone's records.
+  List<GuestStayHistory> _stayHistoryOnPhone(String personId) {
+    final stays = _cachedStays.where((s) => s.personId == personId).toList()
+      ..sort((a, b) => b.checkInDate.compareTo(a.checkInDate));
+    return [
+      for (final stay in stays)
+        GuestStayHistory(
+          stayId: stay.id,
+          personId: personId,
+          checkInDate: stay.checkInDate,
+          checkOutDate: stay.checkOutDate,
+          status: stay.status,
+          propertyType: getCachedPropertyById(stay.propertyId)?.propertyType ?? 'PG',
+          propertyName: getCachedPropertyById(stay.propertyId)?.name ?? '',
+          propertyCity: getCachedPropertyById(stay.propertyId)?.city ?? '',
+          roomNumber: getCachedRoomById(stay.roomId, stay.propertyId)?.roomNumber ?? '',
+        ),
+    ];
   }
 
   Future<GuestStayHistory?> getActiveStayForPerson(String personId) async {
@@ -3014,6 +3260,10 @@ class SupabaseService {
       }
       return null;
     } else {
+      if (!isOnlineStorageAllowed) {
+        final active = _stayHistoryOnPhone(personId).where((s) => s.status == 'active');
+        return active.isEmpty ? null : active.first;
+      }
       try {
         // Cross-owner check ("is this guest already staying somewhere else?")
         // goes through an RPC; stays of other owners are not directly readable.
@@ -3034,6 +3284,7 @@ class SupabaseService {
   // --- Stays / Bookings API ---
 
   Future<void> _syncBlacklistedIntoCache() async {
+    if (!isOnlineStorageAllowed) return;
     try {
       final bRes = await Supabase.instance.client.rpc('list_blacklisted');
       for (var bj in (bRes as List)) {
@@ -3203,6 +3454,7 @@ class SupabaseService {
         }
         return List.from(filtered);
       }
+      if (_isPhoneOnly) return [];
 
       try {
         var query = Supabase.instance.client
@@ -3251,6 +3503,7 @@ class SupabaseService {
   }
 
   Future<void> _backgroundSyncStays(String ownerId, {bool force = false}) {
+    if (_isPhoneOnly) return Future.value();
     if (!force &&
         _lastStaysSync != null &&
         DateTime.now().difference(_lastStaysSync!).inMinutes < 3) {
@@ -3902,6 +4155,7 @@ class SupabaseService {
         _backgroundSyncPayments(stayId);
         return List.from(cached);
       }
+      if (_isPhoneOnly) return [];
 
       try {
         final res = await Supabase.instance.client
@@ -3922,6 +4176,7 @@ class SupabaseService {
   }
 
   void _backgroundSyncPayments(String stayId) {
+    if (_isPhoneOnly) return;
     final lastSync = _lastPaymentsSync[stayId];
     if (lastSync != null && DateTime.now().difference(lastSync).inMinutes < 3) {
       return;
@@ -4093,22 +4348,12 @@ class SupabaseService {
       if (!await localDir.exists()) await localDir.create(recursive: true);
       final localFile = await optimizedFile.copy('${localDir.path}/$fileName');
 
-      if (_useMock) {
+      if (_useMock || !isOnlineStorageAllowed) {
         return localFile.path;
       }
 
-      final ownerId = currentOwnerId ?? 'global';
-      final filePath = '$ownerId/$fileName';
-
       try {
-        await Supabase.instance.client.storage
-            .from(bucketName)
-            .upload(filePath, localFile, fileOptions: const FileOptions(upsert: true));
-
-        final publicUrl = Supabase.instance.client.storage
-            .from(bucketName)
-            .getPublicUrl(filePath);
-        return publicUrl;
+        return await _uploadPhoto(bucketName, localFile);
       } on StorageException catch (se) {
         // (Buckets are provisioned by migrations; the client must never create
         // buckets - least of all public ones.)
@@ -4135,19 +4380,14 @@ class SupabaseService {
       await Future.delayed(const Duration(milliseconds: 600));
       return;
     }
-    try {
-      final ownerId = currentOwnerId;
-      await Supabase.instance.client.from('contact_messages').insert({
-        if (ownerId != null && ownerId.isNotEmpty) 'owner_id': ownerId,
-        'name': name,
-        'contact': contact,
-        'subject': subject,
-        'message': message,
-        'created_at': DateTime.now().toIso8601String(),
-      });
-    } catch (e) {
-      debugPrint('Notice sending contact message: $e');
-    }
+    final ownerId = currentOwnerId;
+    await Supabase.instance.client.from('contact_messages').insert({
+      if (ownerId != null && ownerId.isNotEmpty) 'owner_id': ownerId,
+      'name': name,
+      'contact': contact,
+      'subject': subject,
+      'message': message,
+    });
   }
 }
 

@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
+import '../models/subscription_plan.dart';
 import '../services/supabase_service.dart';
-import '../services/app_update_service.dart';
 import '../l10n/app_language.dart';
 
 final dbService = SupabaseService.instance;
@@ -504,9 +504,36 @@ final textScaleFactorProvider = StateNotifierProvider<TextScaleNotifier, double>
 // --- Home Navigation Index Provider ---
 final homeNavIndexProvider = StateProvider<int>((ref) => 0);
 
-// --- App Version & Update Provider ---
-final appUpdateProvider = FutureProvider<AppUpdateInfo?>((ref) async {
-  return await AppUpdateService().fetchUpdateInfo();
-});
 
 
+
+// --- PDFs without the Bhai App logo (premium choice, saved on this phone) ---
+class HidePdfLogoNotifier extends StateNotifier<bool> {
+  static const String _prefKey = 'hide_pdf_logo';
+
+  HidePdfLogoNotifier() : super(false) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final saved = (await SharedPreferences.getInstance()).getBool(_prefKey);
+      if (saved != null && mounted) state = saved;
+    } catch (_) {}
+  }
+
+  Future<void> set(bool hide) async {
+    state = hide;
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_prefKey, hide);
+    } catch (_) {}
+  }
+}
+
+final hidePdfLogoProvider =
+    StateNotifierProvider<HidePdfLogoNotifier, bool>((ref) => HidePdfLogoNotifier());
+
+/// Whether PDFs made now leave out the logo. Free owners' PDFs always carry it.
+final pdfWithoutLogoProvider = Provider<bool>((ref) =>
+    ref.watch(hidePdfLogoProvider) &&
+    !SubscriptionPlanConfig.isFreeTier(ref.watch(authProvider).value));

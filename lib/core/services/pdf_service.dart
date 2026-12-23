@@ -15,6 +15,7 @@ class PdfService {
   static final PdfService instance = PdfService._internal();
   PdfService._internal();
 
+  /// [hideAppName] leaves out the Bhai App logo and name, a premium choice.
   Future<Uint8List> generatePoliceReport({
     required String propertyName,
     required String propertyAddress,
@@ -23,6 +24,7 @@ class PdfService {
     required List<Stay> stays,
     DateTimeRange? dateRange,
     bool isFreeTier = false,
+    bool hideAppName = false,
     Uint8List? logoImageBytes,
   }) async {
     final pdf = pw.Document();
@@ -31,7 +33,7 @@ class PdfService {
     final fontBody = pw.Font.helvetica();
     final fontBodyBold = pw.Font.helveticaBold();
 
-    final pw.MemoryImage? logoImage = await _loadLogo(logoImageBytes);
+    final pw.MemoryImage? logoImage = hideAppName ? null : await _loadLogo(logoImageBytes);
 
     // Fetch images in parallel before rendering the PDF pages to avoid blocking.
     final Map<String, Uint8List> guestPhotos = {};
@@ -88,7 +90,9 @@ class PdfService {
                         pw.SizedBox(width: 5),
                       ],
                       pw.Text(
-                        'BHAI APP - OFFICIAL GUEST REGISTRATION RECORD',
+                        hideAppName
+                            ? 'OFFICIAL GUEST REGISTRATION RECORD'
+                            : 'BHAI APP - OFFICIAL GUEST REGISTRATION RECORD',
                         style: pw.TextStyle(
                           font: fontBodyBold,
                           fontSize: 7.5,
@@ -127,7 +131,9 @@ class PdfService {
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
                 pw.Text(
-                  'Generated securely via Bhai App | Confidential Official Record',
+                  hideAppName
+                      ? 'Confidential Official Record'
+                      : 'Generated securely via Bhai App | Confidential Official Record',
                   style: pw.TextStyle(
                     font: fontBody,
                     fontSize: 8,
@@ -172,7 +178,7 @@ class PdfService {
                       ),
                       pw.SizedBox(width: 8),
                     ],
-                    pw.Container(
+                    if (!hideAppName) pw.Container(
                       padding: const pw.EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: pw.BoxDecoration(
@@ -585,6 +591,7 @@ class PdfService {
     String? businessName,
     String? businessAddress,
     bool isFreeTier = false,
+    bool hideAppName = false,
     Uint8List? logoImageBytes,
   }) async {
     final pdf = pw.Document();
@@ -593,7 +600,7 @@ class PdfService {
     final navy = PdfColor.fromHex('#1F2A44');
     final grey = PdfColor.fromHex('#64748B');
     final line = PdfColor.fromHex('#D8D5CE');
-    final logoImage = await _loadLogo(logoImageBytes);
+    final logoImage = hideAppName ? null : await _loadLogo(logoImageBytes);
     final now = DateTime.now();
 
     // The built-in PDF fonts only cover Latin letters, so names typed in Hindi etc.
@@ -722,7 +729,7 @@ class PdfService {
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
-                'Generated via Bhai App | Cash to Receive',
+                hideAppName ? 'Cash to Receive' : 'Generated via Bhai App | Cash to Receive',
                 style: pw.TextStyle(font: font, fontSize: 8, color: grey),
               ),
               pw.Text(

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/models/models.dart';
+import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/official_card.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -16,6 +17,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../properties/presentation/add_edit_property_screen.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../plans/presentation/premium_plans_screen.dart';
 import '../../../core/utils/try_save.dart';
 
 class GuestsScreen extends ConsumerStatefulWidget {
@@ -2713,6 +2715,11 @@ child: ElevatedButton.icon(
   }
 
   void _showBlacklistDialog(BuildContext context) {
+    // Warning other owners needs the shared online records.
+    if (SubscriptionPlanConfig.isFreeTier(ref.read(authProvider).value)) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const PremiumPlansScreen()));
+      return;
+    }
     final reasonController = TextEditingController();
     ReportCategory selectedCategory = ReportCategory.blacklist;
     bool isProcessing = false;

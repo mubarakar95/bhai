@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/colors.dart';
+import '../core/models/subscription_plan.dart';
 import '../core/providers/app_providers.dart';
 import '../core/services/app_update_service.dart';
 import '../core/services/supabase_service.dart';
+import '../core/widgets/free_plan_reminder.dart';
+import '../core/widgets/online_storage_bar.dart';
 import 'dashboard/presentation/dashboard_screen.dart';
 import 'guests/presentation/guests_screen.dart';
 import 'properties/presentation/properties_screen.dart';
@@ -18,7 +22,7 @@ class HomeShell extends ConsumerStatefulWidget {
   ConsumerState<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends ConsumerState<HomeShell> {
+class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserver {
   final List<Widget> _screens = const [
     DashboardScreen(),
     GuestsScreen(),
@@ -29,13 +33,50 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Defer non-critical cloud version check slightly so app startup and touch responses are silky smooth
       Future.delayed(const Duration(milliseconds: 1500), () {
-        if (mounted) _checkForForceUpdate();
+        if (mounted) AppUpdateService().requireLatestVersion(context);
       });
       _runDailyAccounts();
+      _tellPlanIsEnding();
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Many owners never close the app, so a new version is also looked for here.
+    if (state == AppLifecycleState.resumed && mounted) {
+      AppUpdateService().requireLatestVersion(context);
+    }
+  }
+
+  /// Says once a month, a week and a day before a plan ends that online saving will stop.
+  Future<void> _tellPlanIsEnding() async {
+    final owner = ref.read(authProvider).value;
+    final days = SubscriptionPlanConfig.daysUntilPlanEnds(owner);
+    if (owner == null || days == null) return;
+    final step = const [1, 7, SubscriptionPlanConfig.endingNoticeDays].firstWhere((d) => days <= d);
+    final key = 'plan_ending_told_${owner.id}_${owner.planExpiresAt!.toIso8601String()}_$step';
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(key) ?? false) return;
+    await prefs.setBool(key, true);
+    if (!mounted) return;
+    await showPlanNotice(
+      Navigator.of(context),
+      icon: Icons.schedule_rounded,
+      title: tr('Online saving will stop on {0}',
+          [trDate('dd MMM yyyy', owner.planExpiresAt!.toLocal())]),
+      message: tr(
+          'After that day the app is free to use, but your records are saved only on this phone. Choose a Premium plan to keep saving online.'),
+    );
   }
 
   /// First open of the day: recalculate everybody's balances from fresh data.
@@ -51,13 +92,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         duration: Duration(seconds: 3),
       ),
     );
-  }
-
-  Future<void> _checkForForceUpdate() async {
-    final updateInfo = await AppUpdateService().fetchUpdateInfo();
-    if (updateInfo != null && updateInfo.requiresForceUpdate && mounted) {
-      AppUpdateService.showForceUpdateModal(context, updateInfo);
-    }
   }
 
   @override
@@ -79,7 +113,12 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: _screens[currentIndex],
-          bottomNavigationBar: SafeArea(
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const OnlineStorageBar(),
+              SafeArea(
+            top: false,
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -105,6 +144,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                 ],
               ),
             ),
+          ),
+            ],
           ),
         ),
       ),
