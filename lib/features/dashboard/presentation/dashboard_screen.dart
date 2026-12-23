@@ -6,9 +6,13 @@ import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/models/models.dart';
+import '../../../core/models/cash_to_receive.dart';
+import '../../../core/models/subscription_plan.dart';
+import '../../../core/services/pdf_service.dart';
 import '../../guests/presentation/guests_screen.dart';
 import '../../guests/presentation/add_guest_flow.dart';
 import '../../reports/presentation/generate_reports_screen.dart';
+import '../../reports/presentation/pdf_report_viewer_screen.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 
@@ -192,6 +196,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                     'Amount to Receive (Guest Dues)',
                                     toReceiveItems,
                                     isReceive: true,
+                                    pdfEntries: _cashToReceiveEntries(stays),
                                   ),
                                   child: _buildGlassStatCard(
                                     context,
@@ -630,12 +635,58 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     await SharePlus.instance.share(ShareParams(text: b.toString().trimRight()));
   }
 
+  /// Everyone with a pending payment, including guests who checked out unpaid
+  /// (the TO RECEIVE card itself only counts guests staying now).
+  List<CashToReceiveEntry> _cashToReceiveEntries(List<Stay> stays) {
+    return buildCashToReceiveEntries(
+      stays: stays,
+      billingFor: dbService.getLocalBillingSummary,
+      personFor: (s) => s.person ?? dbService.getCachedPersonById(s.personId),
+      roomFor: (s) => s.room ?? dbService.getCachedRoomById(s.roomId, s.propertyId),
+      propertyFor: (s) => dbService.getCachedPropertyById(s.propertyId),
+    );
+  }
+
+  Future<void> _openCashToReceivePdf(List<CashToReceiveEntry> entries) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final owner = ref.read(authProvider).value;
+      final pdfBytes = await PdfService.instance.generateCashToReceiveReport(
+        entries: entries,
+        businessName: (owner?.fullName.trim().isNotEmpty ?? false) ? owner!.fullName.trim() : owner?.businessName,
+        businessAddress: owner?.businessAddress,
+        isFreeTier: SubscriptionPlanConfig.isFreeTier(owner),
+      );
+      if (!mounted) return;
+      navigator.push(
+        MaterialPageRoute(
+          builder: (context) => PdfReportViewerScreen(
+            pdfBytes: pdfBytes,
+            title: 'Cash to Receive',
+            fileName: 'cash_to_receive_${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pdf',
+          ),
+        ),
+      );
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Failed to generate PDF: $e'),
+          backgroundColor: AppColors.alertRed,
+        ),
+      );
+    }
+  }
+
   void _showBalanceGuestSheet(
     BuildContext context,
     String title,
     List<Map<String, dynamic>> items, {
     required bool isReceive,
+    List<CashToReceiveEntry> pdfEntries = const [],
   }) {
+    final checkedOutUnpaid = pdfEntries.where((e) => e.isCheckedOut).toList();
+    final checkedOutTotal = checkedOutUnpaid.fold<double>(0, (sum, e) => sum + e.pending);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -743,55 +794,95 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                             ],
                           ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                            leading: CircleAvatar(
-                              backgroundImage: AppImageHelper.getImageProvider(person?.personPhoto),
-                              radius: 22,
-                              child: person?.personPhoto == null || person!.personPhoto.isEmpty
-                                  ? const Icon(Icons.person, color: Colors.white)
-                                  : null,
-                            ),
-                            title: Text(
-                              person?.name ?? 'Unknown Guest',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
-                            ),
-                            subtitle: Text(
-                              'Mobile: ${person?.mobileNo ?? 'N/A'}\nRate: ₹${stay.agreedRate}/${stay.rentalTypeUsed.toString().split('.').last}',
-                              style: const TextStyle(fontSize: 12, height: 1.3),
-                            ),
-                            trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  '₹${amount.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                    color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                              leading: CircleAvatar(
+                                backgroundImage: AppImageHelper.getImageProvider(person?.personPhoto),
+                                radius: 22,
+                                child: person?.personPhoto == null || person!.personPhoto.isEmpty
+                                    ? const Icon(Icons.person, color: Colors.white)
+                                    : null,
+                              ),
+                              title: Text(
+                                person?.name ?? 'Unknown Guest',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              ),
+                              subtitle: Text(
+                                'Mobile: ${person?.mobileNo ?? 'N/A'}\nRate: ₹${stay.agreedRate}/${stay.rentalTypeUsed.toString().split('.').last}',
+                                style: const TextStyle(fontSize: 12, height: 1.3),
+                              ),
+                              trailing: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '₹${amount.toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: isReceive ? AppColors.verifiedGreen : AppColors.alertRed,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  isReceive ? 'To Receive' : 'To Give',
-                                  style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
-                                ),
-                              ],
+                                  Text(
+                                    isReceive ? 'To Receive' : 'To Give',
+                                    style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                                  ),
+                                ],
+                              ),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => GuestDetailScreen(stay: stay),
+                                  ),
+                                );
+                              },
                             ),
-                            onTap: () {
-                              Navigator.pop(context);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => GuestDetailScreen(stay: stay),
-                                ),
-                              );
-                            },
                           ),
                         );
                       },
                     ),
             ),
+            if (pdfEntries.isNotEmpty)
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (checkedOutUnpaid.isNotEmpty) ...[
+                        Text(
+                          'PDF also lists ${checkedOutUnpaid.length} checked-out guest${checkedOutUnpaid.length == 1 ? '' : 's'} who still owe${checkedOutUnpaid.length == 1 ? 's' : ''} ${_money(checkedOutTotal)}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 15, color: AppColors.textMain),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryPill,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: const StadiumBorder(),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _openCashToReceivePdf(pdfEntries);
+                        },
+                        icon: const Icon(Icons.picture_as_pdf_rounded, size: 24),
+                        label: const Text(
+                          'CASH TO RECEIVE PDF',
+                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
