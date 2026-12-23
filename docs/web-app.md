@@ -19,3 +19,16 @@ Add `?lang=ml`, `?plan=free` or `?out=1` to the address.
     flutter build web -t lib/main_web.dart
 
 Upload `build/web` to any static web host with HTTPS. Pages use `#` addresses, so no redirect rules are needed. If it is not at the root of the domain, add `--base-href /folder/`.
+
+## Published on Cloudflare Pages
+
+A Pages project connected to this repository publishes every change that reaches `main`:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `bash tools/build_web_app.sh` |
+| Build output directory | `build/web` |
+
+The payments panel (`admin/`) is a second Pages project on the same repository, with no build command and `admin` as the output directory.
