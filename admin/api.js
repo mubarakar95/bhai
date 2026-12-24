@@ -32,7 +32,14 @@
       if (error) throw error;
     },
     signOut: () => client.auth.signOut({ scope: 'local' }),
-    load: () => call('admin_panel_data'),
+    // Payments and bills must still open when only the usage numbers fail.
+    load: async () => {
+      const [panel, usage] = await Promise.all([
+        call('admin_panel_data'),
+        call('admin_usage_data').then((rows) => ({ usage: rows }), (usageError) => ({ usageError })),
+      ]);
+      return { ...panel, ...usage };
+    },
     recordPayment: (p) => call('admin_record_payment', {
       p_id: p.id, p_owner_id: p.ownerId, p_years: p.years, p_amount: p.amount,
       p_method: p.method, p_reference: p.reference, p_paid_at: p.paidAt,

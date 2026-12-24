@@ -65,6 +65,16 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
 .badge.premium { background: var(--green-bg); color: var(--green); }
 .badge.gift { background: #E2EDFC; color: #174D9F; }
 .badge.ending { background: var(--amber-bg); color: var(--amber); }
+.badge.active { background: var(--green-bg); color: var(--green); }
+.badge.quiet { background: var(--amber-bg); color: var(--amber); }
+.badge.away { background: var(--red-bg); color: var(--red); }
+.row.usage { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 130px; }
+.note { padding: 14px 18px; border-radius: 14px; background: var(--amber-bg); color: var(--amber); font-weight: 700; }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.columns { display: flex; margin: 14px 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.columns li { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 176px; }
+.columns .column { width: 24px; border-radius: 4px 4px 0 0; background: var(--blue); }
+.columns .muted { align-self: stretch; text-align: center; border-top: 1px solid var(--line); padding-top: 4px; }
 .amount { font-size: 19px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
 .amount.cancelled { color: var(--muted); text-decoration: line-through; }
 .cancelled-note { display: inline-block; margin-left: 10px; font-size: 15px; color: var(--red); }
@@ -119,9 +129,9 @@ dd { font-weight: 700; overflow-wrap: anywhere; }
   .top nav { order: 3; flex-basis: 100%; }
   .top .brand { flex: 1; }
   .tab { flex: 1; padding: 0 8px; }
-  .tiles, .filters, .pair { grid-template-columns: 1fr; }
+  .tiles, .filters, .pair, .charts { grid-template-columns: 1fr; }
   .card { padding: 18px; border-radius: 20px; }
-  .row, .row.person, .rows > li > .row.click:has(> .amount), dialog .rows > li > .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .row, .row.person, .row.usage, .rows > li > .row.click:has(> .amount), dialog .rows > li > .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .row .actions { margin-top: 6px; }
   .amount { text-align: left; }
   dialog { padding: 18px; }
