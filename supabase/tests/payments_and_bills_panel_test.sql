@@ -8,7 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-0000-0000-00000000000b', 'free@example.com',  '{"full_name":"Free owner","mobile_no":"9000000002"}'),
   ('00000000-0000-0000-0000-00000000000c', 'year@example.com',  '{"full_name":"Free year owner","mobile_no":"9000000003"}');
 insert into public.panel_admins (user_id) values ('00000000-0000-0000-0000-00000000000a');
-update public.owners set subscription_plan = 'plan_699', plan_expires_at = now() + interval '357 days'
+update public.owners set subscription_plan = 'plan_699', plan_expires_at = now() + interval '37 days'
  where id = '00000000-0000-0000-0000-00000000000c';
 insert into public.contact_messages (owner_id, name, contact, subject, message)
 select '00000000-0000-0000-0000-00000000000b', 'Free owner', '9000000002', 'Premium plan request',
@@ -69,9 +69,9 @@ begin
   b := public.admin_record_payment('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-00000000000b', 2, 1449, 'Cash');
   assert (b->>'plan_until')::timestamptz = now() + interval '1 year' + interval '2 years', 'renewal adds on top';
 
-  -- Time left on the free year counts for 30 days at most.
+  -- Free time that is left is kept too.
   b := public.admin_record_payment('10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-00000000000c', 1, 799, 'Bank transfer');
-  assert (b->>'plan_until')::timestamptz = now() + interval '30 days' + interval '1 year', 'free year counts 30 days';
+  assert (b->>'plan_until')::timestamptz = now() + interval '37 days' + interval '1 year', 'free time is kept';
 
   assert pg_temp.refused($q$select public.admin_record_payment(gen_random_uuid(), '00000000-0000-0000-0000-00000000000b', 4, 799, 'UPI')$q$), '4 years';
   assert pg_temp.refused($q$select public.admin_record_payment(gen_random_uuid(), '00000000-0000-0000-0000-00000000000b', 1, 0, 'UPI')$q$), 'zero amount';
@@ -89,7 +89,7 @@ reset role;
 do $$ begin
   assert (select subscription_plan = 'free' and plan_expires_at is null from public.owners
            where id = '00000000-0000-0000-0000-00000000000b'), 'cancelling puts the old plan back';
-  assert (select plan_expires_at = now() + interval '30 days' + interval '1 year' from public.owners
+  assert (select plan_expires_at = now() + interval '37 days' + interval '1 year' from public.owners
            where id = '00000000-0000-0000-0000-00000000000c'), 'the plan really is on';
   delete from auth.users where id = '00000000-0000-0000-0000-00000000000c';
   assert (select owner_id is null and billed_name = 'Free year owner' from public.billing_orders where bill_no = 3), 'bill outlives the account';
