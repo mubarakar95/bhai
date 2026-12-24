@@ -15,6 +15,16 @@
     return data;
   }
 
+  // supabase/functions/admin-add-customer: only the server can make accounts for others.
+  async function addCustomer(customer) {
+    const { data, error } = await client.functions.invoke('admin-add-customer', { body: customer });
+    if (!error) return data;
+    const answer = await error.context?.json?.().catch(() => null);
+    if (error.context?.status === 401) throw new Error('not authenticated');
+    throw new Error(answer?.error ||
+      'We could not reach the server. Look for them in People before you try again.');
+  }
+
   window.api = {
     isSignedIn: async () => (await client.auth.getSession()).data.session !== null,
     signIn: async (email, password) => {
@@ -27,6 +37,7 @@
       p_id: p.id, p_owner_id: p.ownerId, p_years: p.years, p_amount: p.amount,
       p_method: p.method, p_reference: p.reference, p_paid_at: p.paidAt,
     }),
+    addCustomer,
     cancelBill: (id) => call('admin_cancel_bill', { p_id: id }),
     closeRequest: (id) => call('admin_close_request', { p_id: id }),
   };
