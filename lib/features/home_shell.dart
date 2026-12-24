@@ -6,6 +6,7 @@ import '../core/models/subscription_plan.dart';
 import '../core/providers/app_providers.dart';
 import '../core/services/app_update_service.dart';
 import '../core/services/supabase_service.dart';
+import '../core/widgets/fraud_warning.dart';
 import '../core/widgets/free_plan_reminder.dart';
 import '../core/widgets/online_storage_bar.dart';
 import 'dashboard/presentation/dashboard_screen.dart';
@@ -39,7 +40,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
         if (mounted) AppUpdateService().requireLatestVersion(context);
       });
       _runDailyAccounts();
-      _tellPlanIsEnding();
+      _tellPlanIsEnding().then((_) => _warnAboutGuestsAddedOffline());
     });
   }
 
@@ -56,6 +57,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       AppUpdateService().requireLatestVersion(context);
       // Owners come back here from WhatsApp, and their plan may have been switched on.
       ref.read(authProvider.notifier).refreshOwner();
+      _warnAboutGuestsAddedOffline();
     }
   }
 
@@ -71,6 +73,23 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       message: tr(
           'After that day the app is free to use, but your records are saved only on this phone. Choose a Premium plan to keep saving online.'),
     );
+  }
+
+  bool _checkingGuests = false;
+
+  /// Guests added without internet are checked against other owners' reports later.
+  Future<void> _warnAboutGuestsAddedOffline() async {
+    if (_checkingGuests) return;
+    _checkingGuests = true;
+    try {
+      final db = SupabaseService.instance;
+      for (final (:guest, :report) in await db.findReportedAmongUncheckedGuests()) {
+        if (!mounted) return;
+        await showFraudWarning(context, db, report, aadhaar: guest.aadhaarNo, addedGuest: guest);
+      }
+    } finally {
+      _checkingGuests = false;
+    }
   }
 
   /// First open of the day: recalculate everybody's balances from fresh data.

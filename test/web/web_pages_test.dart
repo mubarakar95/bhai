@@ -64,4 +64,20 @@ void main() {
     expect(find.text('Suresh Das'), findsWidgets);
     await close(tester);
   });
+
+  testWidgets("another owner's reported guest is warned about when their Aadhaar is entered", (tester) async {
+    await open(tester, FakeWebApi(), path: '/add-guest');
+    await tester.enterText(find.byType(TextFormField), '999988887777');
+    await tester.tap(find.text('Next'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Reason: Left without paying two months of rent'), findsOneWidget);
+    await tester.tap(find.text('Stop'));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Step 1 of 4'), findsOneWidget);
+    await close(tester);
+  });
 }
