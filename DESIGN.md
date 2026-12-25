@@ -28,7 +28,7 @@ colors:
   divider: '#CBD5E1'
 
 typography:
-  font-family: Nunito
+  font-family: Anek Malayalam
   display-lg:
     fontSize: 34px
     fontWeight: '800'
@@ -73,7 +73,7 @@ The design system shifts the Room Rental Application from a cold administrative 
 - **Soft Pastel Canvas**: A gentle diagonal gradient from sky blue (`#E2EDFC`) to ice blue (`#EDF4FE`).
 - **Frosted Glass Cards**: Solid white surfaces with soft 24–28px rounded corners and wide, subtle drop shadows.
 - **Solid Blue Active Pills**: High-contrast `#1D5FC4` pill buttons and active tab/filter chips with crisp white text.
-- **Rounded Sans Typography**: Warm, readable Nunito font for friendly headers, titles, and body text, with tabular figures applied for financial metrics.
+- **Typography**: Anek Malayalam at width 95 for all text, with Anek Devanagari and Anek Tamil for Hindi and Tamil letters, and tabular figures for financial metrics. The font files are in the app, so text looks right without internet. Bold is weight 700 and normal text 500, because thinner letters are hard to read for elderly users. `tools/fonts/make_anek_fonts.py` makes the files.
 
 ### Design for elderly users (applies to every screen)
 

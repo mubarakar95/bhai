@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:room_rental/core/l10n/app_language.dart';
 import 'package:room_rental/main_web.dart';
-import 'package:room_rental/web/web_app.dart';
 
 import 'fake_web_api.dart';
 
@@ -16,6 +15,5 @@ void main() async {
   final language = AppLanguage.fromCode(q['lang']) ?? saved;
   // ignore: invalid_use_of_visible_for_testing_member
   if (language != null) currentLanguage = language;
-  await loadWebFonts();
   runApp(webAppScope(FakeWebApi(signedIn: q['out'] == null, plan: q['plan'] ?? 'plan_699'), language));
 }
