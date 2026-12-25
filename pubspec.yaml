@@ -41,7 +41,6 @@ dependencies:
   pdf: ^3.12.0
   printing: ^5.14.3
   intl: ^0.20.3
-  google_fonts: ^8.2.1
   image_picker: ^1.2.3
   http: ^1.2.2
   uuid: ^4.6.0
@@ -86,12 +85,40 @@ flutter:
     - assets/
     - assets/logo.png
     - assets/mubarak_tech_logo.png
+    - assets/fonts/OFL.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
+
+  # Made by tools/fonts/make_anek_fonts.py
+  fonts:
+    - family: Anek Malayalam
+      fonts:
+        - asset: assets/fonts/AnekMalayalam-Light.ttf
+          weight: 300
+        - asset: assets/fonts/AnekMalayalam-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AnekMalayalam-Bold.ttf
+          weight: 700
+    - family: Anek Devanagari
+      fonts:
+        - asset: assets/fonts/AnekDevanagari-Light.ttf
+          weight: 300
+        - asset: assets/fonts/AnekDevanagari-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AnekDevanagari-Bold.ttf
+          weight: 700
+    - family: Anek Tamil
+      fonts:
+        - asset: assets/fonts/AnekTamil-Light.ttf
+          weight: 300
+        - asset: assets/fonts/AnekTamil-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/AnekTamil-Bold.ttf
+          weight: 700
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

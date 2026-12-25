@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../core/constants/colors.dart';
 import '../core/constants/theme.dart';
@@ -62,39 +61,14 @@ class _BhaiWebAppState extends ConsumerState<BhaiWebApp> {
   }
 }
 
-/// Letters for each language, because a browser does not bring its own.
-List<TextStyle> _scripts(FontWeight weight) => [
-      GoogleFonts.notoSansMalayalam(fontWeight: weight),
-      GoogleFonts.notoSansDevanagari(fontWeight: weight),
-      GoogleFonts.notoSansTamil(fontWeight: weight),
-    ];
-
-/// Waits for the letters, so the first page never shows empty boxes. After a
-/// few seconds the app opens anyway and the letters follow.
-Future<void> loadWebFonts() async {
-  try {
-    await GoogleFonts.pendingFonts([
-      for (final w in [FontWeight.w500, FontWeight.w700, FontWeight.w800]) GoogleFonts.nunito(fontWeight: w),
-      for (final w in [FontWeight.w400, FontWeight.w700]) ..._scripts(w),
-    ]).timeout(const Duration(seconds: 8));
-  } catch (e) {
-    debugPrint('Fonts are late: $e');
-  }
-}
-
 ThemeData _webTheme() {
-  final fallback = [
-    for (final w in [FontWeight.w400, FontWeight.w700])
-      for (final s in _scripts(w)) s.fontFamily!,
-  ];
   final theme = getAppTheme();
   return theme.copyWith(
-    textTheme: theme.textTheme.apply(fontFamilyFallback: fallback),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         side: const BorderSide(color: AppColors.inputBorder),
         minimumSize: const Size(48, 48),
-        textStyle: GoogleFonts.nunito(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: appFont(fontSize: 16, fontWeight: FontWeight.w700),
       ),
     ),
   );

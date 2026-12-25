@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_style.dart';
 import 'colors.dart';
 
+/// Has the Malayalam and English letters and the numbers.
+const appFontFamily = 'Anek Malayalam';
+
+/// The matching fonts for Hindi and Tamil, which Anek Malayalam does not have.
+const appFontFallback = ['Anek Devanagari', 'Anek Tamil'];
+
+TextStyle appFont({double? fontSize, double? letterSpacing, FontWeight? fontWeight, Color? color}) => TextStyle(
+      fontFamily: appFontFamily,
+      fontFamilyFallback: appFontFallback,
+      fontSize: fontSize,
+      letterSpacing: letterSpacing,
+      fontWeight: fontWeight,
+      color: color,
+    );
+
 ThemeData getAppTheme() {
   return ThemeData(
+    fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFallback,
     scaffoldBackgroundColor: Colors.transparent,
     primaryColor: AppColors.primary,
     dividerColor: AppColors.divider,
@@ -27,7 +43,7 @@ ThemeData getAppTheme() {
       foregroundColor: AppColors.textMain,
       elevation: 0,
       centerTitle: true,
-      titleTextStyle: GoogleFonts.nunito(
+      titleTextStyle: appFont(
         fontSize: 20,
         fontWeight: FontWeight.bold,
         color: AppColors.textMain,
@@ -45,7 +61,7 @@ ThemeData getAppTheme() {
         shape: buttonShape(),
         minimumSize: Size(48, styled(48, 42)), // easy to tap
         padding: EdgeInsets.symmetric(horizontal: styled(24, 18), vertical: styled(12, 8)),
-        textStyle: GoogleFonts.nunito(
+        textStyle: appFont(
           fontSize: 17,
           fontWeight: FontWeight.bold,
         ),
@@ -67,7 +83,7 @@ ThemeData getAppTheme() {
         foregroundColor: AppColors.primary,
         shape: buttonShape(),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        textStyle: GoogleFonts.nunito(
+        textStyle: appFont(
           fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
@@ -89,8 +105,8 @@ ThemeData getAppTheme() {
         borderRadius: BorderRadius.circular(styled(16, 12)),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
-      labelStyle: GoogleFonts.nunito(fontSize: 17, color: AppColors.textSecondary),
-      hintStyle: GoogleFonts.nunito(fontSize: 17, color: AppColors.textMuted),
+      labelStyle: appFont(fontSize: 17, color: AppColors.textSecondary),
+      hintStyle: appFont(fontSize: 17, color: AppColors.textMuted),
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.primary,
@@ -105,23 +121,23 @@ ThemeData getAppTheme() {
     ),
     dividerTheme: const DividerThemeData(color: AppColors.divider),
     textTheme: TextTheme(
-      // Friendly, modern rounded sans (Nunito)
-      displayLarge: GoogleFonts.nunito(fontSize: 34, letterSpacing: 0, fontWeight: FontWeight.w800, color: AppColors.textMain),
-      displayMedium: GoogleFonts.nunito(fontSize: 30, letterSpacing: 0, fontWeight: FontWeight.w800, color: AppColors.textMain),
-      displaySmall: GoogleFonts.nunito(fontSize: 26, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      headlineLarge: GoogleFonts.nunito(fontSize: 24, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      headlineMedium: GoogleFonts.nunito(fontSize: 22, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      headlineSmall: GoogleFonts.nunito(fontSize: 20, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      titleLarge: GoogleFonts.nunito(fontSize: 20, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      titleMedium: GoogleFonts.nunito(fontSize: 18, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      titleSmall: GoogleFonts.nunito(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      // Anek Malayalam, see appFont
+      displayLarge: appFont(fontSize: 34, letterSpacing: 0, fontWeight: FontWeight.w800, color: AppColors.textMain),
+      displayMedium: appFont(fontSize: 30, letterSpacing: 0, fontWeight: FontWeight.w800, color: AppColors.textMain),
+      displaySmall: appFont(fontSize: 26, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      headlineLarge: appFont(fontSize: 24, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      headlineMedium: appFont(fontSize: 22, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      headlineSmall: appFont(fontSize: 20, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      titleLarge: appFont(fontSize: 20, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      titleMedium: appFont(fontSize: 18, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      titleSmall: appFont(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
 
-      bodyLarge: GoogleFonts.nunito(fontSize: 18, color: AppColors.textMain, letterSpacing: 0, fontWeight: FontWeight.w500),
-      bodyMedium: GoogleFonts.nunito(fontSize: 16, color: AppColors.textMain, letterSpacing: 0, fontWeight: FontWeight.w500),
-      bodySmall: GoogleFonts.nunito(fontSize: 14.5, color: AppColors.textSecondary, letterSpacing: 0, fontWeight: FontWeight.w500),
-      labelLarge: GoogleFonts.nunito(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
-      labelSmall: GoogleFonts.nunito(fontSize: 14, letterSpacing: 0, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
-      labelMedium: GoogleFonts.nunito(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+      bodyLarge: appFont(fontSize: 18, color: AppColors.textMain, letterSpacing: 0, fontWeight: FontWeight.w500),
+      bodyMedium: appFont(fontSize: 16, color: AppColors.textMain, letterSpacing: 0, fontWeight: FontWeight.w500),
+      bodySmall: appFont(fontSize: 14.5, color: AppColors.textSecondary, letterSpacing: 0, fontWeight: FontWeight.w500),
+      labelLarge: appFont(fontSize: 16, letterSpacing: 0, fontWeight: FontWeight.w700, color: AppColors.textMain),
+      labelSmall: appFont(fontSize: 14, letterSpacing: 0, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+      labelMedium: appFont(fontSize: 14.5, letterSpacing: 0, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
     ),
   );
 }

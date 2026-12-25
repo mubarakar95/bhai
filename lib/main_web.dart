@@ -16,7 +16,6 @@ void main() async {
     url: 'https://dsminsgahrnwzskmwsvn.supabase.co',
     anonKey: 'sb_publishable_Jf1BIZCrl_l2zP0xcD0OGQ_wxYu06Z2',
   );
-  await loadWebFonts();
   runApp(webAppScope(SupabaseWebApi(Supabase.instance.client), savedLanguage));
 }
 
