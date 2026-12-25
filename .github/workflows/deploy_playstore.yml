@@ -14,6 +14,14 @@ on:
           - internal
           - beta
           - alpha
+      status:
+        description: 'draft waits in Play Console until somebody publishes it there'
+        required: true
+        default: 'completed'
+        type: choice
+        options:
+          - completed
+          - draft
 
 permissions:
   contents: read
@@ -65,4 +73,4 @@ jobs:
           packageName: com.bhaiapp.bhaiapp
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ github.event.inputs.track || 'production' }}
-          status: completed
+          status: ${{ github.event.inputs.status || 'completed' }}
