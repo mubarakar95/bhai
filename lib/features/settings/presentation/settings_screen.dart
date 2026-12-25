@@ -716,22 +716,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 14),
 
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryPill,
-              foregroundColor: Colors.white,
-              minimumSize: Size.fromHeight(styled(52, 44)),
+          if (SubscriptionPlanConfig.hasPlans)
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryPill,
+                foregroundColor: Colors.white,
+                minimumSize: Size.fromHeight(styled(52, 44)),
+              ),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PremiumPlansScreen()),
+              ),
+              icon: const Icon(Icons.workspace_premium_rounded, size: 24),
+              label: Text(
+                tr('See Premium plans'),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
             ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PremiumPlansScreen()),
-            ),
-            icon: const Icon(Icons.workspace_premium_rounded, size: 24),
-            label: Text(
-              tr('See Premium plans'),
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-            ),
-          ),
           if (isCloudSyncSupported)
             Material(
               type: MaterialType.transparency,
@@ -1048,39 +1049,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
-                                      const SizedBox(height: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: isOwnerPremium ? const Color(0xFFFEF3C7) : AppColors.verifiedBg,
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(
-                                            color: isOwnerPremium ? const Color(0xFFF59E0B) : AppColors.verifiedGreen,
-                                            width: 0.8,
+                                      if (SubscriptionPlanConfig.hasPlans) ...[
+                                        const SizedBox(height: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: isOwnerPremium ? const Color(0xFFFEF3C7) : AppColors.verifiedBg,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                              color: isOwnerPremium ? const Color(0xFFF59E0B) : AppColors.verifiedGreen,
+                                              width: 0.8,
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (isOwnerPremium) ...[
+                                                const Icon(Icons.workspace_premium_rounded, size: 15, color: Color(0xFFB45309)),
+                                                const SizedBox(width: 4),
+                                              ],
+                                              Flexible(
+                                                child: Text(
+                                                  planBadgeLabel,
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: isOwnerPremium ? const Color(0xFFB45309) : AppColors.verifiedGreen,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w800,
+                                                    ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            if (isOwnerPremium) ...[
-                                              const Icon(Icons.workspace_premium_rounded, size: 15, color: Color(0xFFB45309)),
-                                              const SizedBox(width: 4),
-                                            ],
-                                            Flexible(
-                                              child: Text(
-                                                planBadgeLabel,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: isOwnerPremium ? const Color(0xFFB45309) : AppColors.verifiedGreen,
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w800,
-                                                  ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                      ],
                                     ],
                                   ),
                                 ),

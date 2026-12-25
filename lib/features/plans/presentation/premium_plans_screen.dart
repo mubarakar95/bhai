@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,9 +25,6 @@ class PremiumPlansScreen extends ConsumerStatefulWidget {
 }
 
 class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
-  /// Apple refuses apps that show another way to pay for features than its own.
-  bool get _canBuy => defaultTargetPlatform != TargetPlatform.iOS;
-
   /// Opens WhatsApp with a message about [plan] ready to send. The request is also kept
   /// on the server, for the Bhai App team's list of who asked.
   Future<void> _buyOnWhatsApp(SubscriptionPlanConfig plan) async {
@@ -132,21 +128,19 @@ class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
                 tr('See if other owners have reported a guest before you give a room.')),
             _Benefit(Icons.picture_as_pdf_rounded, tr('PDFs without our logo'),
                 tr('Hide the Bhai App logo on your reports.')),
-            if (_canBuy) ...[
-              const SizedBox(height: 16),
-              Text(
-                tr('Choose a plan. WhatsApp opens with a message ready for you. Just press send. Premium starts after we get your payment.'),
-                style: const TextStyle(
-                    fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.textMain),
+            const SizedBox(height: 16),
+            Text(
+              tr('Choose a plan. WhatsApp opens with a message ready for you. Just press send. Premium starts after we get your payment.'),
+              style: const TextStyle(
+                  fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.textMain),
+            ),
+            const SizedBox(height: 14),
+            for (final plan in SubscriptionPlanConfig.paidPlans) ...[
+              _PlanCard(
+                plan: plan,
+                onBuy: () => _buyOnWhatsApp(plan),
               ),
               const SizedBox(height: 14),
-              for (final plan in SubscriptionPlanConfig.paidPlans) ...[
-                _PlanCard(
-                  plan: plan,
-                  onBuy: () => _buyOnWhatsApp(plan),
-                ),
-                const SizedBox(height: 14),
-              ],
             ],
           ],
         ),

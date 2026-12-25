@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 
 import 'models.dart';
@@ -41,6 +42,11 @@ class SubscriptionPlanConfig {
 
   static const paidPlans = [pro1YearPlan, pro2YearPlan, pro3YearPlan];
 
+  /// False on iPhones: Apple only allows plans that are sold through its own in-app
+  /// purchase, which the app does not have yet. Until then every iPhone owner gets the
+  /// same full app, and nothing in it speaks of plans.
+  static bool get hasPlans => kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
+
   /// Owners are told about the end of their plan this many days before it.
   static const int endingNoticeDays = 30;
 
@@ -48,7 +54,7 @@ class SubscriptionPlanConfig {
   /// [endingNoticeDays] or less. Null when there is nothing to tell the owner.
   static int? daysUntilPlanEnds(Owner? owner, {DateTime? now}) {
     final end = owner?.planExpiresAt;
-    if (end == null || isFreeTier(owner, now: now)) return null;
+    if (!hasPlans || end == null || isFreeTier(owner, now: now)) return null;
     final left = end.difference(now ?? DateTime.now());
     final days = (left.inMinutes / Duration.minutesPerDay).ceil();
     return days <= endingNoticeDays ? (days < 1 ? 1 : days) : null;
@@ -95,7 +101,7 @@ class SubscriptionPlanConfig {
   }
 
   static bool isFreeTier(Owner? owner, {DateTime? now}) {
-    return !isPaidPlanActive(owner, now: now) && !isTrialActive(owner, now: now);
+    return hasPlans && !isPaidPlanActive(owner, now: now) && !isTrialActive(owner, now: now);
   }
 
   static SubscriptionPlanConfig getEffectivePlan(Owner? owner, {DateTime? now}) {

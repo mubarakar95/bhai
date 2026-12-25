@@ -15,6 +15,7 @@ import 'package:room_rental/core/services/supabase_service.dart';
 import 'package:room_rental/core/widgets/free_plan_reminder.dart';
 import 'package:room_rental/core/widgets/online_storage_bar.dart';
 import 'package:room_rental/features/plans/presentation/premium_plans_screen.dart';
+import 'package:room_rental/features/settings/presentation/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockDb extends Mock implements SupabaseService {}
@@ -143,12 +144,25 @@ void main() {
     expect(find.textContaining('96563'), findsOneWidget);
   });
 
-  testWidgets('iPhones show no prices or other way to pay', (tester) async {
+  testWidgets('iPhones say nothing about plans and treat every owner the same', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    await show(tester, owner(), const PremiumPlansScreen());
-    expect(find.text('What you get with Premium'), findsOneWidget);
-    expect(find.text('Buy on WhatsApp'), findsNothing);
-    expect(find.textContaining('₹'), findsNothing);
+    final free = owner();
+    final ending = owner(plan: 'plan_699', endsIn: const Duration(days: 5));
+    final ended = owner(plan: 'plan_699', endsIn: const Duration(days: -5));
+    for (final who in [free, ending, ended]) {
+      expect(SubscriptionPlanConfig.isFreeTier(who), isFalse);
+      expect(SubscriptionPlanConfig.daysUntilPlanEnds(who), isNull);
+      await show(tester, who, bar);
+      expect(find.byType(InkWell), findsNothing);
+      await show(tester, who, Builder(builder: (context) => TextButton(
+          onPressed: () => remindFreeOwner(Navigator.of(context), who),
+          child: const Text('save'))));
+      await tester.tap(find.text('save'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      await show(tester, who, const SettingsScreen());
+      expect(find.textContaining(RegExp('premium|free plan', caseSensitive: false)), findsNothing);
+    }
     debugDefaultTargetPlatformOverride = null;
   });
 
