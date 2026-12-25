@@ -29,8 +29,7 @@ page or knowing its address gives nothing.
 
 - Prices and plan ids are in `premium_plans()`; keep them the same as
   `lib/core/models/subscription_plan.dart`.
-- Bought time that is left is added to a new plan. Time left on the free year given on
-  15 Dec 2026 counts for 30 days at most.
+- Time that is left is added to a new plan, also the free time that runs to 31 Jan 2027.
 - Bills are never deleted. Cancelling the latest one puts the person's earlier plan back.
 
 ## What "last used" means
