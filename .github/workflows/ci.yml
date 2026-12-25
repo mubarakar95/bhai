@@ -28,6 +28,17 @@ jobs:
       - name: Tests
         run: flutter test
 
+      - name: Check that the iPhone app has no outside payment
+        run: flutter precache --universal && tool/check_iphone_app.sh
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Test the Apple purchase check on the server
+        working-directory: supabase/functions/apple-purchase
+        run: deno test -A
+
   android-build:
     runs-on: ubuntu-latest
     steps:

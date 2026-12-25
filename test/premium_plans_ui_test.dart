@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,15 +140,6 @@ void main() {
     await tester.tap(buy);
     await tester.pumpAndSettle();
     expect(find.textContaining('96563'), findsOneWidget);
-  });
-
-  testWidgets('iPhones show no prices or other way to pay', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    await show(tester, owner(), const PremiumPlansScreen());
-    expect(find.text('What you get with Premium'), findsOneWidget);
-    expect(find.text('Buy on WhatsApp'), findsNothing);
-    expect(find.textContaining('₹'), findsNothing);
-    debugDefaultTargetPlatformOverride = null;
   });
 
   for (final language in AppLanguage.values) {

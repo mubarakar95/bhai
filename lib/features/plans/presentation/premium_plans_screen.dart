@@ -1,102 +1,21 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/models/subscription_plan.dart';
 import '../../../core/providers/app_providers.dart';
-import '../../../core/utils/phone_helper.dart';
+import '../../../core/utils/iphone_app.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/constants/app_style.dart';
+import 'apple_plans.dart';
+import 'whatsapp_plans.dart';
 
-/// Payments are taken on this WhatsApp number until the payment gateway is ready.
-const _whatsAppNumber = '919656399452';
-
-String _yearsLabel(SubscriptionPlanConfig plan) =>
-    plan.durationYears == 1 ? tr('1 year') : tr('{0} years', [plan.durationYears]);
-
-/// What Premium gives, what it costs, and a way to buy it. The Bhai App team takes the
-/// payment on WhatsApp and then switches the plan on, which only the server can do.
-class PremiumPlansScreen extends ConsumerStatefulWidget {
+/// What Premium gives, what it costs, and a way to buy it.
+class PremiumPlansScreen extends ConsumerWidget {
   const PremiumPlansScreen({super.key});
 
   @override
-  ConsumerState<PremiumPlansScreen> createState() => _PremiumPlansScreenState();
-}
-
-class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
-  /// Apple refuses apps that show another way to pay for features than its own.
-  bool get _canBuy => defaultTargetPlatform != TargetPlatform.iOS;
-
-  /// Opens WhatsApp with a message about [plan] ready to send. The request is also kept
-  /// on the server, for the Bhai App team's list of who asked.
-  Future<void> _buyOnWhatsApp(SubscriptionPlanConfig plan) async {
-    final owner = ref.read(authProvider).value;
-    if (owner == null) return;
-    final contact = owner.mobileNo.isNotEmpty ? owner.mobileNo : owner.email;
-    ref
-        .read(dbServiceProvider)
-        .sendContactMessage(
-          name: owner.fullName,
-          contact: contact,
-          subject: 'Premium plan request',
-          message: 'Wants ${plan.name} (Rs. ${plan.price}, ${plan.id}). Account: ${owner.email}',
-        )
-        .catchError((Object e) => debugPrint('Plan request not saved: $e'));
-
-    final message = [
-      tr('Hello Bhai App! 😊'),
-      tr('I would like Premium for my rooms. 🏠'),
-      '',
-      '📅 ${tr('Plan')}: ${_yearsLabel(plan)}',
-      '💰 ${tr('Price')}: ${plan.priceLabel}',
-      '👤 ${tr('Name')}: ${owner.fullName}',
-      '📧 ${owner.email}',
-      '',
-      tr('Please tell me how to pay. Thank you! 🙏'),
-    ].join('\n');
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse('https://wa.me/$_whatsAppNumber?text=${Uri.encodeComponent(message)}'),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (e) {
-      debugPrint('WhatsApp did not open: $e');
-    }
-    if (opened || !mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
-        title: Text(
-          tr('Could not open WhatsApp app.'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold),
-        ),
-        content: Text(
-          tr('Please send us a WhatsApp message on this number: {0}',
-              [PhoneHelper.formatDisplayPhone('+$_whatsAppNumber')]),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, height: 1.4),
-        ),
-        actions: [
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(minimumSize: Size.fromHeight(styled(52, 44))),
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(tr('OK'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final owner = ref.watch(authProvider).value;
     final isFree = SubscriptionPlanConfig.isFreeTier(owner);
     final end = owner?.planExpiresAt;
@@ -132,22 +51,8 @@ class _PremiumPlansScreenState extends ConsumerState<PremiumPlansScreen> {
                 tr('See if other owners have reported a guest before you give a room.')),
             _Benefit(Icons.picture_as_pdf_rounded, tr('PDFs without our logo'),
                 tr('Hide the Bhai App logo on your reports.')),
-            if (_canBuy) ...[
-              const SizedBox(height: 16),
-              Text(
-                tr('Choose a plan. WhatsApp opens with a message ready for you. Just press send. Premium starts after we get your payment.'),
-                style: const TextStyle(
-                    fontSize: 17, height: 1.4, fontWeight: FontWeight.w600, color: AppColors.textMain),
-              ),
-              const SizedBox(height: 14),
-              for (final plan in SubscriptionPlanConfig.paidPlans) ...[
-                _PlanCard(
-                  plan: plan,
-                  onBuy: () => _buyOnWhatsApp(plan),
-                ),
-                const SizedBox(height: 14),
-              ],
-            ],
+            const SizedBox(height: 16),
+            if (isIPhoneApp) const ApplePlans() else const WhatsAppPlans(),
           ],
         ),
       ),
@@ -212,65 +117,6 @@ class _Benefit extends StatelessWidget {
                 Text(detail,
                     style: const TextStyle(fontSize: 16, height: 1.35, color: AppColors.textSecondary)),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.plan, required this.onBuy});
-
-  final SubscriptionPlanConfig plan;
-  final VoidCallback onBuy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(styled(18, 14)),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(styled(24, 14)),
-        border: Border.all(color: AppColors.glassBorder, width: 1.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _yearsLabel(plan),
-                  style: const TextStyle(
-                      fontSize: 21, fontWeight: FontWeight.bold, color: AppColors.textMain),
-                ),
-              ),
-              Text(
-                plan.priceLabel,
-                style: const TextStyle(
-                    fontSize: 26, fontWeight: FontWeight.bold, color: AppColors.primaryPill),
-              ),
-            ],
-          ),
-          if (plan.durationYears > 1)
-            Text(
-              tr('About {0} for each year', [SubscriptionPlanConfig.rupees(plan.pricePerYear)]),
-              style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
-            ),
-          const SizedBox(height: 14),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0B7A4B),
-              foregroundColor: Colors.white,
-              minimumSize: Size.fromHeight(styled(56, 44)),
-            ),
-            onPressed: onBuy,
-            icon: const Icon(Icons.chat_rounded, size: 24),
-            label: Text(
-              tr('Buy on WhatsApp'),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
         ],

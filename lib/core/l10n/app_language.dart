@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/iphone_app.dart';
 import 'translations_hi.dart';
 import 'translations_ml.dart';
 import 'translations_ta.dart';
+import 'whatsapp_payment_texts.dart';
 
 /// The languages the app can be shown in.
 enum AppLanguage {
@@ -59,7 +61,9 @@ String tr(String english, [List<Object?> args = const []]) =>
 
 /// [tr] for a given language, for screens that preview a language.
 String trIn(AppLanguage language, String english, [List<Object?> args = const []]) {
-  final text = translations[language]?[english] ?? english;
+  var text = translations[language]?[english];
+  if (!isIPhoneApp) text ??= whatsAppPaymentTexts[language]?[english];
+  text ??= english;
   if (args.isEmpty) return text;
   return text.replaceAllMapped(RegExp(r'\{(\d+)\}'), (match) {
     final index = int.parse(match[1]!);
