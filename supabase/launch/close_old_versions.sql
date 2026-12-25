@@ -19,6 +19,8 @@ update public.app_config
          'latest_build_number', 41,
          'min_version', '1.3.0',
          'latest_version', '1.3.0',
+         'play_store_url', 'https://play.google.com/store/apps/details?id=com.bhaiapp.bhaiapp',
+         'app_store_url', 'https://apps.apple.com/in/app/bhai-app/id1672741263',
          'message', 'A new version of Bhai App is ready. Please update to continue. Your records will not be lost. On an iPhone, open the App Store and search for Bhai App.'),
        updated_at = now()
  where key = 'app_version_config';

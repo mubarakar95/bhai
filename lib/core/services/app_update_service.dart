@@ -30,6 +30,7 @@ class AppUpdateService {
 
   static const String _playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.bhaiapp.bhaiapp';
+  static const String _appStoreUrl = 'https://apps.apple.com/in/app/bhai-app/id1672741263';
 
   bool _busy = false;
   DateTime? _lastCheck;
@@ -122,7 +123,7 @@ class AppUpdateService {
       return RequiredUpdate(
         version: config?['min_version'] as String?,
         storeUrl: (config?[isIos ? 'app_store_url' : 'play_store_url'] as String?) ??
-            (isIos ? 'https://apps.apple.com/in/search?term=Bhai%20App' : _playStoreUrl),
+            (isIos ? _appStoreUrl : _playStoreUrl),
       );
     } catch (e) {
       debugPrint('Server update check: $e');
