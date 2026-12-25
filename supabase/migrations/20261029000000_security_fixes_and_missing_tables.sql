@@ -123,7 +123,8 @@ values (
         "title": "Update Available",
         "message": "A new version of Bhai App is available with performance improvements and bug fixes.",
         "force_update": false,
-        "play_store_url": "https://play.google.com/store/apps/details?id=com.bhai.room_rental"
+        "play_store_url": "https://play.google.com/store/apps/details?id=com.bhaiapp.bhaiapp",
+        "app_store_url": "https://apps.apple.com/in/app/bhai-app/id1672741263"
     }'::jsonb
 )
 on conflict (key) do nothing;
