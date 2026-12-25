@@ -37,6 +37,13 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "Bhai App"
+        // A copy for trying out, installed next to the store app instead of replacing it:
+        // ORG_GRADLE_PROJECT_testApp=true flutter build apk --release
+        if (project.hasProperty("testApp")) {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "Bhai Test"
+        }
     }
 
     signingConfigs {

@@ -11,6 +11,9 @@
   let peopleFilter = 'all';
   let billSearch = '';
   let billMonth = 'all';
+  let usageSearch = '';
+  let usageFilter = 'all';
+  let usagePerson = null; // The id of the customer whose usage is open.
 
   // ---------- Building the page ----------
 
@@ -61,6 +64,7 @@
 
   const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
   const monthFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' });
+  const shortMonthFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', month: 'short' });
   const isoDayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
   const moneyFormat = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
@@ -114,6 +118,14 @@
       `Premium until: ${showDate(bill.plan_until)}\n\nIf you need any help, just reply here.`;
   }
 
+  function checkInMessage(person, usage) {
+    return `${firstLine(person.name)}\nThis is Bhai App. ` +
+      (usage.properties.length
+        ? 'We have not seen you in the app for some time. Is everything all right?\n\n'
+        : 'Would you like help adding your first rooms and bhais?\n\n') +
+      'If anything is difficult, just reply here and we will help you. 😊';
+  }
+
   function signInMessage(customer) {
     return `${firstLine(customer.name)}\nYour Bhai App account is ready! 😊\n\n` +
       `Email: ${customer.email}\nPassword: ${customer.password}\n\n` +
@@ -151,11 +163,38 @@
     };
   }
 
-  const ICONS = { free: '○', premium: '✓', gift: '★', ending: '!' };
+  const ICONS = { free: '○', premium: '✓', gift: '★', ending: '!', active: '✓', quiet: '!', away: '✕', never: '○' };
   function badge(status) {
     return h('span', { class: `badge ${status.kind}` },
       h('span', { 'aria-hidden': 'true' }, ICONS[status.kind]), ` ${status.text}`);
   }
+
+  // ---------- How much each person uses the app ----------
+
+  const ACTIVE_DAYS = 14;
+  const AWAY_DAYS = 30;
+
+  function daysAgo(date) {
+    return Math.round((new Date(isoDay(Date.now())) - new Date(isoDay(date))) / DAY);
+  }
+
+  function ago(date) {
+    const days = daysAgo(date);
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    return days <= AWAY_DAYS ? `${days} days ago` : showDate(date);
+  }
+
+  // Free owners' records stay on their phone, so opening the app counts as use on its own.
+  function activityOf(usage) {
+    const last = [usage.opened, usage.last_record].filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0];
+    if (!last) return { kind: 'never', text: 'Never used', last: 0 };
+    const days = daysAgo(last);
+    const [kind, text] = days <= ACTIVE_DAYS ? ['active', 'Active'] : days <= AWAY_DAYS ? ['quiet', 'Quiet'] : ['away', 'Not active'];
+    return { kind, text, last: new Date(last).getTime() };
+  }
+
+  const total = (items, key) => items.reduce((sum, item) => sum + Number(item[key]), 0);
 
   // ---------- Signing in ----------
 
@@ -211,17 +250,17 @@
 
   // ---------- Pages ----------
 
-  const TABS = [['home', 'Home'], ['people', 'People'], ['bills', 'Bills']];
+  const TABS = [['home', 'Home'], ['people', 'People'], ['usage', 'Usage'], ['bills', 'Bills']];
 
   function render() {
-    const pages = { home: homePage, people: peoplePage, bills: billsPage };
+    const pages = { home: homePage, people: peoplePage, usage: usagePage, bills: billsPage };
     root.replaceChildren(
       h('header', { class: 'top' },
         h('div', { class: 'brand' }, h('img', { src: 'logo.png', alt: '', width: 32, height: 36 }), 'Bhai App'),
         h('nav', { 'aria-label': 'Pages' }, TABS.map(([id, label]) =>
           h('button', {
             type: 'button', class: 'tab', 'aria-current': id === tab ? 'page' : undefined,
-            onclick: () => { tab = id; render(); window.scrollTo(0, 0); },
+            onclick: () => { tab = id; usagePerson = null; render(); window.scrollTo(0, 0); },
           }, label))),
         button('Sign out', async () => { await api.signOut(); showSignIn(); }, 'quiet')),
       h('main', {}, pages[tab]()));
@@ -338,6 +377,116 @@
       h('section', { class: 'card' }, found, list));
   }
 
+  const USAGE_FILTERS = [
+    ['all', 'Everyone', () => true],
+    ['active', 'Active', (x) => x.activity.kind === 'active'],
+    ['quiet', 'Quiet', (x) => x.activity.kind === 'quiet'],
+    ['away', 'Not active', (x) => x.activity.kind === 'away'],
+    ['never', 'Never used', (x) => x.activity.kind === 'never'],
+    ['empty', 'Added nothing', (x) => x.usage.properties.length === 0],
+  ];
+
+  function usagePage() {
+    if (!data.usage) {
+      return h('div', { class: 'stack' }, h('h1', {}, 'Usage'),
+        h('section', { class: 'card' }, h('p', { class: 'error', role: 'alert' }, `The usage numbers could not be loaded. ${explain(data.usageError)}`),
+          button('Try again', () => refresh().catch((e) => toast(explain(e))), 'secondary')));
+    }
+    const everyone = data.usage.map((usage) => ({ usage, person: data.people.find((p) => p.id === usage.id), activity: activityOf(usage) }))
+      .filter((x) => x.person);
+    const open = everyone.find((x) => x.person.id === usagePerson);
+    if (open) return usageDetails(open);
+
+    const properties = everyone.flatMap((x) => x.usage.properties);
+    const active = everyone.filter((x) => x.activity.kind === 'active').length;
+    const list = h('ul', { class: 'rows' });
+    const found = h('p', { class: 'muted' });
+    const draw = () => {
+      const test = USAGE_FILTERS.find(([id]) => id === usageFilter)[2];
+      // Last used first; people who never used it come at the end.
+      const shown = everyone.filter((x) => matches(x.person, usageSearch) && test(x))
+        .sort((a, b) => b.activity.last - a.activity.last || (a.person.name || '').localeCompare(b.person.name || ''));
+      found.textContent = count(shown.length, 'person', 'people');
+      list.replaceChildren(...shown.map((x) => h('li', {},
+        h('button', { type: 'button', class: 'row click usage', onclick: () => openUsage(x.person) },
+          who(x.person),
+          h('div', { class: 'who' },
+            h('strong', {}, x.usage.properties.length
+              ? `${count(total(x.usage.properties, 'rooms'), 'room', 'rooms')}, ${count(total(x.usage.properties, 'staying'), 'bhai', 'bhais')}`
+              : 'Nothing added yet'),
+            h('span', { class: 'muted' }, x.activity.last ? `Last used: ${ago(x.activity.last)}` : `Joined ${showDate(x.person.joined)}`)),
+          badge(x.activity)))));
+    };
+    draw();
+    return h('div', { class: 'stack' },
+      h('h1', {}, 'Usage'),
+      h('div', { class: 'tiles' },
+        tile('Active customers', String(active), `of ${everyone.length}, used in the last ${ACTIVE_DAYS} days`),
+        tile('Rooms', String(total(properties, 'rooms')), `in ${count(properties.length, 'property', 'properties')}`),
+        tile('Bhais staying now', String(total(properties, 'staying')), 'saved online, all customers')),
+      searchBox('Search by name, phone or email', usageSearch, (v) => { usageSearch = v; draw(); }),
+      h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, USAGE_FILTERS.map(([id, label, test]) =>
+        h('button', {
+          type: 'button', class: 'chip', 'aria-pressed': String(id === usageFilter),
+          onclick: () => { usageFilter = id; render(); },
+        }, `${label} (${everyone.filter(test).length})`))),
+      h('p', { class: 'muted' }, `Active: used in the last ${ACTIVE_DAYS} days. Quiet: ${ACTIVE_DAYS + 1} to ${AWAY_DAYS} days ago. Not active: longer than ${AWAY_DAYS} days ago.`),
+      h('section', { class: 'card' }, found, list));
+  }
+
+  function openUsage(person) {
+    tab = 'usage';
+    usagePerson = person.id;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function usageDetails({ person, usage, activity }) {
+    const { properties, months } = usage;
+    const rooms = total(properties, 'rooms');
+    const staying = total(properties, 'staying');
+    const free = statusOf(person).kind === 'free';
+    return h('div', { class: 'stack' },
+      h('div', {}, button('← All customers', () => { usagePerson = null; render(); window.scrollTo(0, 0); }, 'secondary')),
+      h('div', { class: 'page-head' },
+        h('div', { class: 'who' }, h('h1', {}, person.name || 'No name'),
+          h('span', { class: 'muted' }, [person.business, person.mobile, person.email].filter(Boolean).join(' · '))),
+        h('div', { class: 'actions' },
+          whatsappButton('WhatsApp', person.mobile, activity.kind === 'active' && properties.length ? `${firstLine(person.name)}\n` : checkInMessage(person, usage)),
+          button('Plan and bills', () => showPerson(person), 'secondary'))),
+      h('div', { class: 'actions' }, badge(activity), badge(statusOf(person))),
+      free && h('p', { class: 'note' }, 'On the free plan, new rooms and bhais stay on their phone. The numbers below can be old, but "Last opened" is still right.'),
+      h('div', { class: 'tiles' },
+        tile('Last opened', usage.opened ? ago(usage.opened) : 'Never', usage.opened ? 'the app or the web app' : 'no sign-in found'),
+        tile('Last new record', usage.last_record ? ago(usage.last_record) : 'None', 'room, bhai or payment'),
+        tile('Joined', showDate(person.joined), count(properties.length, 'property', 'properties')),
+        tile('Rooms', String(rooms), `${total(properties, 'rooms_used')} with someone staying`),
+        tile('Bhais staying now', String(staying), `${total(properties, 'beds')} beds in total`),
+        tile('All bhais so far', String(usage.guests), `${count(usage.payments, 'payment', 'payments')} recorded`)),
+      h('div', { class: 'charts' },
+        section('New bhais each month', monthChart(months, 'guests')),
+        section('Payments recorded each month', monthChart(months, 'payments'))),
+      section(`Properties (${properties.length})`,
+        properties.length
+          ? h('ul', { class: 'rows' }, properties.map((p) => h('li', { class: 'row' },
+            h('div', { class: 'who' }, h('strong', {}, p.name), h('span', { class: 'muted' }, p.city)),
+            h('span', {}, count(p.rooms, 'room', 'rooms')),
+            h('strong', {}, `${count(p.staying, 'bhai', 'bhais')} staying`))))
+          : h('p', { class: 'muted' }, 'Nothing added yet.')));
+  }
+
+  // One column for each month, with its number on top, so nothing hides behind a hover.
+  function monthChart(months, key) {
+    const most = Math.max(...months.map((m) => m[key]));
+    if (!most) return h('p', { class: 'muted' }, `None in the last ${months.length} months.`);
+    return h('ol', { class: 'columns' }, months.map((m) => {
+      const bar = h('span', { class: 'column', 'aria-hidden': 'true' });
+      bar.style.height = `${(m[key] / most) * 120}px`;
+      const day = new Date(`${m.month}-15T12:00:00+05:30`);
+      return h('li', {}, h('strong', {}, String(m[key])), bar, h('span', { class: 'muted' }, shortMonthFormat.format(day)));
+    }));
+  }
+
   function billRow(bill) {
     return h('li', {}, h('button', { type: 'button', class: 'row click', onclick: () => showBill(bill) },
       h('div', { class: 'who' }, h('strong', {}, bill.billed_name || 'No name'),
@@ -447,6 +596,7 @@
         fact('Properties saved online', String(person.properties))),
       h('div', { class: 'actions' },
         button('Record payment', () => { el.close(); recordPayment(person); }),
+        button('See usage', () => { el.close(); openUsage(person); }, 'secondary'),
         whatsappButton('WhatsApp', person.mobile, status.kind === 'ending' ? reminderMessage(person) : `${firstLine(person.name)}\n`)),
       h('h3', {}, 'Bills'),
       bills.length ? h('ul', { class: 'rows' }, bills.map(billRow)) : h('p', { class: 'muted' }, 'No bills yet.'));

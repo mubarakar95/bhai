@@ -8,6 +8,7 @@ import '../../../core/constants/indian_states.dart';
 import '../../../core/models/models.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/image_helper.dart';
+import '../../../core/widgets/fraud_warning.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
 import '../../../core/widgets/free_plan_reminder.dart';
@@ -42,6 +43,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
   bool _isVerifyingAadhaar = false;
   bool _hasVerifiedAadhaar = false;
   Person? _existingPerson;
+  late final _fraudCheck = FraudCheck(ref.read(dbServiceProvider));
   Owner? _blacklistingOwner;
   GuestStayHistory? _activeStayInOtherProperty;
   bool _isNewPerson = true;
@@ -268,209 +270,6 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
     }
   }
 
-  Widget _buildModalInfoRow(IconData icon, String label, String value) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 19, color: AppColors.primaryPill),
-        const SizedBox(width: 8),
-        Expanded(
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(fontSize: 14.5, color: AppColors.textMain),
-              children: [
-                TextSpan(
-                  text: '$label: ',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary),
-                ),
-                TextSpan(
-                  text: value,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Future<bool> _showBlacklistWarningModal(BuildContext context, Person person, Owner? owner) async {
-    final res = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
-        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-        contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.alertRed.withOpacity(0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.dangerous_rounded, color: AppColors.alertRed, size: 28),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                tr('Warning: blacklisted guest'),
-                style: TextStyle(
-                  color: AppColors.alertRed,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 17,
-                  ),
-              ),
-            ),
-          ],
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('{0} is currently flagged as BLACKLISTED in the database.', [person.name]),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.alertRed.withOpacity(0.06),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.alertRed.withOpacity(0.3)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.report_problem_rounded, color: AppColors.alertRed, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            tr('Reason: {0}', [person.blacklistReason?.isNotEmpty == true ? person.blacklistReason! : tr("Violation of conduct standards / unpaid dues")]),
-                            style: const TextStyle(
-                              color: AppColors.alertRed,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: 20, color: AppColors.glassBorder),
-                    _buildModalInfoRow(
-                      Icons.person_pin_rounded,
-                      tr('Blacklisted By'),
-                      owner != null && owner.fullName.isNotEmpty
-                          ? '${owner.fullName}${owner.businessName != null && owner.businessName!.isNotEmpty ? " (${owner.businessName})" : ""}'
-                          : tr('Registered Landlord / User'),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildModalInfoRow(
-                      Icons.phone_in_talk_rounded,
-                      tr('Landlord Contact'),
-                      owner != null && owner.mobileNo.isNotEmpty
-                          ? owner.mobileNo
-                          : tr('Not available on file'),
-                    ),
-                    if (owner != null && owner.mobileNo.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        height: 38,
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.primaryPill,
-                            side: const BorderSide(color: AppColors.primaryPill, width: 1.5),
-                            shape: buttonShape(),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          onPressed: () => _makeCall(owner.mobileNo),
-                          icon: const Icon(Icons.phone_rounded, size: 19),
-                          label: Text(
-                            tr('CALL LANDLORD ({0})', [owner.mobileNo]),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (person.blacklistedAt != null) ...[
-                      const SizedBox(height: 8),
-                      _buildModalInfoRow(
-                        Icons.calendar_month_rounded,
-                        tr('Date Reported'),
-                        trDate('dd MMMM yyyy, hh:mm a', person.blacklistedAt!.toLocal()),
-                      ),
-                    ],
-                    if (person.policeStationCircle.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      _buildModalInfoRow(
-                        Icons.local_police_rounded,
-                        tr('Police Circle'),
-                        person.policeStationCircle,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.amber.shade300),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.lock_rounded, color: Colors.amber.shade900, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        tr('Note: This blacklist status can ONLY be removed by the original user ({0}{1}). Adding him will preserve his blacklisted status.', [owner?.fullName ?? tr("original landlord"), owner != null && owner.mobileNo.isNotEmpty ? ", ${owner.mobileNo}" : ""]),
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.amber.shade900,
-                          fontWeight: FontWeight.w600,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tr('Cancel'), style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.alertRed,
-              foregroundColor: Colors.white,
-              shape: buttonShape(),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(tr('Continue anyway'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-          ),
-        ],
-      ),
-    );
-    return res == true;
-  }
-
   // --- Step 0: Aadhaar Verification ---
   Future<void> _verifyAadhaar() async {
     FocusScope.of(context).unfocus();
@@ -563,20 +362,18 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
       return;
     }
 
-    if (_existingPerson != null && _existingPerson!.isBlacklisted) {
-      if (_blacklistingOwner == null) {
-        final db = ref.read(dbServiceProvider);
-        final ownerId = _existingPerson!.blacklistedBy?.isNotEmpty == true
-            ? _existingPerson!.blacklistedBy!
-            : _existingPerson!.createdByOwnerId;
-        _blacklistingOwner = await db.getOwnerById(ownerId);
-      }
-      final proceed = await _showBlacklistWarningModal(context, _existingPerson!, _blacklistingOwner);
-      if (!proceed) return;
-    }
+    if (!await _passesFraudCheck() || !mounted) return;
 
     setState(() => _currentStep = 1);
   }
+
+  /// Warns if any owner reported the guest whose numbers are filled in.
+  Future<bool> _passesFraudCheck({VoidCallback? onNotChecked}) => _fraudCheck.passes(
+        context,
+        aadhaar: _aadhaarController.text,
+        mobile: _mobileController.text,
+        onNotChecked: onNotChecked,
+      );
 
   void _tellFraudNotChecked() {
     if (!mounted) return;
@@ -612,27 +409,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
       if (!_profileFormKey.currentState!.validate()) return;
     }
 
-    // Check if the mobile number or Aadhaar is flagged in the safety pool
-    final db = ref.read(dbServiceProvider);
-    final blacklistMatch = _existingPerson?.isBlacklisted == true
-        ? _existingPerson
-        : await db.checkIfBlacklisted(
-            aadhaar: _aadhaarController.text.trim(),
-            mobile: _mobileController.text.trim(),
-            onNotChecked: _tellFraudNotChecked,
-          );
-
-    if (blacklistMatch != null && blacklistMatch.isBlacklisted) {
-      if (_blacklistingOwner == null) {
-        final ownerId = blacklistMatch.blacklistedBy?.isNotEmpty == true
-            ? blacklistMatch.blacklistedBy!
-            : blacklistMatch.createdByOwnerId;
-        _blacklistingOwner = await db.getOwnerById(ownerId);
-      }
-      if (!mounted) return;
-      final proceed = await _showBlacklistWarningModal(context, blacklistMatch, _blacklistingOwner);
-      if (!proceed) return;
-    }
+    if (!await _passesFraudCheck(onNotChecked: _tellFraudNotChecked) || !mounted) return;
 
     setState(() => _currentStep = 2);
   }
@@ -706,33 +483,16 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
         }
       }
 
-      // Check if person is already blacklisted in DB/cache by Aadhaar or Mobile
-      final blacklistMatch = _existingPerson?.isBlacklisted == true
-          ? _existingPerson
-          : await db.checkIfBlacklisted(
-              aadhaar: _aadhaarController.text.trim(),
-              mobile: _mobileController.text.trim(),
-            );
-
-      if (blacklistMatch != null && blacklistMatch.isBlacklisted) {
-        if (_blacklistingOwner == null) {
-          final ownerId = blacklistMatch.blacklistedBy?.isNotEmpty == true
-              ? blacklistMatch.blacklistedBy!
-              : blacklistMatch.createdByOwnerId;
-          _blacklistingOwner = await db.getOwnerById(ownerId);
-        }
-        final proceed = await _showBlacklistWarningModal(context, blacklistMatch, _blacklistingOwner);
-        if (!proceed) {
-          setState(() => _isSubmitting = false);
-          return;
-        }
+      if (!await _passesFraudCheck()) {
+        if (mounted) setState(() => _isSubmitting = false);
+        return;
       }
 
       // 2. Create or reuse Person (preserving blacklist status!)
       Person finalPerson;
       if (_isNewPerson || _existingPerson == null) {
         final newPerson = Person(
-          id: blacklistMatch?.id ?? '',
+          id: '',
           name: _nameController.text.trim(),
           mobileNo: _mobileController.text.trim(),
           aadhaarNo: _aadhaarController.text.trim(),
@@ -748,12 +508,9 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
           dob: _dob ?? DateTime(1995, 1, 1),
           personPhoto: _uploadedPersonPhotoUrl ?? '',
           aadhaarCardPhoto: _uploadedAadhaarPhotoUrl,
-          isBlacklisted: blacklistMatch?.isBlacklisted ?? false,
-          blacklistReason: blacklistMatch?.blacklistReason,
-          blacklistedBy: blacklistMatch?.blacklistedBy,
-          blacklistedAt: blacklistMatch?.blacklistedAt,
-          createdByOwnerId: blacklistMatch?.createdByOwnerId.isNotEmpty == true ? blacklistMatch!.createdByOwnerId : ownerId,
-          createdAt: blacklistMatch?.createdAt ?? DateTime.now(),
+          isBlacklisted: false,
+          createdByOwnerId: ownerId,
+          createdAt: DateTime.now(),
         );
         finalPerson = await db.addGuest(newPerson);
       } else {
@@ -1009,6 +766,7 @@ class _AddGuestFlowState extends ConsumerState<AddGuestFlow> {
                       if (_hasVerifiedAadhaar) {
                         setState(() => _hasVerifiedAadhaar = false);
                       }
+                      if (v.trim().length == 12) _passesFraudCheck();
                     },
                   ),
                   const SizedBox(height: 12),
@@ -1432,6 +1190,9 @@ child: ElevatedButton.icon(
                   TextFormField(
                     controller: _mobileController,
                     keyboardType: TextInputType.phone,
+                    onChanged: (v) {
+                      if (v.replaceAll(RegExp(r'\D'), '').length == 10) _passesFraudCheck();
+                    },
                     decoration: InputDecoration(
                         labelText: tr('Mobile Number *'), prefixIcon: Icon(Icons.phone_rounded)),
                     validator: (v) {

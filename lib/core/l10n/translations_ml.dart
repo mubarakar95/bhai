@@ -777,6 +777,12 @@ const Map<String, String> translationsMl = {
   'A new version is ready. Update now to continue. Your records will not be lost.': 'ആപ്പിന്റെ പുതിയ പതിപ്പ് വന്നു. തുടരാൻ ഇപ്പോൾ പുതുക്കുക. വിവരങ്ങൾ നഷ്ടപ്പെടില്ല.',
   'New version: {0}': 'പുതിയ പതിപ്പ്: {0}',
   'Update the app': 'ഇപ്പോൾ പുതുക്കുക',
+  'Be careful! This guest was reported': 'സൂക്ഷിക്കുക! ഈ ആളെക്കുറിച്ച് പരാതിയുണ്ട്',
+  'You added {0} when there was no internet. We have checked now.': 'ഇന്റർനെറ്റ് ഇല്ലാത്തപ്പോഴാണ് നിങ്ങൾ {0} എന്നയാളെ ചേർത്തത്. ഇപ്പോൾ ഞങ്ങൾ പരിശോധിച്ചു.',
+  'The Aadhaar number is the same.': 'ആധാർ നമ്പർ ഒന്നുതന്നെയാണ്.',
+  'The mobile number is the same. It may be another person, so check the photo and Aadhaar.': 'മൊബൈൽ നമ്പർ ഒന്നുതന്നെയാണ്. വേറെ ആളാകാം, അതിനാൽ ഫോട്ടോയും ആധാറും നോക്കുക.',
+  'You reported this guest.': 'നിങ്ങളാണ് ഇയാളെക്കുറിച്ച് പരാതി നൽകിയത്.',
+  'Reported by {0}': 'പരാതി നൽകിയത്: {0}',
   // Desktop web app
   'Your guests who have been reported. When you add a new guest, we check the reports of all owners for you.': 'പരാതിയുള്ള നിങ്ങളുടെ താമസക്കാർ. പുതിയ താമസക്കാരനെ ചേർക്കുമ്പോൾ എല്ലാ ഉടമകളുടെയും പരാതികൾ ഞങ്ങൾ തനിയെ നോക്കും.',
   'Search name, mobile or Aadhaar': 'പേര്, മൊബൈൽ, ആധാർ തിരയുക',

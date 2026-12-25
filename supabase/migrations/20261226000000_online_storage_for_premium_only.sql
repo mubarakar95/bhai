@@ -60,7 +60,7 @@ create policy premium_photo_update on storage.objects as restrictive for update 
 --    take back a report they made (unblacklist_guest is unchanged).
 --
 --    A reported guest is only shown to an owner who types that guest's Aadhaar or mobile
---    number while giving a room. Even then the owner gets the warning (name, photo, reason,
+--    number. Spaces and +91 make no difference. Even then the owner gets the warning (name, photo, reason,
 --    who reported), not numbers, family or address that they did not already have.
 create or replace function public.check_blacklist(p_aadhaar text default null::text, p_mobile text default null::text)
 returns setof persons
@@ -69,8 +69,8 @@ stable security definer
 set search_path to 'public'
 as $function$
   select p.id, p.name,
-         case when k.known or p.mobile_no = btrim(p_mobile) then p.mobile_no else '' end,
-         case when k.known or p.aadhaar_no = btrim(p_aadhaar) then p.aadhaar_no else '' end,
+         case when k.known or k.same_mobile then p.mobile_no else '' end,
+         case when k.known or k.same_aadhaar then p.aadhaar_no else '' end,
          case when k.known then p.father_name else '' end,
          case when k.known then p.mother_name end,
          case when k.known then p.wife_name end,
@@ -89,13 +89,20 @@ as $function$
   cross join lateral (
     select p.created_by_owner_id = auth.uid()
            or exists (select 1 from public.stays s
-                      where s.person_id = p.id and s.owner_id = auth.uid()) as known
+                      where s.person_id = p.id and s.owner_id = auth.uid()) as known,
+           coalesce(length(n.aadhaar) = 12
+                    and regexp_replace(p.aadhaar_no, '\D', '', 'g') = n.aadhaar, false) as same_aadhaar,
+           coalesce(length(n.mobile) = 10
+                    and right(regexp_replace(p.mobile_no, '\D', '', 'g'), 10) = n.mobile, false) as same_mobile
+    from (select regexp_replace(p_aadhaar, '\D', '', 'g') as aadhaar,
+                 right(regexp_replace(p_mobile, '\D', '', 'g'), 10) as mobile) n
   ) k
   where auth.uid() is not null
     and (select public.has_active_plan())
     and p.is_blacklisted
-    and ((nullif(btrim(p_aadhaar), '') is not null and p.aadhaar_no = btrim(p_aadhaar))
-      or (nullif(btrim(p_mobile), '') is not null and p.mobile_no = btrim(p_mobile)))
+    and (k.same_aadhaar or k.same_mobile)
+  -- A mobile number can be shared or given to someone else, so the Aadhaar counts first.
+  order by k.same_aadhaar desc, p.blacklisted_at desc nulls last
   limit 1;
 $function$;
 

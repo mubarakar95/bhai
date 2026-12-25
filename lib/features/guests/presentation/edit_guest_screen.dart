@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../core/widgets/fraud_warning.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/indian_states.dart';
 import '../../../core/models/models.dart';
@@ -134,8 +135,18 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
     );
   }
 
+  final _fraudCheck = FraudCheck(SupabaseService.instance);
+
+  /// Warns if a changed mobile number belongs to a guest that any owner reported.
+  Future<bool> _passesFraudCheck() async {
+    String digits(String v) => v.replaceAll(RegExp(r'\D'), '');
+    if (digits(_mobileController.text) == digits(widget.guest.mobileNo)) return true;
+    return _fraudCheck.passes(context, mobile: _mobileController.text, guestId: widget.guest.id);
+  }
+
   Future<void> _saveChanges() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!await _passesFraudCheck() || !mounted) return;
 
     setState(() => _isSaving = true);
 
@@ -465,6 +476,9 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                         controller: _mobileController,
                         decoration: InputDecoration(labelText: tr('Mobile Number *'), prefixIcon: Icon(Icons.phone_rounded)),
                         keyboardType: TextInputType.phone,
+                        onChanged: (v) {
+                          if (v.replaceAll(RegExp(r'\D'), '').length == 10) _passesFraudCheck();
+                        },
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) return tr('Required');
                           final cleaned = v.trim().replaceAll(RegExp(r'\D'), '');

@@ -2,14 +2,16 @@
 
 A private web page for the person who runs Bhai App: see who asked for a plan, record the
 payment received on WhatsApp (this switches Premium on and makes the bill), send or print the
-bill, and keep the list of all bills.
+bill, and keep the list of all bills. The Usage page shows how much each customer uses the app,
+to find the ones who have stopped.
 
 It is plain HTML, CSS and JavaScript with no build step. `api.js` is the only file that talks
 to Supabase. `vendor/` holds supabase-js 2.121.0 and the Nunito font.
 
 ## Turn it on
 
-1. Apply `supabase/migrations/20261225000000_payments_and_bills_panel.sql`.
+1. Apply `supabase/migrations/20261225000000_payments_and_bills_panel.sql` and
+   `20261227000000_panel_customer_usage.sql`.
 2. Let the administrator in, in the Supabase SQL editor:
    `insert into public.panel_admins (user_id) select id from auth.users where email = '...';`
 3. Deploy the function that makes accounts for new customers:
@@ -27,13 +29,19 @@ page or knowing its address gives nothing.
 
 - Prices and plan ids are in `premium_plans()`; keep them the same as
   `lib/core/models/subscription_plan.dart`.
-- Bought time that is left is added to a new plan. Time left on the free year given on
-  15 Dec 2026 counts for 30 days at most.
+- Time that is left is added to a new plan, also the free time that runs to 31 Jan 2027.
 - Bills are never deleted. Cancelling the latest one puts the person's earlier plan back.
+
+## What "last used" means
+
+"Last opened" comes from the sign-in service, not from saved records, so it is right for free
+owners too. Their records stay on the phone, so their room and bhai counts stop changing here.
+If someone signs out, it falls back to the day they last signed in.
 
 ## Check it
 
 - Database: `supabase/tests/payments_and_bills_panel_test.sql`, on a throwaway database.
+- Usage numbers: `supabase/tests/panel_customer_usage_test.sql`, the same way.
 - Adding customers: `deno test -A supabase/functions/admin-add-customer`. Uses a pretend server.
 - Page: `python3 -m http.server -d admin 8000`, then open http://localhost:8000.
   This uses the live database.

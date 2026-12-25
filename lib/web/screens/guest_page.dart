@@ -549,6 +549,21 @@ class _EditGuestWindow extends ConsumerStatefulWidget {
 class _EditGuestWindowState extends ConsumerState<_EditGuestWindow> {
   late final _form = PersonFormData(widget.person);
 
+  /// Warns if the new number belongs to a guest that any owner reported.
+  Future<void> _mobileTyped(String value) async {
+    final mobile = digits(value);
+    if (mobile.length != 10 || mobile == digits(widget.person.mobileNo)) return;
+    try {
+      final reported = await ref.read(webStoreProvider).api.findBlacklisted(mobile: mobile);
+      if (reported == null || reported.id == widget.person.id || !mounted) return;
+      if (!await warnAboutReport(context, reported, sameMobileOnly: true)) {
+        _form.mobile.text = widget.person.mobileNo;
+      }
+    } catch (e) {
+      debugPrint('Could not check the number: $e');
+    }
+  }
+
   @override
   void dispose() {
     _form.dispose();
@@ -564,7 +579,7 @@ class _EditGuestWindowState extends ConsumerState<_EditGuestWindow> {
           await ref.read(webStoreProvider).updateGuest(_form.toPerson(widget.person.aadhaarNo));
           return tr('Guest details updated successfully.');
         },
-        children: [PersonFields(_form)],
+        children: [PersonFields(_form, onMobileChanged: _mobileTyped)],
       );
 }
 

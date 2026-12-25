@@ -2523,32 +2523,25 @@ class SupabaseService {
 
     if (cleanAadhaar.isEmpty && cleanMobile.isEmpty) return null;
 
-    if (_useMock) {
-      for (var p in _mockPersons) {
-        if (p.isBlacklisted) {
-          if (cleanAadhaar.isNotEmpty && p.aadhaarNo == cleanAadhaar) return p;
-          if (cleanMobile.isNotEmpty && p.mobileNo.replaceAll(RegExp(r'\D'), '') == cleanMobile) return p;
-        }
-      }
-      return null;
-    }
-
-    // 1. Check local cache first
-    for (var p in _cachedPersons) {
-      if (p.isBlacklisted) {
-        if (cleanAadhaar.isNotEmpty && p.aadhaarNo == cleanAadhaar) return p;
-        if (cleanMobile.isNotEmpty && p.mobileNo.replaceAll(RegExp(r'\D'), '') == cleanMobile) return p;
+    // A mobile number can be shared or given to someone else, so the Aadhaar counts first.
+    Person? sameAadhaar, sameMobile;
+    for (final p in _useMock ? _mockPersons : _cachedPersons) {
+      if (!p.isBlacklisted) continue;
+      if (cleanAadhaar.isNotEmpty && p.aadhaarNo == cleanAadhaar) sameAadhaar ??= p;
+      if (cleanMobile.isNotEmpty && p.mobileNo.replaceAll(RegExp(r'\D'), '') == cleanMobile) {
+        sameMobile ??= p;
       }
     }
+    if (sameAadhaar != null) return sameAadhaar;
 
-    // 2. Query the server for real-time blacklist status (parameters are bound by
-    //    the RPC; no user input is interpolated into a filter string). Premium only.
-    if (!isOnlineStorageAllowed) return null;
+    // Ask the server about every owner's reports (parameters are bound by the RPC; no
+    // user input is interpolated into a filter string). Premium only.
+    if (_useMock || !isOnlineStorageAllowed) return sameMobile;
     try {
       final res = await Supabase.instance.client.rpc('check_blacklist', params: {
         'p_aadhaar': cleanAadhaar.isEmpty ? null : cleanAadhaar,
         'p_mobile': cleanMobile.isEmpty ? null : cleanMobile,
-      });
+      }).timeout(const Duration(seconds: 10));
       if ((res as List).isNotEmpty) {
         final p = Person.fromJson(Map<String, dynamic>.from(res.first as Map));
         _cachedPersons.removeWhere((item) => item.id == p.id);
@@ -2559,16 +2552,58 @@ class SupabaseService {
     } catch (e) {
       debugPrint('Notice checking blacklist in Supabase: $e');
       onNotChecked?.call();
+      return sameMobile;
     }
     return null;
   }
 
+  static const _uncheckedGuestsKey = 'guests_not_checked_for_fraud';
+
+  /// Remembers a guest added while other owners' reports could not be looked at.
+  Future<void> _checkForFraudLater(String guestId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = '${_uncheckedGuestsKey}_$currentOwnerId';
+    await prefs.setStringList(key, {...?prefs.getStringList(key), guestId}.toList());
+  }
+
+  /// Checks the guests that were added without internet. Gives those that turn out to be
+  /// reported, once.
+  Future<List<({Person guest, Person report})>> findReportedAmongUncheckedGuests() async {
+    if (_useMock || !isOnlineStorageAllowed || currentOwnerId == null) return const [];
+    final prefs = await SharedPreferences.getInstance();
+    final key = '${_uncheckedGuestsKey}_$currentOwnerId';
+    final found = <({Person guest, Person report})>[];
+    for (final id in prefs.getStringList(key) ?? const <String>[]) {
+      final guest = getCachedPersonById(id);
+      var checked = true;
+      final report = guest == null
+          ? null
+          : await checkIfBlacklisted(
+              aadhaar: guest.aadhaarNo,
+              mobile: guest.mobileNo,
+              onNotChecked: () => checked = false,
+            );
+      if (!checked) break;
+      if (guest != null && report != null) found.add((guest: guest, report: report));
+      await prefs.setStringList(key, [...?prefs.getStringList(key)]..remove(id));
+    }
+    return found;
+  }
+
   Future<Person> addGuest(Person person) async {
     // Preserve blacklist status if already blacklisted in database or cache!
-    final existingBlacklist = await checkIfBlacklisted(
+    // Only the same Aadhaar is the same person. A guest who shares just the mobile number
+    // of a reported one, or who this owner already has a record of, keeps their own record.
+    var checkedForFraud = true;
+    final reported = await checkIfBlacklisted(
       aadhaar: person.aadhaarNo,
       mobile: person.mobileNo,
+      onNotChecked: () => checkedForFraud = false,
     );
+    final isSamePerson = reported != null &&
+        reported.aadhaarNo == person.aadhaarNo.trim() &&
+        (person.id.isEmpty || person.id == reported.id);
+    final existingBlacklist = isSamePerson ? reported : null;
 
     final bool isAlreadyBlacklisted = (existingBlacklist != null && existingBlacklist.isBlacklisted) || person.isBlacklisted;
     final String? finalBlacklistReason = isAlreadyBlacklisted
@@ -2671,6 +2706,7 @@ class SupabaseService {
       _cachedPersons.removeWhere((p) => p.id == guestId);
       _cachedPersons.add(newPerson);
       await _saveOfflineDataToDisk();
+      if (!checkedForFraud) await _checkForFraudLater(guestId);
 
       final data = newPerson.toJson();
       data['id'] = guestId;

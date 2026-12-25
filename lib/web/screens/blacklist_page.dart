@@ -107,9 +107,12 @@ class RemoveFromBlacklistButton extends ConsumerWidget {
 
 /// Why a guest was reported and who to call about it.
 class BlacklistNotice extends ConsumerStatefulWidget {
-  const BlacklistNotice(this.person, {super.key});
+  const BlacklistNotice(this.person, {super.key, this.sameMobileOnly = false});
 
   final Person person;
+
+  /// Found by the mobile number, not the Aadhaar.
+  final bool sameMobileOnly;
 
   @override
   ConsumerState<BlacklistNotice> createState() => _BlacklistNoticeState();
@@ -147,6 +150,13 @@ class _BlacklistNoticeState extends ConsumerState<BlacklistNotice> {
                   style: text.titleLarge?.copyWith(color: AppColors.alertRed))),
         ]),
         const SizedBox(height: 10),
+        if (widget.sameMobileOnly) ...[
+          Text(tr('The mobile number is the same. It may be another person, so check the photo and Aadhaar.'),
+              style: text.titleMedium),
+          const SizedBox(height: 10),
+          StoredPhoto(p.personPhoto, size: 96),
+          const SizedBox(height: 10),
+        ],
         Text(tr('Reason: {0}', [p.blacklistReason ?? '']), style: text.bodyLarge),
         if (p.blacklistedAt != null)
           Text('${tr('Date Reported')}: ${shortDate(p.blacklistedAt!.toLocal())}', style: text.bodyLarge),
@@ -162,3 +172,20 @@ class _BlacklistNoticeState extends ConsumerState<BlacklistNotice> {
     );
   }
 }
+
+/// Shows a reported guest. Returns true if the owner wants to continue.
+Future<bool> warnAboutReport(BuildContext context, Person person, {bool sameMobileOnly = false}) async =>
+    await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        constraints: const BoxConstraints(minWidth: 560, maxWidth: 560),
+        title: Text(person.name, style: Theme.of(context).textTheme.headlineMedium),
+        content: SingleChildScrollView(child: BlacklistNotice(person, sameMobileOnly: sameMobileOnly)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Continue anyway'))),
+          ElevatedButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Stop'))),
+        ],
+      ),
+    ) ??
+    false;

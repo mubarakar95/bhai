@@ -777,6 +777,12 @@ const Map<String, String> translationsTa = {
   'A new version is ready. Update now to continue. Your records will not be lost.': 'ஆப்பின் புதிய பதிப்பு வந்துள்ளது. தொடர இப்போது புதுப்பிக்கவும். உங்கள் விவரங்கள் போகாது.',
   'New version: {0}': 'புதிய பதிப்பு: {0}',
   'Update the app': 'இப்போது புதுப்பி',
+  'Be careful! This guest was reported': 'கவனம்! இவர் மீது புகார் உள்ளது',
+  'You added {0} when there was no internet. We have checked now.': 'இணையம் இல்லாதபோது நீங்கள் {0} என்பவரைச் சேர்த்தீர்கள். இப்போது சரிபார்த்துவிட்டோம்.',
+  'The Aadhaar number is the same.': 'ஆதார் எண் ஒன்றேதான்.',
+  'The mobile number is the same. It may be another person, so check the photo and Aadhaar.': 'மொபைல் எண் ஒன்றேதான். வேறு நபராகவும் இருக்கலாம், எனவே புகைப்படத்தையும் ஆதாரையும் பாருங்கள்.',
+  'You reported this guest.': 'இவர் மீது புகார் செய்தது நீங்கள்தான்.',
+  'Reported by {0}': 'புகார் செய்தவர்: {0}',
   // Desktop web app
   'Your guests who have been reported. When you add a new guest, we check the reports of all owners for you.': 'உங்களிடம் தங்கியவர்களில் புகார் உள்ளவர்கள். புதியவரைச் சேர்க்கும்போது எல்லா உரிமையாளர்களின் புகார்களையும் தானாகப் பார்ப்போம்.',
   'Search name, mobile or Aadhaar': 'பெயர், மொபைல் அல்லது ஆதார் தேடுங்கள்',
