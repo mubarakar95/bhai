@@ -778,6 +778,12 @@ const Map<String, String> translationsHi = {
   'A new version is ready. Update now to continue. Your records will not be lost.': 'ऐप का नया वर्शन आया है। आगे चलाने के लिए अभी अपडेट करें। आपकी जानकारी नहीं जाएगी।',
   'New version: {0}': 'नया वर्शन: {0}',
   'Update the app': 'अभी अपडेट करें',
+  'Be careful! This guest was reported': 'सावधान! इस व्यक्ति की शिकायत हुई है',
+  'You added {0} when there was no internet. We have checked now.': 'आपने {0} को तब जोड़ा जब इंटरनेट नहीं था। अब हमने जाँच की है।',
+  'The Aadhaar number is the same.': 'आधार नंबर वही है।',
+  'The mobile number is the same. It may be another person, so check the photo and Aadhaar.': 'मोबाइल नंबर वही है। यह कोई और भी हो सकता है, इसलिए फोटो और आधार देख लें।',
+  'You reported this guest.': 'इनकी शिकायत आपने की थी।',
+  'Reported by {0}': 'शिकायत करने वाले: {0}',
   // Desktop web app
   'Your guests who have been reported. When you add a new guest, we check the reports of all owners for you.': 'आपके वे किरायेदार जिनकी शिकायत हुई है। नया किरायेदार जोड़ते समय हम सभी मालिकों की शिकायतें अपने आप देखते हैं।',
   'Search name, mobile or Aadhaar': 'नाम, मोबाइल या आधार खोजें',

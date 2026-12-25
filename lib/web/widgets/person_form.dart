@@ -64,9 +64,10 @@ class PersonFormData {
 }
 
 class PersonFields extends StatefulWidget {
-  const PersonFields(this.data, {super.key});
+  const PersonFields(this.data, {super.key, this.onMobileChanged});
 
   final PersonFormData data;
+  final ValueChanged<String>? onMobileChanged;
 
   @override
   State<PersonFields> createState() => _PersonFieldsState();
@@ -89,7 +90,7 @@ class _PersonFieldsState extends State<PersonFields> {
           stored: d.aadhaarPhoto,
           onUploaded: (url) => setState(() => d.aadhaarPhoto = url)),
       AppField(d.name, tr('Full Name *'), validator: notEmpty),
-      AppField(d.mobile, tr('Mobile Number *'), number: true, validator: validMobile),
+      AppField(d.mobile, tr('Mobile Number *'), number: true, validator: validMobile, onChanged: widget.onMobileChanged),
       FormField<DateTime>(
         validator: (_) => d.dob == null ? tr('Please select Date of Birth.') : null,
         builder: (field) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

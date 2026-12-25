@@ -86,8 +86,7 @@ class _AddGuestPageState extends ConsumerState<AddGuestPage> {
     }
     final elsewhere = person == null ? null : await store.api.activeStayOf(person.id);
     if (!mounted) return;
-    if (person != null && person.isBlacklisted && !await _accept(person)) return;
-    if (!mounted) return;
+    if (!await _passesFraudCheck() || !mounted) return;
     // Keep what was typed when going back and forth with the same number.
     if (person?.id != _known?.id) {
       final old = _data;
@@ -103,32 +102,32 @@ class _AddGuestPageState extends ConsumerState<AddGuestPage> {
       showMessage(context, tr('Guest face photo is required for official identity registration.'), isError: true);
       return;
     }
-    final match = await ref
-        .read(webStoreProvider)
-        .api
-        .findBlacklisted(aadhaar: digits(_aadhaar.text), mobile: digits(_data.mobile.text));
-    if (!mounted) return;
-    if (match != null && !await _accept(match)) return;
+    if (!await _passesFraudCheck(mobile: digits(_data.mobile.text))) return;
     if (mounted) _go(2);
   }
 
-  Future<bool> _accept(Person person) async {
-    if (_accepted.contains(person.id)) return true;
-    final yes = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        constraints: const BoxConstraints(minWidth: 560, maxWidth: 560),
-        title: Text(person.name, style: Theme.of(context).textTheme.headlineMedium),
-        content: SingleChildScrollView(child: BlacklistNotice(person)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Continue anyway'))),
-          ElevatedButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Stop'))),
-        ],
-      ),
-    );
-    if (yes ?? false) _accepted.add(person.id);
-    return yes ?? false;
+  /// Warns if any owner reported a guest with this Aadhaar or mobile number.
+  Future<bool> _passesFraudCheck({String? mobile}) async {
+    final aadhaar = digits(_aadhaar.text);
+    final reported = await ref.read(webStoreProvider).api.findBlacklisted(aadhaar: aadhaar, mobile: mobile);
+    if (reported == null || _accepted.contains(reported.id)) return true;
+    if (!mounted) return false;
+    final goOn = await warnAboutReport(context, reported, sameMobileOnly: reported.aadhaarNo != aadhaar);
+    if (goOn) _accepted.add(reported.id);
+    return goOn;
+  }
+
+  /// Warns as soon as the mobile number is complete, before the rest is filled in.
+  Future<void> _mobileTyped(String value) async {
+    final mobile = digits(value);
+    if (mobile.length != 10 || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _passesFraudCheck(mobile: mobile);
+    } catch (e) {
+      debugPrint('Will be checked again on the next step: $e');
+    }
+    if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _save() async {
@@ -249,7 +248,7 @@ class _AddGuestPageState extends ConsumerState<AddGuestPage> {
         if (_shared)
           PersonCell(_known, below: '${_known!.mobileNo} • ${_known!.city}, ${_known!.state}')
         else
-          PersonFields(_data, key: ObjectKey(_data)),
+          PersonFields(_data, key: ObjectKey(_data), onMobileChanged: _mobileTyped),
       ];
 
   List<Widget> _roomStep() => [
