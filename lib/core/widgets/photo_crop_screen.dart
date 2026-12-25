@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../constants/colors.dart';
 import '../utils/image_optimizer.dart';
 import '../l10n/app_language.dart';
+import '../constants/app_style.dart';
 
 enum CropShape { circle, rectangle }
 
@@ -142,7 +143,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -214,7 +215,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white70,
                       side: const BorderSide(color: Colors.white30),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => Navigator.pop(context, null),
@@ -228,7 +229,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _isProcessing ? null : _captureCroppedImage,

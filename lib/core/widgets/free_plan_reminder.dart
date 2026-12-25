@@ -4,6 +4,7 @@ import '../constants/colors.dart';
 import '../l10n/app_language.dart';
 import '../models/models.dart';
 import '../models/subscription_plan.dart';
+import '../constants/app_style.dart';
 
 /// Tells a free owner, after something was saved, that it is only on this phone.
 /// Does nothing on a premium plan.
@@ -29,7 +30,7 @@ Future<void> showPlanNotice(
   final seePlans = await showDialog<bool>(
     context: navigator.context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       icon: Icon(icon, size: 48, color: const Color(0xFFB45309)),
       title: Text(
@@ -47,12 +48,12 @@ Future<void> showPlanNotice(
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 17, height: 1.4, color: AppColors.textMain),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: styled(20, 14)),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
                 foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(54),
+                minimumSize: Size.fromHeight(styled(54, 44)),
               ),
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(
@@ -65,7 +66,7 @@ Future<void> showPlanNotice(
             OutlinedButton(
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textMain,
-                minimumSize: const Size.fromHeight(54),
+                minimumSize: Size.fromHeight(styled(54, 44)),
               ),
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(

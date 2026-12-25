@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/widgets/date_of_birth_field.dart';
 import '../../core/constants/colors.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/models/models.dart';
@@ -84,7 +85,7 @@ class GuestPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 _Line(tr('Mobile No'), person.mobileNo),
                 _Line(tr('Aadhaar No'), person.aadhaarNo),
-                _Line(tr('DOB'), shortDate(person.dob)),
+                _Line(tr('DOB'), formatDateOfBirth(person.dob)),
                 _Line(tr("Father's Name"), person.fatherName),
                 if (person.motherName?.isNotEmpty ?? false) _Line(tr("Mother's Name"), person.motherName!),
                 if (person.wifeName?.isNotEmpty ?? false)

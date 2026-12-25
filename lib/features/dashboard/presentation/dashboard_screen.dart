@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../core/constants/app_style.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/models/models.dart';
@@ -10,12 +11,14 @@ import '../../../core/models/subscription_plan.dart';
 import '../../../core/services/pdf_service.dart';
 import '../../guests/presentation/guests_screen.dart';
 import '../../guests/presentation/add_guest_flow.dart';
+import '../../properties/presentation/add_edit_property_screen.dart';
 import '../../reports/presentation/generate_reports_screen.dart';
 import '../../reports/presentation/pdf_report_viewer_screen.dart';
 import '../../../core/utils/image_helper.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import 'youth_home.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -79,6 +82,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           totalCapacity += r.capacity;
                           currentOccupancy += r.currentOccupancy;
                         }
+                      }
+
+                      if (isYouthStyle) {
+                        return _buildYouthHome(
+                          stays: stays,
+                          toReceive: totalToReceive,
+                          toReceiveItems: toReceiveItems,
+                          toReturn: totalToGive,
+                          toReturnItems: toGiveItems,
+                          guests: totalGuests,
+                          properties: totalProperties,
+                          occupiedBeds: currentOccupancy,
+                          totalBeds: totalCapacity,
+                        );
                       }
 
                       return Column(
@@ -182,6 +199,99 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   String _guestCount(int n) => n == 1 ? tr('1 guest') : tr('{0} guests', [n]);
+
+  Widget _buildYouthHome({
+    required List<Stay> stays,
+    required double toReceive,
+    required List<Map<String, dynamic>> toReceiveItems,
+    required double toReturn,
+    required List<Map<String, dynamic>> toReturnItems,
+    required int guests,
+    required int properties,
+    required int occupiedBeds,
+    required int totalBeds,
+  }) {
+    void open(Widget screen) =>
+        Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
+    void showTab(int index) => ref.read(homeNavIndexProvider.notifier).state = index;
+
+    final highestFirst = [...toReceiveItems]
+      ..sort((a, b) => (b['amount'] as double).compareTo(a['amount'] as double));
+    final month = _thisMonth(stays);
+
+    return YouthHome(
+      data: YouthHomeData(
+        toReceive: _money(toReceive),
+        toReceiveDetail:
+            toReceiveItems.isEmpty ? tr('Nobody has to pay now') : _guestCount(toReceiveItems.length),
+        toReturn: _money(toReturn),
+        toReturnDetail:
+            toReturnItems.isEmpty ? tr('Nothing to return now') : _guestCount(toReturnItems.length),
+        guestsToPay: [
+          for (final item in highestFirst) _guestToPay(item['stay'] as Stay, item['amount'] as double),
+        ],
+        guests: guests,
+        properties: properties,
+        occupiedBeds: occupiedBeds,
+        totalBeds: totalBeds,
+        month: trDate('MMMM', DateTime.now()),
+        cameIn: month.cameIn,
+        left: month.left,
+      ),
+      onToReceive: () => _showBalanceGuestSheet(
+        context,
+        tr('Guests have to pay you'),
+        toReceiveItems,
+        isReceive: true,
+        pdfEntries: _cashToReceiveEntries(stays),
+      ),
+      onToReturn: () => _showBalanceGuestSheet(
+        context,
+        tr('You have to return'),
+        toReturnItems,
+        isReceive: false,
+      ),
+      onAddGuest: () => open(const AddGuestFlow()),
+      onAddProperty: () => open(const AddEditPropertyScreen()),
+      onReport: () => open(const GenerateReportsScreen()),
+      onGuests: () => showTab(1),
+      onProperties: () => showTab(2),
+    );
+  }
+
+  GuestToPay _guestToPay(Stay stay, double amount) {
+    final person = stay.person ?? dbService.getCachedPersonById(stay.personId);
+    final hasPhoto = person != null && person.personPhoto.isNotEmpty;
+    return (
+      name: person?.name ?? tr('Unknown Guest'),
+      place: _placeOf(stay),
+      amount: _money(amount),
+      photo: hasPhoto ? AppImageHelper.getImageProvider(person.personPhoto) : null,
+      onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => GuestDetailScreen(stay: stay)),
+          ),
+    );
+  }
+
+  /// Property and room of [stay], in one line.
+  String _placeOf(Stay stay) {
+    final room = stay.room ?? dbService.getCachedRoomById(stay.roomId, stay.propertyId);
+    final property = dbService.getCachedPropertyById(stay.propertyId);
+    return [
+      if (property != null) property.name,
+      if (room != null) tr('Room {0}', [room.roomNumber]),
+    ].join(', ');
+  }
+
+  ({int cameIn, int left}) _thisMonth(List<Stay> stays) {
+    final now = DateTime.now();
+    bool isThisMonth(DateTime? d) => d != null && d.year == now.year && d.month == now.month;
+    return (
+      cameIn: stays.where((s) => isThisMonth(s.checkInDate)).length,
+      left: stays.where((s) => isThisMonth(s.checkOutDate)).length,
+    );
+  }
 
   /// White rounded card used by every block on this screen. Tappable when [onTap] is set.
   Widget _buildCard({
@@ -358,10 +468,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildThisMonthCard(List<Stay> stays) {
-    final now = DateTime.now();
-    bool isThisMonth(DateTime? d) => d != null && d.year == now.year && d.month == now.month;
-    final cameIn = stays.where((s) => isThisMonth(s.checkInDate)).length;
-    final left = stays.where((s) => isThisMonth(s.checkOutDate)).length;
+    final (:cameIn, :left) = _thisMonth(stays);
     final textTheme = Theme.of(context).textTheme;
 
     Widget line(IconData icon, String label, int count) => Row(
@@ -377,7 +484,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(tr('This month ({0})', [trDate('MMMM', now)]), style: textTheme.titleMedium),
+          Text(tr('This month ({0})', [trDate('MMMM', DateTime.now())]), style: textTheme.titleMedium),
           const SizedBox(height: 12),
           line(Icons.login_rounded, tr('Guests who came'), cameIn),
           const Divider(height: 24),
@@ -400,15 +507,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       final Stay stay = item['stay'];
       final double amount = item['amount'];
       final person = stay.person ?? dbService.getCachedPersonById(stay.personId);
-      final room = stay.room ?? dbService.getCachedRoomById(stay.roomId, stay.propertyId);
-      final property = dbService.getCachedPropertyById(stay.propertyId);
       return (
         name: person?.name ?? tr('Guest'),
         mobile: person?.mobileNo ?? '',
-        place: [
-          if (property != null) property.name,
-          if (room != null) tr('Room {0}', [room.roomNumber]),
-        ].join(', '),
+        place: _placeOf(stay),
         amount: amount,
       );
     }).toList()
@@ -509,7 +611,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(styled(20, 14)),
               child: Row(
                 children: [
                   Icon(
@@ -567,7 +669,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           margin: const EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(styled(20, 14)),
                             border: Border.all(color: AppColors.glassBorder),
                             boxShadow: const [
                               BoxShadow(
@@ -591,7 +693,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 );
                               },
                               child: Padding(
-                                padding: const EdgeInsets.all(16),
+                                padding: EdgeInsets.all(styled(16, 10)),
                                 child: Row(
                                   children: [
                                     CircleAvatar(
@@ -657,8 +759,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: const StadiumBorder(),
+                          padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
+                          shape: buttonShape(),
                         ),
                         onPressed: () {
                           Navigator.pop(context);
@@ -677,8 +779,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.primary,
                             side: const BorderSide(color: AppColors.primary),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: const StadiumBorder(),
+                            padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
+                            shape: buttonShape(),
                           ),
                           onPressed: () => _shareCollectionDetails(items),
                           icon: const Icon(Icons.share_rounded, size: 24),

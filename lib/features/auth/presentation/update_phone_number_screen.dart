@@ -5,6 +5,7 @@ import '../../../core/constants/colors.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/phone_helper.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
 
 class UpdatePhoneNumberScreen extends ConsumerStatefulWidget {
   const UpdatePhoneNumberScreen({super.key});
@@ -108,12 +109,12 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
         ),
         body: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: EdgeInsets.symmetric(horizontal: 24, vertical: styled(16, 10)),
             child: Container(
               constraints: const BoxConstraints(maxWidth: 440),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(styled(28, 14)),
                 border: Border.all(color: AppColors.glassBorder, width: 1.2),
                 boxShadow: const [
                   BoxShadow(
@@ -124,7 +125,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                   ),
                 ],
               ),
-              padding: const EdgeInsets.all(28),
+              padding: EdgeInsets.all(styled(28, 14)),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -155,7 +156,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     // Title
                     Text(
@@ -217,7 +218,7 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                           ],
                         ),
                       ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     // Error Alert Box
                     if (_errorMessage != null)
@@ -297,16 +298,16 @@ class _UpdatePhoneNumberScreenState extends ConsumerState<UpdatePhoneNumberScree
                       },
                       validator: PhoneHelper.validateMobileNumber,
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: styled(24, 14)),
 
                     // Primary Submit Button
                     ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: ElevatedButton(
                         onPressed: _isLoading ? null : () => _submit(fullName),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
-                          shape: const StadiumBorder(),
+                          shape: buttonShape(),
                           elevation: 0,
                         ),
                         child: _isLoading

@@ -8,6 +8,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/free_plan_reminder.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class AddEditPropertyScreen extends ConsumerStatefulWidget {
   final Property? property;
@@ -137,7 +138,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
@@ -153,7 +154,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK')),
@@ -167,7 +168,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
@@ -188,7 +189,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -223,7 +224,7 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
       title: isEditing ? tr('Edit Property Details') : tr('Add New Property'),
       showBackButton: true,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(styled(16, 12)),
         child: Form(
             key: _formKey,
             child: Column(
@@ -231,10 +232,10 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
               children: [
                 // Header Banner
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: EdgeInsets.all(styled(18, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -273,14 +274,14 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: styled(20, 14)),
 
                 // Form Container Card
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(styled(20, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Column(
@@ -386,15 +387,15 @@ class _AddEditPropertyScreenState extends ConsumerState<AddEditPropertyScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: styled(24, 14)),
 
                 // Action Button
                 ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
-                      shape: const StadiumBorder(),
+                      shape: buttonShape(),
                     ),
                     onPressed: _isSaving ? null : _saveProperty,
                     icon: _isSaving
@@ -409,12 +410,12 @@ child: ElevatedButton.icon(
                 if (isEditing) ...[
                   const SizedBox(height: 12),
                   ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.alertRed,
                         side: const BorderSide(color: AppColors.alertRed, width: 1.5),
-                        shape: const StadiumBorder(),
+                        shape: buttonShape(),
                       ),
                       onPressed: _isSaving ? null : _confirmDeleteProperty,
                       icon: const Icon(Icons.delete_outline_rounded, size: 20),

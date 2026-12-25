@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../constants/app_style.dart';
 import '../constants/colors.dart';
 import '../l10n/app_language.dart';
 import '../models/models.dart';
@@ -75,7 +76,7 @@ Future<bool> showFraudWarning(
     context: context,
     barrierDismissible: false,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       icon: const Icon(Icons.gpp_bad_rounded, color: AppColors.alertRed, size: 56),
       title: Text(
@@ -146,7 +147,7 @@ Future<bool> showFraudWarning(
                     if (!isMe && owner.mobileNo.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                        style: OutlinedButton.styleFrom(minimumSize: Size.fromHeight(styled(52, 44))),
                         onPressed: () => launchUrl(Uri(scheme: 'tel', path: owner.mobileNo)),
                         icon: const Icon(Icons.phone_rounded),
                         label: Text(tr('Call'),
@@ -162,7 +163,7 @@ Future<bool> showFraudWarning(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.alertRed,
                 foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(56),
+                minimumSize: Size.fromHeight(styled(56, 44)),
               ),
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(addedGuest == null ? tr('Stop') : tr('OK'),
@@ -173,7 +174,7 @@ Future<bool> showFraudWarning(
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textMain,
-                  minimumSize: const Size.fromHeight(54),
+                  minimumSize: Size.fromHeight(styled(54, 44)),
                 ),
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(tr('Continue anyway'),

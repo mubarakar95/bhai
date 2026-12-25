@@ -14,6 +14,7 @@ import '../../guests/presentation/select_previous_guest_sheet.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/utils/try_save.dart';
+import '../../../core/constants/app_style.dart';
 
 class PropertyDetailScreen extends ConsumerStatefulWidget {
   final Property property;
@@ -82,7 +83,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           title: Row(
             children: [
@@ -226,7 +227,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: isSavingRoom
                   ? null
@@ -348,7 +349,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
@@ -364,7 +365,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK')),
@@ -378,7 +379,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
@@ -399,7 +400,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -427,7 +428,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
@@ -443,7 +444,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK')),
@@ -457,7 +458,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.delete_outline_rounded, color: AppColors.alertRed, size: 28),
@@ -478,7 +479,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -550,7 +551,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: styled(20, 14)),
 
               // Option 1: Select Previous / Checked-Out Guest
               InkWell(
@@ -581,12 +582,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     );
                   }
                 },
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(styled(16, 12)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -636,12 +637,12 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     ),
                   );
                 },
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(styled(20, 14)),
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(styled(16, 12)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -762,16 +763,16 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
         onPressed: () => _showAddGuestOptions(context, currentProp),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(styled(16, 12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Property Details Card
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(styled(20, 14)),
               decoration: BoxDecoration(
                 color: AppColors.glassCard,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(styled(28, 14)),
                 border: Border.all(color: AppColors.glassBorder),
                 boxShadow: const [
                   BoxShadow(
@@ -871,10 +872,10 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                 final availableBeds = totalCapacity - totalOccupancy;
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(styled(20, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -907,7 +908,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
               loading: () => const SizedBox(),
               error: (_, __) => const SizedBox(),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: styled(20, 14)),
 
             // Rooms Header & Action Buttons
             Wrap(
@@ -927,7 +928,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.verifiedGreen,
                         side: BorderSide(color: AppColors.verifiedGreen.withOpacity(0.4)),
-                        shape: const StadiumBorder(),
+                        shape: buttonShape(),
                         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                       ),
                       onPressed: () {
@@ -945,7 +946,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryPill,
                         foregroundColor: Colors.white,
-                        shape: const StadiumBorder(),
+                        shape: buttonShape(),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       ),
                       onPressed: () {
@@ -968,7 +969,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                     padding: const EdgeInsets.all(32),
                     decoration: BoxDecoration(
                       color: AppColors.glassCard,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(styled(24, 14)),
                       border: Border.all(color: AppColors.glassBorder),
                     ),
                     child: Column(
@@ -1009,7 +1010,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppColors.glassCard,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(styled(20, 14)),
                         border: Border.all(color: AppColors.glassBorder),
                         boxShadow: const [
                           BoxShadow(
@@ -1021,9 +1022,9 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                       ),
                       child: Material(
                         color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(styled(20, 14)),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(styled(20, 14)),
                           onTap: () {
                             Navigator.push(
                               context,
@@ -1036,7 +1037,7 @@ class _PropertyDetailScreenState extends ConsumerState<PropertyDetailScreen> {
                             );
                           },
                           child: Padding(
-                            padding: const EdgeInsets.all(16),
+                            padding: EdgeInsets.all(styled(16, 12)),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [

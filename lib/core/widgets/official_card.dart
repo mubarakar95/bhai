@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/colors.dart';
+import '../constants/app_style.dart';
 
 class OfficialCard extends StatelessWidget {
   final String title;
@@ -73,7 +74,7 @@ class OfficialCard extends StatelessWidget {
               ),
             // Content
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(styled(16, 12)),
               child: child,
             ),
           ],

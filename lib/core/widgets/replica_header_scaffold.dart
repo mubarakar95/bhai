@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants/app_style.dart';
 import '../constants/colors.dart';
 import '../models/models.dart';
 import '../providers/app_providers.dart';
@@ -75,7 +76,7 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
     return Container(
       width: size,
       height: size,
-      color: Colors.white.withOpacity(0.25),
+      color: styled(Colors.white.withOpacity(0.25), AppColors.primary),
       alignment: Alignment.center,
       child: Text(
         initial,
@@ -158,6 +159,87 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
     );
   }
 
+  /// Youth style: one slim white bar with the title, so the page starts higher.
+  Widget _buildYouth(BuildContext context, Owner? owner, List<Stay> activeStays) {
+    final textTheme = Theme.of(context).textTheme;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+        backgroundColor: AppColors.background,
+        floatingActionButton: widget.floatingActionButton,
+        floatingActionButtonLocation: widget.floatingActionButtonLocation,
+        bottomNavigationBar: widget.bottomNavigationBar,
+        body: Column(
+          children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(bottom: BorderSide(color: AppColors.glassBorder)),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(widget.showBackButton ? 4 : 16, 4, 10, 4),
+                    child: Row(
+                      children: [
+                        if (widget.showBackButton)
+                          IconButton(
+                            icon: Icon(Icons.arrow_back_rounded, semanticLabel: tr('Back')),
+                            color: AppColors.textMain,
+                            onPressed: widget.onBackPressed ?? () => Navigator.pop(context),
+                          ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: widget.showBackButton ? textTheme.titleLarge : textTheme.headlineMedium,
+                              ),
+                              if (widget.subtitle != null) Text(widget.subtitle!, style: textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        ...?widget.actions,
+                        if (!widget.showBackButton) ...[
+                          IconButton(
+                            tooltip: tr('Guests staying now'),
+                            onPressed: () => _showNotificationModal(context, activeStays),
+                            icon: Badge.count(
+                              count: activeStays.length,
+                              isLabelVisible: activeStays.isNotEmpty,
+                              child: const Icon(Icons.notifications_outlined, color: AppColors.textMain),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: tr('Settings'),
+                            onPressed: () => ref.read(homeNavIndexProvider.notifier).state = 3,
+                            icon: ClipOval(child: _buildAvatarWidget(owner, 32)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(child: widget.body),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ownerState = ref.watch(authProvider);
@@ -167,6 +249,8 @@ class _ReplicaHeaderScaffoldState extends ConsumerState<ReplicaHeaderScaffold> {
     final activeStays = (staysState.asData?.value ?? []).where((s) => s.status == 'active').toList();
     final alertCount = activeStays.length;
     const displayTitle = 'Bhai App';
+
+    if (isYouthStyle) return _buildYouth(context, owner, activeStays);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(

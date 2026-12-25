@@ -24,7 +24,8 @@ enum AppLanguage {
   /// recognise their script faster than the name.
   final String letter;
 
-  Locale get locale => Locale(code);
+  /// English is Indian English, so calendars take dd/mm/yyyy, not mm/dd/yyyy.
+  Locale get locale => this == english ? const Locale('en', 'IN') : Locale(code);
 
   static AppLanguage? fromCode(String? code) {
     for (final language in values) {

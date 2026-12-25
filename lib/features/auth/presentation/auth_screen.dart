@@ -6,6 +6,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../core/utils/phone_helper.dart';
 import '../../language/presentation/language_options.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({Key? key}) : super(key: key);
@@ -94,13 +95,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           child: SingleChildScrollView(
             child: Container(
               constraints: const BoxConstraints(maxWidth: 420),
-              padding: const EdgeInsets.all(24),
+              padding: EdgeInsets.all(styled(24, 14)),
               child: Form(
                 key: _formKey,
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: BorderRadius.circular(styled(28, 14)),
                     border: Border.all(color: AppColors.glassBorder, width: 1),
                     boxShadow: const [
                       BoxShadow(
@@ -112,7 +113,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ],
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(28),
+                    padding: EdgeInsets.all(styled(28, 14)),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,8 +125,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.primary,
                               side: const BorderSide(color: AppColors.primary),
-                              minimumSize: const Size(48, 48),
-                              shape: const StadiumBorder(),
+                              minimumSize: Size(48, styled(48, 42)),
+                              shape: buttonShape(),
                             ),
                             icon: const Icon(Icons.language_rounded, size: 24),
                             label: Text(
@@ -182,7 +183,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: styled(24, 14)),
                         if (_errorMessage != null)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -255,7 +256,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               ? tr('Password must be at least 6 characters')
                               : null,
                         ),
-                        const SizedBox(height: 24),
+                        SizedBox(height: styled(24, 14)),
                         _isLoading
                             ? const Center(
                                 child: Padding(
@@ -264,12 +265,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 ),
                               )
                             : ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: ElevatedButton(
                                   onPressed: _submit,
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primaryPill,
-                                    shape: const StadiumBorder(),
+                                    shape: buttonShape(),
                                   ),
                                   child: Text(
                                     _isLogin ? tr('Sign In') : tr('Create Account'),

@@ -13,6 +13,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class EditGuestScreen extends ConsumerStatefulWidget {
   final Person guest;
@@ -71,7 +72,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: EdgeInsets.symmetric(vertical: styled(16, 10)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -222,7 +223,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
           title: Row(
             children: [
               Icon(Icons.block_rounded, color: AppColors.alertRed, size: 28),
@@ -241,7 +242,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPill,
                 foregroundColor: Colors.white,
-                shape: const StadiumBorder(),
+                shape: buttonShape(),
               ),
               onPressed: () => Navigator.pop(ctx),
               child: Text(tr('OK'), style: TextStyle(fontWeight: FontWeight.bold)),
@@ -255,7 +256,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.delete_forever_rounded, color: AppColors.alertRed, size: 28),
@@ -276,7 +277,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -311,7 +312,7 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
       title: tr('Edit Guest Profile'),
       showBackButton: true,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(styled(16, 12)),
         child: Form(
             key: _formKey,
             child: Column(
@@ -319,10 +320,10 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
               children: [
                 // Identity Card Header
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: EdgeInsets.all(styled(18, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Row(
@@ -355,14 +356,14 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: styled(20, 14)),
 
                 // Photo Pickers Card
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(styled(20, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Column(
@@ -443,14 +444,14 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: styled(20, 14)),
 
                 // Main Details Form Card
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: EdgeInsets.all(styled(20, 14)),
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: Column(
@@ -532,15 +533,15 @@ class _EditGuestScreenState extends ConsumerState<EditGuestScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: styled(24, 14)),
 
                 // Save Action Button
                 ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryPill,
-                      shape: const StadiumBorder(),
+                      shape: buttonShape(),
                     ),
                     onPressed: _isSaving ? null : _saveChanges,
                     icon: _isSaving
@@ -554,7 +555,7 @@ child: ElevatedButton.icon(
                 ),
                 const SizedBox(height: 12),
                 ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: widget.guest.isBlacklisted ? const Color(0xFF94A3B8) : AppColors.alertRed,
@@ -562,7 +563,7 @@ child: OutlinedButton.icon(
                         color: widget.guest.isBlacklisted ? const Color(0xFFCBD5E1) : AppColors.alertRed,
                         width: 1.5,
                       ),
-                      shape: const StadiumBorder(),
+                      shape: buttonShape(),
                     ),
                     onPressed: _isSaving ? null : () => _confirmDeleteGuest(context),
                     icon: Icon(
@@ -575,7 +576,7 @@ child: OutlinedButton.icon(
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: styled(24, 14)),
               ],
             ),
           ),

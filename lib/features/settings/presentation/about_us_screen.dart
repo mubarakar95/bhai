@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({Key? key}) : super(key: key);
@@ -12,15 +13,15 @@ class AboutUsScreen extends StatelessWidget {
       title: tr('About Us'),
       showBackButton: true,
       body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(styled(20, 14)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(styled(20, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(styled(28, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                   boxShadow: const [
                     BoxShadow(
@@ -71,7 +72,7 @@ class AboutUsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: styled(24, 14)),
               Text(
                 tr('Purpose & Vision'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -81,7 +82,7 @@ class AboutUsScreen extends StatelessWidget {
                 tr('Our application is designed specifically for Paying Guest (PG) accommodations, hostellers, and room rental owners across India. It simplifies daily tenant management, rent billing settlements, room occupancy tracking, and official guest identity logging.'),
                 style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
-              const SizedBox(height: 20),
+              SizedBox(height: styled(20, 14)),
               Text(
                 tr('Security & Identity Verification'),
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -91,7 +92,7 @@ class AboutUsScreen extends StatelessWidget {
                 tr('Safety and compliance are at the heart of our platform. We provide seamless Aadhaar identity validation, platform-wide guest blacklist checks, and 1-click Official Guest Registration PDF export formatted to verified tenant and resident registry standards.'),
                 style: TextStyle(fontSize: 17, height: 1.5, color: AppColors.textMain),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: styled(24, 14)),
 
               // Mubarak Tech Watermark Branding
               Center(
@@ -102,7 +103,7 @@ class AboutUsScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     decoration: BoxDecoration(
                       color: AppColors.glassCard,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(styled(20, 14)),
                       border: Border.all(color: AppColors.glassBorder),
                     ),
                     child: Image.asset(
@@ -119,10 +120,10 @@ class AboutUsScreen extends StatelessWidget {
               // Bottom Build & Version Card
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(styled(16, 12)),
                 decoration: BoxDecoration(
                   color: AppColors.verifiedBg,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(styled(20, 14)),
                   border: Border.all(color: AppColors.verifiedGreen.withOpacity(0.3)),
                 ),
                 child: Row(

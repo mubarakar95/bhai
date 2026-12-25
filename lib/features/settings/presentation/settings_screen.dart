@@ -19,6 +19,8 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import '../../../core/widgets/photo_crop_screen.dart';
 import '../../plans/presentation/premium_plans_screen.dart';
 import '../../../core/l10n/app_language.dart';
+import '../../../core/constants/app_style.dart';
+import '../../style/presentation/style_options.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({Key? key}) : super(key: key);
@@ -320,14 +322,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ],
                       validator: PhoneHelper.validateMobileNumber,
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
                     Row(
                       children: [
                         Expanded(
                           child: TextButton(
                             onPressed: () => Navigator.pop(ctx),
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                             ),
                             child: Text(tr('Cancel')),
                           ),
@@ -360,7 +362,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               }
                             },
                             style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              padding: EdgeInsets.symmetric(vertical: styled(14, 10)),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                             ),
                             child: Text(tr('Save')),
@@ -382,25 +384,50 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// Always shows the English word "Language" too, so someone who picked a
   /// language they can't read finds the way back.
   Widget _buildLanguageCard(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final title = tr('Language');
+    return _buildChoiceCard(
+      context,
+      icon: Icons.language_rounded,
+      title: title == 'Language' ? title : '$title / Language',
+      chosen: currentLanguage.nativeName,
+      onTap: () => showLanguageSheet(context, ref),
+    );
+  }
+
+  Widget _buildStyleCard(BuildContext context) => _buildChoiceCard(
+        context,
+        icon: Icons.palette_rounded,
+        title: tr('App style'),
+        chosen: styleName(currentStyle),
+        onTap: () => showStyleSheet(context, ref),
+      );
+
+  /// Card for one setting: its name, what is chosen now, and a tap to change it.
+  Widget _buildChoiceCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String chosen,
+    required VoidCallback onTap,
+  }) {
+    final textTheme = Theme.of(context).textTheme;
     return Material(
       color: AppColors.glassCard,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(styled(28, 14)),
         side: const BorderSide(color: AppColors.glassBorder),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => showLanguageSheet(context, ref),
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(styled(20, 14)),
           child: Row(
             children: [
-              const CircleAvatar(
-                radius: 26,
+              CircleAvatar(
+                radius: styled(26, 20),
                 backgroundColor: AppColors.gradientStart,
-                child: Icon(Icons.language_rounded, color: AppColors.primary, size: 30),
+                child: Icon(icon, color: AppColors.primary, size: styled(30, 22)),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -408,10 +435,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      title == 'Language' ? title : '$title / Language',
+                      title,
                       style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                     ),
-                    Text(currentLanguage.nativeName, style: textTheme.headlineSmall),
+                    Text(chosen, style: styled(textTheme.headlineSmall, textTheme.titleMedium)),
                   ],
                 ),
               ),
@@ -469,7 +496,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Text(tr('Some changes are not saved'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
         content: Text(
           '${tr('Not saved to the cloud: {0}.', [_describeRejectedChanges()])}\n\n$consequence',
@@ -479,13 +506,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: AppColors.alertRed,
-              minimumSize: const Size(0, 48),
+              minimumSize: Size(0, styled(48, 42)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(confirmLabel, style: const TextStyle(fontSize: 16)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+            style: ElevatedButton.styleFrom(minimumSize: Size(0, styled(48, 42))),
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(tr('GO BACK'), style: const TextStyle(fontSize: 16)),
           ),
@@ -499,7 +526,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Text(tr('Sign out?'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
         content: Text(
           tr('Your records stay on this phone. Sign in again on this phone to see them. Do not delete the app, or they will be lost.'),
@@ -507,12 +534,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
         actions: [
           TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+            style: TextButton.styleFrom(minimumSize: Size(0, styled(48, 42))),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(tr('Log out'), style: const TextStyle(fontSize: 16)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+            style: ElevatedButton.styleFrom(minimumSize: Size(0, styled(48, 42))),
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(tr('GO BACK'), style: const TextStyle(fontSize: 16)),
           ),
@@ -524,7 +551,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Widget _buildRejectedChangesNotice(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(styled(16, 12)),
       decoration: BoxDecoration(
         color: AppColors.alertRed.withOpacity(0.08),
         borderRadius: BorderRadius.circular(16),
@@ -544,7 +571,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: ElevatedButton.styleFrom(minimumSize: Size.fromHeight(styled(48, 44))),
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               final synced = await dbService.retryRejectedSync();
@@ -558,7 +585,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           TextButton(
             style: TextButton.styleFrom(
               foregroundColor: AppColors.alertRed,
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: Size.fromHeight(styled(48, 44)),
             ),
             onPressed: () async {
               if (!await _confirmLosingRejectedChanges(
@@ -580,10 +607,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final pendingCount = dbService.pendingSyncCount;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(styled(20, 14)),
       decoration: BoxDecoration(
         color: AppColors.glassCard,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(styled(28, 14)),
         border: Border.all(color: AppColors.glassBorder),
         boxShadow: const [
           BoxShadow(
@@ -693,7 +720,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryPill,
               foregroundColor: Colors.white,
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: Size.fromHeight(styled(52, 44)),
             ),
             onPressed: () => Navigator.push(
               context,
@@ -904,7 +931,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       title: tr('Settings'),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(styled(16, 12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -926,10 +953,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: EdgeInsets.all(styled(20, 14)),
                         decoration: BoxDecoration(
                           color: AppColors.glassCard,
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(styled(28, 14)),
                           border: Border.all(color: AppColors.glassBorder),
                           boxShadow: const [
                             BoxShadow(
@@ -1138,9 +1165,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      SizedBox(height: styled(20, 14)),
                       _buildLanguageCard(context),
-                      const SizedBox(height: 20),
+                      SizedBox(height: styled(20, 14)),
+                      _buildStyleCard(context),
+                      SizedBox(height: styled(20, 14)),
                       _buildCloudSyncAndBackupCard(context, owner),
                     ],
                   );
@@ -1148,14 +1177,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, s) => Text(tr('Error loading profile: {0}', [e])),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: styled(24, 14)),
 
               // Font Size Customization Card
               Container(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(styled(20, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(styled(28, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
                 child: Column(
@@ -1185,7 +1214,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
                             color: AppColors.neutralPill,
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(styled(24, 14)),
                             border: Border.all(color: AppColors.glassBorder),
                           ),
                           // Two per row, so long words stay big enough to read.
@@ -1206,7 +1235,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     decoration: BoxDecoration(
                                       color: isSelected ? AppColors.primaryPill : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(20),
+                                      borderRadius: BorderRadius.circular(styled(20, 14)),
                                     ),
                                     child: Center(
                                       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: FittedBox(
@@ -1233,7 +1262,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: styled(24, 14)),
 
               // Info & Navigation Cards
               Text(
@@ -1244,11 +1273,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(styled(28, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(styled(28, 14)),
                   child: Material(
                     type: MaterialType.transparency,
                     child: Column(
@@ -1375,7 +1404,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.shield_rounded, color: AppColors.primary, size: 28),
@@ -1439,7 +1468,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryPill,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () => Navigator.pop(ctx),
             child: Text(tr('I understand')),
@@ -1453,7 +1482,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(24, 14))),
         title: Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: AppColors.alertRed, size: 28),
@@ -1476,7 +1505,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.alertRed,
               foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
+              shape: buttonShape(),
             ),
             onPressed: () async {
               Navigator.pop(ctx);

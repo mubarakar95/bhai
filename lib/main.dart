@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/constants/app_style.dart';
 import 'core/constants/colors.dart';
 import 'core/constants/theme.dart';
 import 'core/providers/app_providers.dart';
@@ -12,6 +13,7 @@ import 'features/auth/presentation/auth_screen.dart';
 import 'features/auth/presentation/update_phone_number_screen.dart';
 import 'features/home_shell.dart';
 import 'features/language/presentation/language_screen.dart';
+import 'features/style/presentation/style_screen.dart';
 import 'core/l10n/app_language.dart';
 
 void main() async {
@@ -33,6 +35,7 @@ void main() async {
   );
 
   final savedLanguage = await loadSavedLanguage();
+  final savedStyle = await loadSavedStyle();
 
   // Initialize SupabaseService.
   // The publishable key is public by design (it ships in every build); data access
@@ -52,6 +55,7 @@ void main() async {
     ProviderScope(
       overrides: [
         appLanguageProvider.overrideWith((ref) => AppLanguageNotifier(savedLanguage)),
+        appStyleProvider.overrideWith((ref) => AppStyleNotifier(savedStyle)),
       ],
       child: const RoomRentalApp(),
     ),
@@ -97,8 +101,15 @@ class RoomRentalApp extends ConsumerWidget {
     }
     final textScaleFactor = ref.watch(textScaleFactorProvider);
     final language = ref.watch(appLanguageProvider);
-    // A new key rebuilds every screen, so all of them switch language at once.
-    final languageKey = ValueKey(language);
+    final style = ref.watch(appStyleProvider);
+    // A new key rebuilds every screen, so all of them switch language or style at once.
+    final screenKey = ValueKey((language, currentStyle));
+    // Asked on a new phone only. Owners already signed in choose in Settings.
+    final signedOutScreen = language == null
+        ? const LanguageScreen()
+        : style == null
+            ? const StyleScreen()
+            : const AuthScreen();
 
     return MaterialApp(
       title: 'Bhai App',
@@ -109,7 +120,7 @@ class RoomRentalApp extends ConsumerWidget {
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScaleFactor),
+            textScaler: TextScaler.linear(textScaleFactor * styleTextScale),
           ),
           child: child ?? const SizedBox.shrink(),
         );
@@ -119,11 +130,11 @@ class RoomRentalApp extends ConsumerWidget {
         data: (owner) {
           if (owner != null) {
             if (PhoneHelper.isPlaceholderPhoneNumber(owner.mobileNo)) {
-              return UpdatePhoneNumberScreen(key: languageKey);
+              return UpdatePhoneNumberScreen(key: screenKey);
             }
-            return HomeShell(key: languageKey);
+            return HomeShell(key: screenKey);
           }
-          return language == null ? const LanguageScreen() : const AuthScreen();
+          return signedOutScreen;
         },
         loading: () => Container(
           decoration: AppColors.backgroundGradient,
@@ -134,7 +145,7 @@ class RoomRentalApp extends ConsumerWidget {
             ),
           ),
         ),
-        error: (err, stack) => language == null ? const LanguageScreen() : const AuthScreen(),
+        error: (err, stack) => signedOutScreen,
       ),
     );
   }

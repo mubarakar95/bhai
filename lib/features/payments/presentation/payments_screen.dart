@@ -9,6 +9,7 @@ import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
 import '../../../core/widgets/free_plan_reminder.dart';
 import '../../../core/utils/try_save.dart';
+import '../../../core/constants/app_style.dart';
 
 class PaymentsScreen extends ConsumerWidget {
   final Stay stay;
@@ -34,7 +35,7 @@ class PaymentsScreen extends ConsumerWidget {
           ),
       ],
       body: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(styled(16, 12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -44,10 +45,10 @@ class PaymentsScreen extends ConsumerWidget {
                       if (billing == null) return const SizedBox();
                       final isPending = billing.pendingAmount > 0;
                       return Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: EdgeInsets.all(styled(20, 14)),
                         decoration: BoxDecoration(
                           color: AppColors.glassCard,
-                          borderRadius: BorderRadius.circular(28),
+                          borderRadius: BorderRadius.circular(styled(28, 14)),
                           border: Border.all(
                             color: isPending ? AppColors.alertRed : AppColors.verifiedGreen,
                             width: 1.5,
@@ -103,7 +104,7 @@ class PaymentsScreen extends ConsumerWidget {
                     loading: () => const Center(child: CircularProgressIndicator()),
                     error: (e, s) => Text(tr('Error calculating billing: {0}', [e])),
                   ),
-              const SizedBox(height: 20),
+              SizedBox(height: styled(20, 14)),
 
               // Action Bar Header
               Row(
@@ -122,7 +123,7 @@ class PaymentsScreen extends ConsumerWidget {
                   ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryPill,
-                        shape: const StadiumBorder(),
+                        shape: buttonShape(),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       onPressed: () {
@@ -143,11 +144,11 @@ class PaymentsScreen extends ConsumerWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.glassCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     border: Border.all(color: AppColors.glassBorder),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(styled(24, 14)),
                     child: PaymentsListWidget(stayId: stay.id),
                   ),
                 ),
@@ -174,7 +175,7 @@ class PaymentsListWidget extends ConsumerWidget {
         if (payments.isEmpty) {
           return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.all(styled(24, 14)),
               child: Text(
                 tr('No recorded payment transactions found for this stay.'),
                 style: TextStyle(fontStyle: FontStyle.italic, color: AppColors.textSecondary),
@@ -304,7 +305,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(styled(28, 14))),
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       title: Row(
         children: [
@@ -390,7 +391,7 @@ class _AddPaymentDialogState extends ConsumerState<AddPaymentDialog> {
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryPill,
-            shape: const StadiumBorder(),
+            shape: buttonShape(),
           ),
           onPressed: _submit,
           child: Text(tr('Save payment')),

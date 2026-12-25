@@ -9,6 +9,7 @@ import '../../../core/widgets/replica_header_scaffold.dart';
 import 'pdf_report_viewer_screen.dart';
 import '../../../core/l10n/app_language.dart';
 import '../../../core/widgets/fit_text.dart';
+import '../../../core/constants/app_style.dart';
 
 class GenerateReportsScreen extends ConsumerStatefulWidget {
   const GenerateReportsScreen({Key? key}) : super(key: key);
@@ -205,12 +206,12 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(16, 10)),
               child: Container(
-                padding: const EdgeInsets.all(22),
+                padding: EdgeInsets.all(styled(22, 14)),
                 decoration: BoxDecoration(
                   color: AppColors.glassCard,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(styled(28, 14)),
                   border: Border.all(color: AppColors.glassBorder),
                   boxShadow: const [
                     BoxShadow(
@@ -259,7 +260,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     // Target Property Dropdown
                     DropdownButtonFormField<String>(
@@ -318,7 +319,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                     // Check-in Date range picker
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       onPressed: () async {
@@ -360,7 +361,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                     // Check-out Date range picker
                     OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: styled(14, 10)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                       onPressed: () async {
@@ -429,7 +430,7 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: styled(20, 14)),
 
                     // Live Filter Matching Count Card
                     Container(
@@ -476,15 +477,15 @@ class _GenerateReportsScreenState extends ConsumerState<GenerateReportsScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: styled(24, 14)),
 
                     // Generate Button
                     ConstrainedBox(
-constraints: const BoxConstraints(minHeight: 56),
+constraints: BoxConstraints(minHeight: styled(56, 44)),
 child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryPill,
-                          shape: const StadiumBorder(),
+                          shape: buttonShape(),
                           elevation: 2,
                         ),
                         onPressed: _isGenerating

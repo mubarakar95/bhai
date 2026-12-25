@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:room_rental/core/constants/app_style.dart';
 import 'package:room_rental/core/l10n/app_language.dart';
 import 'package:room_rental/core/models/models.dart';
 import 'package:room_rental/core/providers/app_providers.dart';
@@ -83,6 +84,7 @@ void main() {
         overrides: [
           authProvider.overrideWith((ref) => _SignedOutAuthNotifier()),
           appLanguageProvider.overrideWith((ref) => AppLanguageNotifier(saved)),
+          appStyleProvider.overrideWith((ref) => AppStyleNotifier(AppStyle.elderly)),
         ],
         child: const RoomRentalApp(),
       );

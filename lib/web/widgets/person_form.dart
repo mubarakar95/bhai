@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/date_of_birth_field.dart';
 import '../../core/constants/indian_states.dart';
 import '../../core/l10n/app_language.dart';
 import '../../core/models/models.dart';
@@ -77,7 +78,6 @@ class _PersonFieldsState extends State<PersonFields> {
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
-    final today = DateTime.now();
     return FieldGrid([
       PhotoField(
           label: tr('Guest photo'),
@@ -91,22 +91,7 @@ class _PersonFieldsState extends State<PersonFields> {
           onUploaded: (url) => setState(() => d.aadhaarPhoto = url)),
       AppField(d.name, tr('Full Name *'), validator: notEmpty),
       AppField(d.mobile, tr('Mobile Number *'), number: true, validator: validMobile, onChanged: widget.onMobileChanged),
-      FormField<DateTime>(
-        validator: (_) => d.dob == null ? tr('Please select Date of Birth.') : null,
-        builder: (field) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          DateField(
-              label: tr('Date of Birth *'),
-              value: d.dob,
-              first: DateTime(1920),
-              last: DateTime(today.year - 14, today.month, today.day),
-              onChanged: (v) => setState(() => d.dob = v)),
-          if (field.hasError)
-            Padding(
-              padding: const EdgeInsets.only(left: 20, top: 6),
-              child: Text(field.errorText!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 14)),
-            ),
-        ]),
-      ),
+      DateOfBirthField(value: d.dob, onChanged: (v) => setState(() => d.dob = v)),
       AppField(d.father, tr("Father's Name *"), validator: notEmpty),
       AppField(d.address, tr('Address *'), validator: notEmpty),
       AppField(d.city, tr('City / District *'), validator: notEmpty),
