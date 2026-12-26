@@ -31,6 +31,12 @@ Owner owner({String plan = 'free', Duration? endsIn}) => Owner(
       createdAt: DateTime(2026),
     );
 
+extension on Owner {
+  Owner copyWithEnd(DateTime? end) => Owner(
+      id: id, fullName: fullName, mobileNo: mobileNo, email: email,
+      subscriptionPlan: subscriptionPlan, planExpiresAt: end, createdAt: createdAt);
+}
+
 void main() {
   late _MockDb db;
   setUp(() async {
@@ -76,6 +82,17 @@ void main() {
     expect(days(const Duration(hours: 3)), 1);
     expect(days(const Duration(hours: -3)), isNull);
     expect(SubscriptionPlanConfig.daysUntilPlanEnds(owner()), isNull);
+  });
+
+  test('time bought now is added after the days that are left', () {
+    final now = DateTime(2026, 12, 26, 18);
+    DateTime? end(DateTime? until, SubscriptionPlanConfig plan) => SubscriptionPlanConfig.endAfterBuying(
+        plan, owner(plan: 'plan_699').copyWithEnd(until), now: now);
+    expect(end(DateTime(2027, 2, 28, 18), SubscriptionPlanConfig.pro1YearPlan), DateTime(2028, 2, 28, 18));
+    expect(end(DateTime(2027, 1, 31), SubscriptionPlanConfig.pro3YearPlan), DateTime(2030, 1, 31));
+    expect(end(DateTime(2028, 2, 29), SubscriptionPlanConfig.pro1YearPlan), DateTime(2029, 2, 28));
+    expect(end(DateTime(2026, 12, 1), SubscriptionPlanConfig.pro1YearPlan), isNull);
+    expect(SubscriptionPlanConfig.endAfterBuying(SubscriptionPlanConfig.pro1YearPlan, owner(), now: now), isNull);
   });
 
   testWidgets('the bar warns free owners and opens the plans', (tester) async {

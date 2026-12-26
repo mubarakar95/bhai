@@ -52,6 +52,18 @@ class PremiumPlansScreen extends ConsumerWidget {
             _Benefit(Icons.picture_as_pdf_rounded, tr('PDFs without our logo'),
                 tr('Hide the Bhai App logo on your reports.')),
             const SizedBox(height: 16),
+            if (!isFree && end != null) ...[
+              Text(
+                tr('Add more time'),
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.textMain),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tr('You can buy a plan again at any time. The days you have left are kept, and the new time is added after them.'),
+                style: const TextStyle(fontSize: 17, height: 1.4, color: AppColors.textMain),
+              ),
+              const SizedBox(height: 14),
+            ],
             if (isIPhoneApp) const ApplePlans() else const WhatsAppPlans(),
           ],
         ),

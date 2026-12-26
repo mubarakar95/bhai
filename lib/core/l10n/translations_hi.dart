@@ -889,4 +889,8 @@ const Map<String, String> translationsHi = {
   'This Premium belongs to a different Bhai App account. Sign in with that account to use it.': 'यह प्रीमियम किसी दूसरे भाई ऐप अकाउंट का है। इस्तेमाल करने के लिए उस अकाउंट से साइन इन करें।',
   'No Premium found': 'प्रीमियम नहीं मिला',
   'We found no active Premium bought with this Apple Account.': 'इस ऐपल अकाउंट से खरीदा हुआ कोई चालू प्रीमियम नहीं मिला।',
+  'Add more time': 'और समय जोड़ें',
+  'You can buy a plan again at any time. The days you have left are kept, and the new time is added after them.': 'आप कभी भी फिर से प्लान खरीद सकते हैं। आपके बचे हुए दिन बने रहेंगे, और नया समय उनके बाद जुड़ेगा।',
+  'With this plan, Premium lasts until {0}': 'यह प्लान लेने पर प्रीमियम {0} तक रहेगा',
+  'Thank you! You have Premium until {0}.': 'धन्यवाद! आपके पास {0} तक प्रीमियम है।',
 };

@@ -63,11 +63,15 @@ class _ApplePlansState extends ConsumerState<ApplePlans> {
   }
 
   Future<void> _tell(PurchaseNotice notice) {
+    final owner = ref.read(authProvider).value;
+    final end = SubscriptionPlanConfig.isFreeTier(owner) ? null : owner?.planExpiresAt;
     final (icon, title, message) = switch (notice) {
       PurchaseNotice.on => (
           Icons.check_circle_rounded,
           tr('Premium is on'),
-          tr('Thank you! Your records are now saved online too.'),
+          end == null
+              ? tr('Thank you! Your records are now saved online too.')
+              : tr('Thank you! You have Premium until {0}.', [trDate('dd MMM yyyy', end.toLocal())]),
         ),
       PurchaseNotice.waiting => (
           Icons.hourglass_top_rounded,
@@ -184,6 +188,7 @@ class _ApplePlansState extends ConsumerState<ApplePlans> {
       buyLabel: tr('Buy'),
       buyIcon: Icons.workspace_premium_rounded,
       onBuy: _busy ? null : () => _buy(product),
+      newEnd: SubscriptionPlanConfig.endAfterBuying(plan, ref.watch(authProvider).value),
     );
   }
 }
