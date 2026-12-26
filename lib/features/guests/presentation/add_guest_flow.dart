@@ -1801,7 +1801,7 @@ child: ElevatedButton.icon(
                     isExpanded: true,
                     value: _paymentMode,
                     items: [
-                      DropdownMenuItem(value: 'upi', child: FitText(tr('UPI (GPay, PhonePe)'))),
+                      DropdownMenuItem(value: 'upi', child: FitText(tr('UPI'))),
                       DropdownMenuItem(value: 'cash', child: FitText(tr('Cash in Hand'))),
                       DropdownMenuItem(value: 'bank_transfer', child: FitText(tr('Bank Transfer / NEFT'))),
                     ],
@@ -1819,7 +1819,7 @@ child: ElevatedButton.icon(
                     controller: _paymentNotesController,
                     decoration: InputDecoration(
                       labelText: tr('Notes / Remarks'),
-                      hintText: tr('e.g. Paid ₹3000 advance via GPay'),
+                      hintText: tr('e.g. Paid ₹3000 advance by UPI'),
                       prefixIcon: Icon(Icons.notes_rounded),
                     ),
                   ),
