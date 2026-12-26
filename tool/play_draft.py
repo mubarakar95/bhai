@@ -22,6 +22,7 @@ NOTES = """• Now in Malayalam, Hindi and Tamil
 • New free plan: records are saved on your phone
 • Premium for 1, 2 or 3 years: online saving, use on a computer, and a warning about reported guests
 • New "cash to receive" PDF
+• Buying a plan again keeps the days you have left
 • If you already use Bhai App, online saving stays free until 31 January 2027"""
 
 google = AuthorizedSession(Credentials.from_service_account_info(
