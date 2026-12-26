@@ -141,11 +141,13 @@ void main() {
 
   group('the iPhone plans page', () {
     late _MockDb db;
-    final owner = Owner(
+    Owner account({DateTime? premiumUntil}) => Owner(
         id: 'o', fullName: 'Rahman', mobileNo: '9876543210', email: 'r@example.com',
-        subscriptionPlan: 'free', createdAt: DateTime(2026));
+        subscriptionPlan: premiumUntil == null ? 'free' : 'plan_699',
+        planExpiresAt: premiumUntil, createdAt: DateTime(2026));
 
-    Future<void> show(WidgetTester tester, {double textScale = 1}) async {
+    Future<void> show(WidgetTester tester, {double textScale = 1, DateTime? premiumUntil}) async {
+      final owner = account(premiumUntil: premiumUntil);
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       db = _MockDb();
       when(() => db.isUsingMock).thenReturn(true);
@@ -183,9 +185,25 @@ void main() {
       }
       expect(find.text('About ₹725 for each year'), findsOneWidget);
       expect(find.textContaining('WhatsApp'), findsNothing);
+      expect(find.text('Add more time'), findsNothing);
+      expect(find.textContaining('With this plan, Premium lasts until'), findsNothing);
       await tap(tester, find.text('Buy').at(1));
       expect(find.text('Premium is on'), findsOneWidget);
       verify(() => store.buy(_plans[1], 'o')).called(1);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('an owner with Premium sees that the days left are kept', (tester) async {
+      final end = DateTime(DateTime.now().year + 1, 3, 5);
+      await purchases.start();
+      appleAnswers(PurchaseStatus.purchased);
+      await show(tester, premiumUntil: end);
+      expect(find.text('Add more time'), findsOneWidget);
+      for (final years in [1, 2, 3]) {
+        expect(find.text('With this plan, Premium lasts until 05 Mar ${end.year + years}'), findsOneWidget);
+      }
+      await tap(tester, find.text('Buy').at(1));
+      expect(find.text('Thank you! You have Premium until 05 Mar ${end.year}.'), findsOneWidget);
       debugDefaultTargetPlatformOverride = null;
     });
 
@@ -203,7 +221,7 @@ void main() {
       testWidgets('fits a small phone with the largest text in ${language.englishName}',
           (tester) async {
         currentLanguage = language;
-        await show(tester, textScale: 1.3);
+        await show(tester, textScale: 1.3, premiumUntil: DateTime.now().add(const Duration(days: 64)));
         await tap(tester, find.text(tr('Restore my purchase')));
         expect(find.text(tr('No Premium found')), findsOneWidget);
         debugDefaultTargetPlatformOverride = null;

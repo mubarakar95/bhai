@@ -17,6 +17,7 @@ class PlanCard extends StatelessWidget {
     required this.buyLabel,
     required this.buyIcon,
     required this.onBuy,
+    this.newEnd,
   });
 
   final SubscriptionPlanConfig plan;
@@ -27,6 +28,9 @@ class PlanCard extends StatelessWidget {
 
   /// Null while something is being bought.
   final VoidCallback? onBuy;
+
+  /// Until when the owner has Premium after buying this, if they have it already.
+  final DateTime? newEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,14 @@ class PlanCard extends StatelessWidget {
               tr('About {0} for each year', [pricePerYear]),
               style: const TextStyle(fontSize: 16, color: AppColors.textSecondary),
             ),
+          if (newEnd != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              tr('With this plan, Premium lasts until {0}', [trDate('dd MMM yyyy', newEnd!)]),
+              style: const TextStyle(
+                  fontSize: 17, height: 1.35, fontWeight: FontWeight.w600, color: Color(0xFF14532D)),
+            ),
+          ],
           const SizedBox(height: 14),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(

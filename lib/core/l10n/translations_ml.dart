@@ -889,4 +889,8 @@ const Map<String, String> translationsMl = {
   'This Premium belongs to a different Bhai App account. Sign in with that account to use it.': 'ഈ പ്രീമിയം വേറൊരു ഭായ് ആപ്പ് അക്കൗണ്ടിന്റേതാണ്. ഉപയോഗിക്കാൻ ആ അക്കൗണ്ടിൽ കയറുക.',
   'No Premium found': 'പ്രീമിയം കണ്ടെത്തിയില്ല',
   'We found no active Premium bought with this Apple Account.': 'ഈ ആപ്പിൾ അക്കൗണ്ടിൽ വാങ്ങിയ, കാലാവധി തീരാത്ത പ്രീമിയം കണ്ടെത്തിയില്ല.',
+  'Add more time': 'കൂടുതൽ കാലം ചേർക്കുക',
+  'You can buy a plan again at any time. The days you have left are kept, and the new time is added after them.': 'എപ്പോൾ വേണമെങ്കിലും വീണ്ടും പ്ലാൻ വാങ്ങാം. ബാക്കിയുള്ള ദിവസങ്ങൾ നഷ്ടപ്പെടില്ല. പുതിയ കാലാവധി അതിനുശേഷം ചേർക്കും.',
+  'With this plan, Premium lasts until {0}': 'ഈ പ്ലാൻ വാങ്ങിയാൽ {0} വരെ പ്രീമിയം ഉണ്ടാകും',
+  'Thank you! You have Premium until {0}.': 'നന്ദി! നിങ്ങൾക്ക് {0} വരെ പ്രീമിയം ഉണ്ട്.',
 };

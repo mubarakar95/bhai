@@ -105,6 +105,7 @@ class WhatsAppPlans extends ConsumerWidget {
             buyLabel: tr('Buy on WhatsApp'),
             buyIcon: Icons.chat_rounded,
             onBuy: () => _buy(context, ref, plan),
+            newEnd: SubscriptionPlanConfig.endAfterBuying(plan, ref.watch(authProvider).value),
           ),
           const SizedBox(height: 14),
         ],

@@ -889,4 +889,8 @@ const Map<String, String> translationsTa = {
   'This Premium belongs to a different Bhai App account. Sign in with that account to use it.': 'இந்த பிரீமியம் வேறொரு பாய் ஆப் கணக்குக்குச் சொந்தமானது. பயன்படுத்த அந்தக் கணக்கில் உள்நுழையுங்கள்.',
   'No Premium found': 'பிரீமியம் கிடைக்கவில்லை',
   'We found no active Premium bought with this Apple Account.': 'இந்த ஆப்பிள் கணக்கில் வாங்கிய, நடப்பில் உள்ள பிரீமியம் எதுவும் கிடைக்கவில்லை.',
+  'Add more time': 'கூடுதல் காலம் சேர்க்கவும்',
+  'You can buy a plan again at any time. The days you have left are kept, and the new time is added after them.': 'எப்போது வேண்டுமானாலும் மீண்டும் திட்டம் வாங்கலாம். மீதமுள்ள நாட்கள் வீணாகாது. புதிய காலம் அதற்குப் பிறகு சேரும்.',
+  'With this plan, Premium lasts until {0}': 'இந்தத் திட்டத்தை வாங்கினால் {0} வரை பிரீமியம் இருக்கும்',
+  'Thank you! You have Premium until {0}.': 'நன்றி! உங்களிடம் {0} வரை பிரீமியம் உள்ளது.',
 };

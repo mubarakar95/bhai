@@ -54,6 +54,18 @@ class SubscriptionPlanConfig {
     return days <= endingNoticeDays ? (days < 1 ? 1 : days) : null;
   }
 
+  /// When Premium ends if the owner buys [plan] now, while they still have Premium: the new time
+  /// comes after the days they have left. Null when they have none left. The server decides the
+  /// real date in the same way, in next_plan_start().
+  static DateTime? endAfterBuying(SubscriptionPlanConfig plan, Owner? owner, {DateTime? now}) {
+    final end = owner?.planExpiresAt?.toLocal();
+    if (end == null || isFreeTier(owner, now: now)) return null;
+    final year = end.year + plan.durationYears;
+    // 29 February becomes the 28th in a year without it.
+    final lastDay = DateTime(year, end.month + 1, 0).day;
+    return DateTime(year, end.month, end.day > lastDay ? lastDay : end.day, end.hour, end.minute);
+  }
+
   static bool isPaidPlan(String? planId) {
     if (planId == null || planId.trim().isEmpty) return false;
     final normalized = planId.toLowerCase().trim();
