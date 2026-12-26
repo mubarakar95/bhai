@@ -75,7 +75,7 @@ const good = {
   transactionId: '2000001', productId: 'com.mubaraktech.bhaiapp.premium.2years',
   bundleId: 'com.mubaraktech.bhaiapp', environment: 'Production', type: 'Non-Renewing Subscription',
   purchaseDate: Date.UTC(2027, 0, 5), signedDate: Date.now() - 2 * day, quantity: 1,
-  appAccountToken: OWNER.toUpperCase(), price: 1449000, currency: 'INR',
+  appAccountToken: OWNER.toUpperCase(), price: 2049000, currency: 'INR',
 };
 
 async function send(transaction: unknown, token = 'owner') {
@@ -125,13 +125,13 @@ Deno.test({ name: 'apple-purchase', sanitizeOps: false, sanitizeResources: false
     equal(await send(await apple.sign(good)), [200, 'on']);
     equal(recorded.pop(), {
       p_owner_id: OWNER, p_plan_id: 'plan_1299', p_transaction_id: '2000001',
-      p_paid_at: '2027-01-05T00:00:00.000Z', p_test: false, p_note: null,
+      p_paid_at: '2027-01-05T00:00:00.000Z', p_test: false, p_amount: 2049, p_note: null,
     });
   });
   await t.step('test purchases and other money are marked', async () => {
     equal(await send(await apple.sign({ ...good, environment: 'Sandbox', price: 9990, currency: 'USD', appAccountToken: undefined })), [200, 'on']);
     const call = recorded.pop()!;
-    equal([call.p_owner_id, call.p_test, call.p_note], [OWNER, true, 'USD 9.99']);
+    equal([call.p_owner_id, call.p_test, call.p_amount, call.p_note], [OWNER, true, null, 'USD 9.99']);
   });
   await t.step('a purchase made for another account goes to that account', async () => {
     const other = '00000000-0000-0000-0000-00000000000c';
