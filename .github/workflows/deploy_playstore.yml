@@ -14,6 +14,27 @@ on:
           - internal
           - beta
           - alpha
+      status:
+        description: 'draft waits in Play Console until somebody publishes it there'
+        required: true
+        default: 'completed'
+        type: choice
+        options:
+          - completed
+          - draft
+      draft_action:
+        description: 'Instead of building: show the releases, publish the draft that waits, or send the store page text'
+        required: true
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - show
+          - publish
+          - page
+      draft_build:
+        description: 'Build number of the draft to publish, such as 41'
+        required: false
 
 permissions:
   contents: read
@@ -21,6 +42,7 @@ permissions:
 jobs:
   deploy:
     name: Build & Release to Play Store
+    if: inputs.draft_action == 'none'
     runs-on: ubuntu-latest
 
     steps:
@@ -65,4 +87,19 @@ jobs:
           packageName: com.bhaiapp.bhaiapp
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ github.event.inputs.track || 'production' }}
-          status: completed
+          status: ${{ github.event.inputs.status || 'completed' }}
+
+  waiting-draft:
+    name: Waiting draft in Play Console
+    if: inputs.draft_action != 'none'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: pip install google-auth requests
+
+      - run: python tool/play_draft.py "$ACTION" "$BUILD"
+        env:
+          ACTION: ${{ inputs.draft_action }}
+          BUILD: ${{ inputs.draft_build }}
+          PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
