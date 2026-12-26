@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
   // The app puts the buyer's account into the purchase before Apple signs it. That account gets
   // the plan, whoever is signed in on the phone now.
   const owner = purchase.appAccountToken?.toLowerCase() ?? user.id;
+  const rupees = (purchase.currency ?? 'INR') === 'INR';
   const { data, error } = await createClient(SERVER, SECRET_KEY, NO_SESSION).rpc('record_apple_purchase', {
     p_owner_id: owner,
     p_plan_id: plan,
@@ -63,9 +64,9 @@ Deno.serve(async (req) => {
     p_paid_at: new Date(purchase.purchaseDate).toISOString(),
     // Apple's reviewers and TestFlight buy without paying.
     p_test: purchase.environment === 'Sandbox',
-    // Bills are in rupees at the plan's price. What was paid in other money is noted on them.
-    p_note: purchase.currency && purchase.currency !== 'INR'
-      ? `${purchase.currency} ${(purchase.price ?? 0) / 1000}` : null,
+    // Bills are in rupees. What was paid in other money is noted on them.
+    p_amount: rupees && purchase.price ? purchase.price / 1000 : null,
+    p_note: rupees ? null : `${purchase.currency} ${(purchase.price ?? 0) / 1000}`,
   });
   if (error) {
     console.error('Purchase not recorded', purchase.transactionId, error.code, error.message);
