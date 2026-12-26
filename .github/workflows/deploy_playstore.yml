@@ -23,7 +23,7 @@ on:
           - completed
           - draft
       draft_action:
-        description: 'Instead of building: show the releases, or publish the draft that waits'
+        description: 'Instead of building: show the releases, publish the draft that waits, or send the store page text'
         required: true
         default: 'none'
         type: choice
@@ -31,6 +31,7 @@ on:
           - none
           - show
           - publish
+          - page
       draft_build:
         description: 'Build number of the draft to publish, such as 41'
         required: false

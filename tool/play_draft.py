@@ -1,14 +1,17 @@
-"""Shows the releases in Google Play, or publishes the one waiting as a draft.
+"""Shows what is in Google Play, publishes the waiting draft, or updates the store page text.
 
     python tool/play_draft.py show
     python tool/play_draft.py publish 41
+    python tool/play_draft.py page
 
 Publishing sends the draft with that build number to Google for review, for all owners. It
-cannot be taken back. Needs PLAY_STORE_JSON_KEY; run it from the workflow deploy_playstore.yml.
+cannot be taken back. "page" sends the text in tool/play_page/ to Google for review. If a release
+is being reviewed, Google stops that review and starts again with both. Needs PLAY_STORE_JSON_KEY; run it from the workflow deploy_playstore.yml.
 """
 import json
 import os
 import sys
+from pathlib import Path
 
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.service_account import Credentials
@@ -43,6 +46,16 @@ if sys.argv[1] == 'show':
     listing = call('GET', f'{edit}/listings/{language}')
     print(f"Store page ({language}): {listing.get('shortDescription')}\n{listing.get('fullDescription')}")
     call('DELETE', edit)
+elif sys.argv[1] == 'page':
+    page = Path(__file__).parent / 'play_page'
+    text = {'shortDescription': (page / 'short.txt').read_text(encoding='utf-8').strip(),
+            'fullDescription': (page / 'full.txt').read_text(encoding='utf-8').strip()}
+    for old in call('GET', f'{edit}/listings').get('listings', []):
+        print(f"Old text ({old['language']}): {old.get('shortDescription')}\n{old.get('fullDescription')}\n")
+    # PATCH leaves the app's name and video as they are.
+    call('PATCH', f'{edit}/listings/{language}', json=text)
+    call('POST', f'{edit}:commit')
+    print(f'The new store page text ({language}) was sent to Google for review.')
 else:
     build = sys.argv[2]
     draft = [r for r in releases if r['status'] == 'draft' and r.get('versionCodes') == [build]]
