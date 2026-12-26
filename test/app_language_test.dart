@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:room_rental/core/constants/app_style.dart';
 import 'package:room_rental/core/l10n/app_language.dart';
+import 'package:room_rental/core/l10n/whatsapp_payment_texts.dart';
 import 'package:room_rental/core/models/models.dart';
 import 'package:room_rental/core/providers/app_providers.dart';
 import 'package:room_rental/features/auth/presentation/auth_screen.dart';
@@ -53,13 +54,15 @@ void main() {
     final texts = _textsInCode();
     expect(texts.length, greaterThan(500));
     for (final MapEntry(key: language, value: map) in translations.entries) {
-      expect(texts.where((t) => !map.containsKey(t)), isEmpty, reason: language.englishName);
+      final all = {...map, ...whatsAppPaymentTexts[language]!};
+      expect(texts.where((t) => !all.containsKey(t)), isEmpty, reason: language.englishName);
     }
   });
 
   test('translations keep the same changing parts as the English text', () {
     for (final MapEntry(key: language, value: map) in translations.entries) {
-      for (final MapEntry(key: english, value: translated) in map.entries) {
+      final all = {...map, ...whatsAppPaymentTexts[language]!};
+      for (final MapEntry(key: english, value: translated) in all.entries) {
         expect(translated.trim(), isNotEmpty, reason: '${language.englishName}: $english');
         expect(_placeholders(translated), _placeholders(english),
             reason: '${language.englishName}: $english');

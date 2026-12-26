@@ -6,7 +6,9 @@ import '../core/constants/colors.dart';
 import '../core/models/subscription_plan.dart';
 import '../core/providers/app_providers.dart';
 import '../core/services/app_update_service.dart';
+import '../core/services/apple_purchases.dart';
 import '../core/services/supabase_service.dart';
+import '../core/utils/iphone_app.dart';
 import '../core/widgets/fraud_warning.dart';
 import '../core/widgets/free_plan_reminder.dart';
 import '../core/widgets/online_storage_bar.dart';
@@ -40,6 +42,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) AppUpdateService().requireLatestVersion(context);
       });
+      if (isIPhoneApp) ref.read(applePurchasesProvider).start();
       _runDailyAccounts();
       _tellPlanIsEnding().then((_) => _warnAboutGuestsAddedOffline());
     });
@@ -56,8 +59,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // Many owners never close the app, so a new version is also looked for here.
     if (state == AppLifecycleState.resumed && mounted) {
       AppUpdateService().requireLatestVersion(context);
-      // Owners come back here from WhatsApp, and their plan may have been switched on.
+      // The owner's plan may have been switched on in the meantime.
       ref.read(authProvider.notifier).refreshOwner();
+      if (isIPhoneApp) ref.read(applePurchasesProvider).settleUnfinished();
       _warnAboutGuestsAddedOffline();
     }
   }
